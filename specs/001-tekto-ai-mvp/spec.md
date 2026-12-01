@@ -20,7 +20,7 @@ Tekto is a premium, AI-first strength training app for iOS and Android. It build
 
 ### Session 2026-11-10
 
-- Q: When a free user is offline in the gym, can they watch the videos for today's workout? → A: No. Offline video stays Pro-only; free users keep offline logging and rest timer. Requires a constitution amendment to Principle I (pending, MAJOR bump).
+- Q: When a free user is offline in the gym, can they watch the videos for today's workout? → A: No. Offline video stays Pro-only; free users keep offline logging and rest timer. Done: constitution v2.0.0 (Principle I).
 - Q: How personalized should a free user's first plan be? → A: Rule-based template, no AI: selected by equipment first, then level, then goal; days per week and session length adapted by rules; must pass the plan validator.
 - Q: What should the free plan do when a user picks 5–7 training days per week? → A: Cap at 4 sessions and show a non-blocking card that Pro builds 5+ day programs.
 - Q: When should the weekly plan update run, especially in a week where the user skipped sessions? → A: At the end of the user's training week (Sunday 23:59 local) or as soon as the last scheduled session is logged, whichever comes first; skipped sessions are inputs.
@@ -44,7 +44,7 @@ Tekto is a premium, AI-first strength training app for iOS and Android. It build
 
 ### Session 2026-11-20
 
-- Q: Can AI-generated exercise clips be the launch video library, or must every exercise have real filmed footage? → A: Generated or filmed clips both count, as long as each passes a human form review; real filming only where generation fails (FR-014). Requires a constitution amendment to §IV and Gate 1 (pending, MAJOR bump).
+- Q: Can AI-generated exercise clips be the launch video library, or must every exercise have real filmed footage? → A: Generated or filmed clips both count, as long as each passes a human form review; real filming only where generation fails (FR-014). Done: constitution v3.0.0 (§IV, Gate 1; 2026-11-20).
 - Q: How does the app know whether a user has a pull-up bar, dip station, bench or machines? → A: They are separate equipment choices in the quiz and separate equipment tags in the library (pull-up bar, dip station, bench, machines — machines separate from cable); "Gym" selects all of them (FR-001, FR-013).
 - Q: Does every exercise need a side-angle video as well as the front one? → A: No. One main video per exercise from the angle that shows the form best; a second angle only for the 8 form-check lifts and their variants (FR-014).
 - Q: What minimum length should an exercise clip have? → A: 4–15 s, showing at least one complete rep (or one full hold for static moves); the library records the real length (FR-014).
@@ -60,10 +60,15 @@ Tekto is a premium, AI-first strength training app for iOS and Android. It build
 - Q: What ranks friends on the leaderboard? → A: A weekly training score (sessions, completed sets and records, reset every Monday, with the change from last week) (FR-050).
 - Q: Muscle recovery? → A: Recovery per muscle from logged sets, effort and time since, shown as a body map, the next workout's muscles and every other muscle with % and time to ready; Pro (FR-051).
 - Q: Focus muscles? → A: Up to 2 focus muscles, chosen in onboarding (after equipment) and in training preferences, with premium muscle tiles; plans give them a little extra weekly volume within the level maximum; Pro for the effect on plans (FR-052).
-- Q: Profile? → A: A Profile tab with friends, help & support, streak, measurements, a workout heatmap by volume, badges (about 24) and the user's details (FR-053).
+- Q: Profile? → A: A Profile tab with friends, help & support, streak, measurements, a workout heatmap by volume, 24 badges and the user's details (FR-053).
 - Q: Help & support? → A: An in-app chat with the Tekto support team, who reply as soon as possible; an AI assistant answers instantly and hands over to a person whenever the user asks or it cannot help (FR-054).
 - Q: Free or Pro? → A: Feed, friends, leaderboard, profile, badges and support are free; muscle recovery and focus muscles are Pro.
-- Q: Does the profile's sex field keep a "Prefer not to say" option? → A: No; the profile offers Female or Male only (design decision for the profile screen; the app does not collect sex today).
+- Q: Does the profile have a sex field? → A: Not in the MVP; the app does not collect sex. If one is added later, it offers Female or Male only (no "Prefer not to say"), and it needs a data-model column, coverage in the GDPR export, and a new FR.
+
+### Session 2026-12-01 (`/speckit-analyze` run 11)
+
+- Q: Are any clips filmed for launch? → A: No (product owner, 2026-11-23): every clip is AI-generated. An exercise whose clip still fails the human form review after 3 generations is left out and replaced by another exercise for the same primary muscle and equipment, so the library still reaches 150 (FR-013, FR-014).
+- Q: How do support staff reply at launch? → A: Through a documented Supabase dashboard procedure; replies reach the chat in real time. A staff console and push notifications for replies are post-MVP (T182) (FR-054).
 
 ---
 
@@ -186,6 +191,26 @@ Any user (free or Pro) can browse and view the full exercise video library. Each
 
 ---
 
+### User Story 7 — Subscription and Paywall (Priority: P1)
+
+**Launch scope**: Required at launch (PRD P0).
+
+A free user encounters a Pro feature, sees a contextual paywall that communicates value without blocking a workout in progress, and can start a 7-day free trial via App Store or Google Play billing.
+
+**Why this priority**: Monetization gate; directly impacts trial start rate and trial-to-paid conversion.
+
+**Independent Test**: A free user can hit a paywall, start a trial, and unlock Pro features — testable without coach or form check in full detail.
+
+**Acceptance Scenarios**:
+
+1. **Given** a free user who taps the camera form check icon, **When** they have used their free try, **Then** a paywall is shown with a short value video and trial offer; the workout they are on is not interrupted.
+2. **Given** a user on the paywall, **When** they tap "Start 7-day free trial", **Then** the native App Store / Google Play subscription sheet is presented.
+3. **Given** a user who has previously purchased, **When** they tap "Restore purchases", **Then** their subscription status is restored.
+4. **Given** any paywall, **When** displayed, **Then** cancel-anytime instructions and a restore purchases link are always visible.
+5. **Given** a Pro user in the plan library, **When** they open "Bro split" and confirm "Start this plan", **Then** their active plan is replaced by a five-day bro split fitted to their equipment and limitations, and the plan screen shows it; a free user who taps the same button sees the paywall (FR-047).
+
+---
+
 ### User Story 8 — Train with Friends and Know What Is Ready (Priority: P2)
 
 **Launch scope**: Required at launch (product owner, 2026-11-21).
@@ -204,26 +229,6 @@ A user adds friends, chooses to share their workouts, sees friends' sessions in 
 4. **Given** friends who trained this week, **When** the user opens Friends, **Then** the leaderboard ranks them by weekly training score with the change from last week (FR-050).
 5. **Given** a Pro user who trained shoulders hard 44 hours ago, **When** they open Recovery, **Then** shoulders show under 100 % with the time they are ready, and the next workout's muscles are listed first (FR-051).
 6. **Given** any user in the support chat, **When** they tap "Talk to a person", **Then** the assistant confirms a person will reply, stops answering, and a team reply appears in the same chat (FR-054).
-
----
-
-### User Story 7 — Subscription and Paywall (Priority: P1)
-
-**Launch scope**: Required at launch (PRD P0).
-
-A free user encounters a Pro feature, sees a contextual paywall that communicates value without blocking a workout in progress, and can start a 7-day free trial via App Store or Google Play billing.
-
-**Why this priority**: Monetization gate; directly impacts trial start rate and trial-to-paid conversion.
-
-**Independent Test**: A free user can hit a paywall, start a trial, and unlock Pro features — testable without coach or form check in full detail.
-
-**Acceptance Scenarios**:
-
-1. **Given** a free user who taps the camera form check icon, **When** they have used their free try, **Then** a paywall is shown with a short value video and trial offer; the workout they are on is not interrupted.
-2. **Given** a user on the paywall, **When** they tap "Start 7-day free trial", **Then** the native App Store / Google Play subscription sheet is presented.
-3. **Given** a user who has previously purchased, **When** they tap "Restore purchases", **Then** their subscription status is restored.
-4. **Given** any paywall, **When** displayed, **Then** cancel-anytime instructions and a restore purchases link are always visible.
-5. **Given** a Pro user in the plan library, **When** they open "Bro split" and confirm "Start this plan", **Then** their active plan is replaced by a five-day bro split fitted to their equipment and limitations, and the plan screen shows it; a free user who taps the same button sees the paywall (FR-047).
 
 ---
 
@@ -249,7 +254,7 @@ A free user encounters a Pro feature, sees a contextual paywall that communicate
 
 - **FR-001**: The system MUST present an onboarding quiz collecting: goal (muscle, strength, fat loss, general fitness), training level, days per week, session length, available equipment, and physical limitations or injuries. Equipment choices are: barbell, dumbbells (kettlebells count as dumbbells), cable, machines (selectorized and plate-loaded), resistance bands, pull-up bar, dip station, bench, Smith machine, trap bar and suspension straps; bodyweight is always available. Choosing "Gym" selects all of them; home users tick what they own.
 - **FR-002**: The system MUST generate a 4–12 week periodized training plan with named exercises, sets, reps, rest periods and RPE/RIR targets within 30 seconds (p95) of onboarding completion; if no plan arrives within the 35-second client timeout, the app offers a retry (network failures only; FR-003b covers AI failures). Pro users receive an AI-generated plan. Free users receive a rule-based plan built from one of the starter templates (FR-029), selected by equipment first, then level, then goal; the system adapts it to the user's chosen days per week (1 day → 1 session; otherwise adding or merging sessions, up to a maximum of 4 sessions per week; a user who chooses 5–7 days receives 4 sessions and a non-blocking card explaining that Pro builds programs for 5 or more days) and session length (trimming exercises from the end of each session, keeping at least 3, then reducing sets and rest if needed). No AI call is made for free plans.
-- **FR-002a**: Every plan, AI-generated or template-based, MUST pass the same plan validator (every exercise has a video, uses only the user's available equipment, rest days present, estimated session duration at most 10 minutes over the chosen session length (template plans are trimmed to fit within it), weekly sets per muscle group within the level's bounds, and for AI plans weekly push sets ÷ pull sets between 0.5 and 2.0, summed per primary muscle — push = chest, shoulders, front delts, triceps; pull = lats, rhomboids, rear delts, biceps, traps) before it is shown to the user. The volume bounds are beginner 10–14, intermediate 14–18, advanced 16–22 sets per muscle per week. The maximum applies to every plan. The minimum applies to AI plans only, for major muscles when the user trains 3 or more days per week, because template plans trimmed to short sessions cannot always reach it.
+- **FR-002a**: Every plan, AI-generated or template-based, MUST pass the same plan validator (every exercise has a video (FR-003), uses only the user's available equipment, rest days present (no primary muscle trained on two consecutive days), estimated session duration at most 10 minutes over the chosen session length (template plans are trimmed to fit within it), weekly sets per muscle group within the level's bounds, and for AI plans weekly push sets ÷ pull sets between 0.5 and 2.0, summed per primary muscle — push = chest, shoulders, front delts, triceps; pull = lats, rhomboids, rear delts, biceps, traps) before it is shown to the user. The volume bounds are beginner 10–14, intermediate 14–18, advanced 16–22 sets per muscle per week. The maximum applies to every plan. The minimum applies to AI plans only, for major muscles when the user trains 3 or more days per week, because template plans trimmed to short sessions cannot always reach it.
 - **FR-003**: Every exercise in a generated plan MUST have a corresponding video in the exercise library; no plan may reference a movement without a video.
 - **FR-003b**: When an AI-generated plan fails validation: (1) any exercise without a video MUST be replaced automatically with a validated alternative (same primary muscle, available equipment) without a new AI call; (2) any other validation failure MUST trigger up to 2 retries (3 attempts in total); (3) if every attempt fails, the user MUST receive the rule-based template plan (FR-002) with a visible note that they can regenerate later. Onboarding MUST never end without a valid plan.
 - **FR-004**: The system MUST offer a 7-day Pro free trial after onboarding, skippable by the user, without blocking access to the generated plan. If the user starts the trial from this offer, the system MUST immediately generate an AI plan (`force_regenerate`) that replaces the template plan; if AI generation falls back (FR-003b), the template plan is kept and the fallback note is shown. The trial offer appears once, during onboarding; afterwards a paywall appears only when a free user taps a Pro feature.
@@ -279,7 +284,7 @@ A free user encounters a Pro feature, sees a contextual paywall that communicate
 **Exercise Video Library**
 
 - **FR-013**: The library MUST contain at least 150 exercises at launch, covering gym barbell, dumbbell, cable, machine (including plate-loaded machines such as the pendulum and belt squat), Smith machine, trap bar, landmine, suspension, bodyweight and resistance-band movements, with a dedicated group for every major muscle including the adductors. No two exercises may be the same movement differing only by handle or attachment. Every exercise lists all the equipment it needs from the FR-001 choices (for example, pull-up = pull-up bar; bench dip = bench; leg press = machines), so a plan or swap never offers a move that needs equipment the user did not select.
-- **FR-014**: Each exercise MUST include: a demonstration video (one main angle chosen to show the form best, looped, 4–15 s, showing at least one complete rep — or one full hold for static moves such as the plank — with the library recording the clip's real length; filmed or AI-generated, and approved in a human form review before it enters the library — real filming is used only where generation cannot show the movement correctly), target muscles, step-by-step technique cues, common mistakes, and at least one variation — an easier or a harder exercise, both where a sensible one exists; every variation links to an exercise in the library. Exercises that are one of the 8 form-check lifts (FR-022) or a variant of one (for example, front squat, Romanian deadlift, incline bench press) MUST also include a second-angle video.
+- **FR-014**: Each exercise MUST include: a demonstration video (one main angle chosen to show the form best, looped, 4–15 s, showing at least one complete rep — or one full hold for static moves such as the plank — with the library recording the clip's real length; filmed or AI-generated, and approved in a human form review before it enters the library — no clips are filmed for the MVP; an exercise whose clip fails review after 3 generations is replaced (Clarification 2026-12-01)), target muscles, step-by-step technique cues, common mistakes, and at least one variation — an easier or a harder exercise, both where a sensible one exists; every variation links to an exercise in the library. Exercises that are one of the 8 form-check lifts (FR-022) or a variant of one (for example, front squat, Romanian deadlift, incline bench press) MUST also include a second-angle video.
 - **FR-015**: Pro users MUST be able to download the videos for all exercises in their active plan for offline use.
 
 **AI Chat Coach (Pro)**
@@ -315,13 +320,13 @@ A free user encounters a Pro feature, sees a contextual paywall that communicate
 - **FR-033**: The full UI, coach responses and all copy MUST be available in English and French; the user's language preference is set during onboarding and can be changed in settings.
 - **FR-034**: The app MUST support kg and lb unit selection, persisted per user.
 - **FR-047**: Pro users MUST be able to browse a plan library of ready-made programs (at launch: bro split, push/pull/legs, upper/lower, full body, strength 5 × 5, power & size upper/lower, chest-back · shoulders-arms · legs, glutes & legs focus, dumbbell home) showing each program's days per week, level, weekly schedule and the equipment it uses, and start one. Starting a program replaces the active plan (logged sessions and records are kept); the program keeps its own training days and is fitted like a template plan — exercises needing equipment the user lacks or contraindicated by their limitations are substituted, sessions trimmed to the session length, weekly sets capped at the user's level maximum, starting weights computed — and MUST pass the plan validator (FR-002a). If it cannot be fitted, the current plan stays active and the user is told why. Weekly adaptation (FR-026) applies as for any plan. Free users see the library and a paywall when they try to start a program.
-- **FR-048**: The app MUST have four tabs — Home, Feed, Library, Profile — with the AI coach as a floating button beside them on every tab. Feed holds two views: Friends and You (the user's own progress, FR-024/FR-040). The plan is reached from Home.
-- **FR-049**: Users MUST be able to add friends by username or by a personal invite link; a friendship needs both sides to accept and either side can remove it or block the other. Workout sharing MUST be off until the user turns it on with an explicit action (the opt-in card in Feed or Friends, or Settings); once on, each finished workout MUST be posted to the user's friends unless the user hid that workout or turns sharing off again; a post shows the session name, time, duration, volume, set count, new records and a front/back muscle map. Friends MUST be able to react with one of a fixed set of emoji (💪 🔥 👏), one reaction per friend per post, and see counts. No user-written text appears in the Feed at launch. Friends never see body weight, measurements, limitations or notes.
+- **FR-048**: The app MUST have four tabs — Home, Feed, Library, Profile — with the AI coach as a floating button beside them on every tab. Feed holds two views: Friends and You (the user's own progress, FR-039–FR-041). The plan is reached from Home.
+- **FR-049**: Users MUST be able to add friends by username or by a personal invite link; a friendship needs both sides to accept and either side can remove it or block the other. Workout sharing MUST be off until the user turns it on with an explicit action (the opt-in card in Feed or Friends, or Settings); once on, each finished workout MUST be posted to the user's friends unless the user hid that workout or turns sharing off again; a post shows the session name, time, duration, volume, set count, new records and a front/back muscle map. Friends MUST be able to react with one of a fixed set of emoji (💪 🔥 👏), one reaction per friend per post (tapping the same emoji again removes it; choosing another replaces it), and see counts. No user-written text appears in the Feed at launch. Friends see the user's display name and profile photo (FR-053) on posts and the leaderboard, and never see body weight, measurements, limitations or notes.
 - **FR-050**: The Friends screen MUST show a weekly leaderboard of the user and their friends ranked by weekly training score — 20 points per finished session (at most 7 a week), 1 point per completed working set, 10 points per new personal record (one per exercise per workout) — computed for the current week (Monday–Sunday in each user's time zone) with the change from the previous week, plus a chart comparing the weekly scores of the user and up to 3 friends over the last 8 weeks.
 - **FR-051**: Pro users MUST see muscle recovery: for each muscle trained in the last 7 days, recovery % = min(100, hours since the session ÷ hours needed × 100), where hours needed = base (72 h for chest, back, quads, hamstrings, glutes; 48 h for others) × load factor (sets in that session for the muscle ÷ 10, between 0.5 and 1.5) × effort factor (session RPE ≥ 9 → 1.2; ≤ 6 → 0.8; else 1.0); a muscle trained in several sessions takes the lowest value. The screen shows a front/back map shaded by recovery, the next workout's muscles first, then every other muscle with % and the time it is ready. It is a guide; it never blocks a workout. Free users see the card with a paywall.
-- **FR-052**: Users MUST be able to choose up to 2 focus muscles (chest, shoulders, triceps, back, biceps, traps, forearms, quads, hamstrings, glutes, abductors, adductors, calves, abs, lower back) in onboarding after the equipment step and in training preferences. For Pro users, plan generation adds weekly sets for the focus muscles (AI: stated in the prompt; template and library plans: +2 sets a week per focus muscle on a matching exercise) without exceeding the level's weekly maximum (FR-002a).
-- **FR-053**: The Profile tab MUST show the user's photo, name and workout count; cards for friends, help & support, current streak (consecutive weeks meeting the planned sessions) and latest body weight; a calendar heatmap of workouts for the selected year shaded by volume; earned badges (about 24: streaks, workout counts, first record on each main lift, friends); then body and training details, each editable.
-- **FR-054**: Users MUST be able to chat with Tekto support from the Profile tab. An AI assistant answers each message instantly in the user's language, using only help content (never medical advice beyond FR-016); the user can ask for a person at any time, and the assistant hands over when it cannot help. Support staff see the thread and reply; replies appear in the chat and send a notification. Messages are kept with the account and deleted with it (FR-037).
+- **FR-052**: Users MUST be able to choose up to 2 focus muscles (chest, shoulders, triceps, back, biceps, traps, forearms, quads, hamstrings, glutes, abductors, adductors, calves, abs, lower back) in onboarding after the equipment step and in training preferences. For Pro users, plan generation adds weekly sets for the focus muscles (AI: stated in the prompt; template and library plans: +2 sets a week per focus muscle on a matching exercise) without exceeding the level's weekly maximum (FR-002a). Free users can choose focus muscles too; their plans do not change, and the step and training preferences show a non-blocking note that focus muscles shape Pro plans.
+- **FR-053**: The Profile tab MUST show the user's photo, name and workout count; cards for friends, help & support, current streak (consecutive weeks meeting the planned sessions) and latest body weight; a calendar heatmap of workouts for the selected year shaded by volume; 24 earned badges (streaks, workout counts, first record on each main lift, friends); then body and training details, each editable.
+- **FR-054**: Users MUST be able to chat with Tekto support from the Profile tab. An AI assistant answers each message instantly in the user's language, using only help content (never medical advice — FR-019); the user can ask for a person at any time, and the assistant hands over when it cannot help. Support staff see the thread and reply; replies appear in the chat in real time. No reply time is promised to users in the MVP (the assistant says a person will reply in this chat); a staff reply-time target is set with T182. At launch, staff reply through a documented Supabase dashboard procedure; a staff console and push notifications for replies are post-MVP (T182). Messages are kept with the account and deleted with it (FR-037).
 - **FR-046**: Users MUST be able to edit their onboarding answers (goal, level, days per week, session length, equipment, limitations and note, strength check) from settings. Saving updates the profile and offers "Regenerate my plan" (FR-002, `force_regenerate`); the current plan stays active until the user confirms. Editing limitations does not require new consent; only a new consent version does (FR-045).
 - **FR-035**: The app MUST meet WCAG 2.1 AA targets including dynamic type, screen-reader labels (VoiceOver / TalkBack), and captions on all exercise videos.
 
@@ -335,7 +340,7 @@ A free user encounters a Pro feature, sees a contextual paywall that communicate
 
 ### Key Entities
 
-- **User**: Profile including goal, training level, equipment, limitations, language, unit preference, subscription status, and health sync settings.
+- **User**: Profile including goal, training level, equipment, limitations, focus muscles, language, unit preference, subscription status, health sync settings, and the social fields: display name, username, invite code and the workout-sharing choice (off by default).
 - **Plan**: A structured 4–12 week training program belonging to a user; contains weeks, sessions and exercises; has a generation history and adaptation log.
 - **Session**: A single training day within a plan; scheduled date, target muscles, ordered list of exercises with sets/reps/rest/RPE targets.
 - **Exercise**: An entry in the master library; has video assets, muscle targets, technique cues, variations, and equipment tags.
@@ -345,6 +350,10 @@ A free user encounters a Pro feature, sees a contextual paywall that communicate
 - **CoachMessage**: A single turn in a coach conversation; references context (screen, session, plan) at the time of the question.
 - **FormCheckSession**: One camera form check; linked to a SetLog; contains rep count, cues shown, form score, and a flag indicating any user-initiated share.
 - **Subscription**: User's current plan tier (Free / Pro), store, billing period, trial status, expiry.
+- **PlanTemplate**: A starter template (FR-002) or a plan-library program (FR-047): level, days per week, equipment required, sessions and, for library programs, a catalog description; seeded from the content pipeline.
+- **Friendship**: A link between two users, pending until the other side accepts; either side can remove it or block the other (FR-049).
+- **WorkoutReaction**: One emoji (💪 🔥 👏) from a friend on a shared workout; at most one per friend per workout (FR-049).
+- **SupportThread / SupportMessage**: A user's support conversation and its messages from the user, the AI assistant or a team member; kept with the account and deleted with it (FR-054).
 
 ---
 
@@ -374,12 +383,12 @@ A free user encounters a Pro feature, sees a contextual paywall that communicate
 ## Assumptions
 
 - The app targets iOS 16+ and Android 10+ from a single cross-platform codebase, phones first. On tablets the phone layout must run without clipping or broken layouts; tablet-specific layouts and a web app are out of scope for the MVP.
-- At least 150 reviewed exercise videos will be available before launch, mostly AI-generated with real filming only where generation fails; video production is a separate content workstream with a coach for the form review. The constitution still says "filmed" (§IV, Gate 1) and needs its own amendment PR (MAJOR bump) to match.
+- At least 150 reviewed exercise videos will be available before launch, all AI-generated for the MVP (Clarification 2026-12-01); video production is a separate content workstream with a coach for the form review.
 - Vendor choices (LLM, pose estimation, video delivery, billing) are recorded in research.md; the requirements in this spec stay vendor-agnostic.
 - Subscription billing is handled entirely through App Store and Google Play in-app purchase APIs; no direct payment processing is in scope for the MVP.
 - Local payment methods (Wave, Orange Money, etc.) are post-MVP.
 - English and French are the only supported languages at launch; the architecture supports adding more languages in future releases.
 - The trademark clearance for "Tekto" in Classes 9 and 41 is assumed to be completed before launch (open question from PRD).
 - Team size, budget, and target launch date are open questions to be resolved outside this spec.
-- Nutritional tracking, public social features (public profiles, followers, comments — friends, feed and reactions are in scope since 2026-11-21, FR-049), wearable integrations beyond Apple Health / Google Health Connect, progress photos, form-check footage sharing, pull-up form check, full program editing (beyond swap and regeneration), in-app speech recognition, and a web app are explicitly out of scope for the MVP.
+- Nutritional tracking, public social features (public profiles, followers, comments — friends, feed and reactions are in scope since 2026-11-21, FR-049), wearable integrations beyond Apple Health / Google Health Connect, progress photos, form-check footage sharing, pull-up form check, full program editing (beyond swap and regeneration), in-app speech recognition, a support staff console and push notifications for support replies, and a web app are explicitly out of scope for the MVP.
 - A human-reviewed content safety pass on the AI coach's guardrails will be conducted before launch to satisfy app store compliance.
