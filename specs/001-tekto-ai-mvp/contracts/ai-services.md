@@ -43,7 +43,7 @@ AVAILABLE EXERCISES:
 RULES (non-negotiable):
 1. Every exercise in the plan MUST be from the AVAILABLE EXERCISES list above.
 2. Total weekly volume per muscle group: beginner 10–14 sets, intermediate 14–18 sets, advanced 16–22 sets.
-3. Each session MUST have at least one rest day before the next session in the same week.
+3. Each week MUST have at most 6 sessions (at least one rest day). Sessions on consecutive days MUST NOT share a primary muscle.
 4. Warm-up and cool-down sets are not counted toward working sets.
 5. Progressive overload: plan weeks must show increasing load OR reps OR intensity across the program.
 6. Include RPE targets only for intermediate/advanced users.

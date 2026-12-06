@@ -1,10 +1,10 @@
 # Implementation Plan: Tekto AI MVP
 
-**Branch**: `001-tekto-ai-mvp` | **Date**: 2026-11-22 (revised; first version 2026-11-09, major revision 2026-11-10) | **Spec**: [spec.md](./spec.md)
+**Branch**: `001-tekto-ai-mvp` | **Date**: 2026-12-06 (revised; first version 2026-11-09, major revision 2026-11-10) | **Spec**: [spec.md](./spec.md)
 
 **Input**: Feature specification from `specs/001-tekto-ai-mvp/spec.md`, including Clarifications Session 2026-11-10
 
-**Constitution**: v3.0.0 (amended 2026-11-20: §IV and Gate 1 accept reviewed AI-generated video)
+**Constitution**: v3.0.1 (amended 2026-11-20: §IV and Gate 1 accept reviewed AI-generated video; 2026-12-06: §IV fallback wording, filmed or replaced)
 
 ---
 
@@ -44,6 +44,9 @@ Tekto is a premium, AI-first strength training app for iOS 16+ and Android 10+ p
 | Smith machine, trap bar, suspension straps as equipment; batch-6 exercises wait in `pending-batch-6.js` until their clips pass review; duplicates merged (2026-11-21) | FR-001, FR-013; migration 015; Constitution IV |
 | Four tabs, friends feed with fixed reactions, weekly training score, recovery, focus muscles, profile hub, support chat with AI + human hand-off (2026-11-21) | FR-048–FR-054; migration 016; research §18–§20 |
 | Workout sharing off until the user turns it on (2026-11-22) | Constitution II; FR-049 |
+| No filmed clips: an exercise whose clip fails review after 3 generations is replaced; the attempt count lives in `video_review.attempts` (2026-12-01/06) | spec Clarifications 2026-12-01, 2026-12-06; FR-014; T211–T212 |
+| Support staff reply through a documented Supabase dashboard procedure at launch (2026-12-01) | FR-054; T206 |
+| Rest days: at least one per week (at most 6 sessions; Pro 7-day requests get 6 plus a note) and no primary muscle on consecutive days (2026-12-06) | Constitution III; FR-002, FR-002a; T208–T209 |
 
 ---
 
@@ -92,7 +95,7 @@ Tekto is a premium, AI-first strength training app for iOS 16+ and Android 10+ p
 
 ## Constitution Check
 
-*GATE: evaluated against constitution v3.0.0 (first evaluated against v2.0.1). Re-checked after Phase 1 design (below) and against v3.0.0 (2026-11-20).*
+*GATE: evaluated against constitution v3.0.0 (first evaluated against v2.0.1). Re-checked after Phase 1 design (below) and against v3.0.0 (2026-11-20) and v3.0.1 (2026-12-06).*
 
 | Principle | Requirement | Design response | Status |
 |---|---|---|---|
