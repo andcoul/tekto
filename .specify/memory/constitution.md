@@ -1,3 +1,15 @@
+<!--
+Sync Impact Report
+- Version change: 3.0.0 → 3.0.1 (PATCH)
+- Modified principles: IV. Video Gate — fallback sentence reworded: an exercise
+  generation cannot show correctly is filmed or replaced by a reviewed
+  alternative (was: "Real filming is used"). No semantic loosening: no clip that
+  shows the movement incorrectly may be published, and every plan exercise still
+  needs a reviewed video.
+- Added / removed sections: none
+- Templates requiring updates: none (.specify/templates unaffected)
+- Follow-up: spec 001 Clarifications 2026-12-01 / 2026-12-06 now match §IV
+-->
 # Tekto Constitution
 
 ## Core Principles
@@ -80,8 +92,9 @@ time, not at display time.
 
 - A demonstration video MAY be filmed or AI-generated. Either way, it MUST be
   approved in a human form review before it enters the library; a clip that
-  shows the movement incorrectly MUST NOT be published. Real filming is used
-  where generation cannot show the movement correctly.
+  shows the movement incorrectly MUST NOT be published. Where generation
+  cannot show the movement correctly, the exercise is filmed or replaced by a
+  reviewed alternative.
 - The plan generator's rule-checker MUST validate that every `exercise_slug`
   in a generated plan resolves to an `exercises` row with a non-null
   `video_front_url`. Any exercise that fails this check MUST be replaced with
@@ -251,4 +264,4 @@ Violations require either a spec amendment with justification (documenting
 why the violation is necessary and time-bound) or a code change to restore
 compliance. Silent violations are not acceptable.
 
-**Version**: 3.0.0 | **Ratified**: 2026-11-09 | **Last Amended**: 2026-11-20
+**Version**: 3.0.1 | **Ratified**: 2026-11-09 | **Last Amended**: 2026-12-06
