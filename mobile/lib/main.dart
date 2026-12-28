@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app.dart';
+import 'core/di/providers.dart';
+import 'core/theme/appearance.dart';
 
 /// Environment comes from `--dart-define-from-file=.env` (see mobile/.env.example).
 const _supabaseUrl = String.fromEnvironment('SUPABASE_URL');
@@ -24,7 +26,13 @@ Future<void> main() async {
 
   await _initCrashReporting();
 
-  runApp(const ProviderScope(child: TektoApp()));
+  final storage = ProviderContainer();
+  final appearance = await loadAppearance(storage.read(secureStorageProvider));
+  storage.dispose();
+  runApp(ProviderScope(
+    overrides: [initialAppearanceProvider.overrideWithValue(appearance)],
+    child: const TektoApp(),
+  ));
 }
 
 /// Crashlytics in release builds. Firebase config files (GoogleService-Info.plist,

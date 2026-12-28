@@ -483,6 +483,25 @@ class TekGroup extends StatelessWidget {
   }
 }
 
+/// A small icon on a copper-tinted square, in front of a row.
+class IconBadge extends StatelessWidget {
+  const IconBadge(this.icon, {super.key, this.color, this.size = 34});
+  final IconData icon;
+  final Color? color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          color: color?.withValues(alpha: 0.16) ?? context.c.soft,
+          borderRadius: BorderRadius.circular(size * 0.3),
+        ),
+        child: Icon(icon, size: size * 0.53, color: color ?? context.c.tint),
+      );
+}
+
 /// One row. It is a button only when it does something, and shows a chevron only when it opens
 /// another screen ([chevron]).
 class TekRow extends StatelessWidget {
@@ -738,14 +757,14 @@ class TekChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.c;
-    final color = selected ? c.bg : c.text;
+    final color = selected ? c.on : c.text;
     return Semantics(
       button: true,
       selected: selected,
       label: semanticLabel ?? label,
       excludeSemantics: true,
       child: Material(
-        color: selected ? c.text : c.fill,
+        color: selected ? c.tint : c.fill,
         shape: const StadiumBorder(),
         clipBehavior: Clip.antiAlias,
         child: InkWell(

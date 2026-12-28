@@ -93,6 +93,37 @@ void main() {
     expect(find.byType(BottomSheet), findsOneWidget);
   });
 
+  testWidgets('with the keyboard open the message box and Send stay above it', (tester) async {
+    tester.view.physicalSize = const Size(1125, 2436);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await pump(tester, const CoachButton(screen: 'home'));
+    await tester.tap(find.byTooltip('Coach'));
+    await tester.pumpAndSettle();
+    tester.view.viewInsets = const FakeViewPadding(bottom: 1008); // 336 points
+    await tester.pumpAndSettle();
+    final box = tester.getRect(find.byType(TextField)), send = tester.getRect(find.byIcon(CupertinoIcons.arrow_up));
+    for (final r in [box, send]) {
+      expect(r.bottom, lessThanOrEqualTo(812 - 336));
+      expect(r.top, greaterThan(300), reason: 'right above the keyboard, not lifted twice');
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a tap in the chat closes the keyboard and keeps the typed text', (tester) async {
+    await pump(tester, const CoachButton(screen: 'home'));
+    await tester.tap(find.byTooltip('Coach'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Hello');
+    expect(tester.testTextInput.isVisible, isTrue);
+    // The empty space above the message box.
+    await tester.tapAt(tester.getTopLeft(find.byType(TextField)) + const Offset(60, -40));
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isFalse);
+    expect(find.text('Hello'), findsOneWidget);
+    expect(find.byType(CoachScreen), findsOneWidget, reason: 'the chat stays open');
+  });
+
   testWidgets('a question sends the screen, exercise and session it was asked from', (tester) async {
     await pump(tester, const CoachButton(screen: 'live_workout', exerciseSlug: 'goblet-squat', sessionId: 'sess-1'));
     await tester.tap(find.byTooltip('Coach'));

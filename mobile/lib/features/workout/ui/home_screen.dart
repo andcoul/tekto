@@ -7,7 +7,6 @@ import '../../../core/di/providers.dart';
 import '../../../core/l10n/gen/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/models/muscle_groups.dart';
-import '../../../shared/models/plan_model.dart';
 import '../../../shared/services/local_db/database.dart';
 import '../../../shared/widgets/pro_gate_widget.dart';
 import '../../../shared/widgets/tek.dart';
@@ -146,6 +145,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     return Scaffold(
       backgroundColor: heroDark,
+      // The keyboard belongs to the coach sheet above; the photo keeps its size.
+      resizeToAvoidBottomInset: false,
       body: Stack(fit: StackFit.expand, children: [
         Align(
           alignment: Alignment.topCenter,

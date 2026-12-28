@@ -71,12 +71,16 @@ class _CoachScreenState extends ConsumerState<CoachScreen> {
 
     final unavailable = coachState.status == CoachStatus.error && coachState.errorMessage != 'QUOTA_EXCEEDED';
 
+    // In the scrolling part, so the message box keeps its room when the keyboard is open.
+    final starters = coachState.messages.isEmpty && !unavailable;
+
     final sheet = DraggableScrollableSheet(
-      initialChildSize: widget.page ? 1 : 0.6,
+      initialChildSize: widget.page ? 1 : 0.92,
       minChildSize: widget.page ? 1 : 0.3,
       maxChildSize: widget.page ? 1 : 0.95,
       expand: false,
-      builder: (context, scrollController) => Column(children: [
+      builder: (context, scrollController) => ChatTapArea(
+          child: Column(children: [
         Padding(
           padding: EdgeInsets.fromLTRB(20, widget.page ? 12 : 0, 12, 8),
           child: Row(children: [
@@ -102,9 +106,11 @@ class _CoachScreenState extends ConsumerState<CoachScreen> {
         Expanded(
           child: ListView.builder(
             controller: scrollController,
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            itemCount: coachState.messages.length + (unavailable ? 1 : 0),
+            itemCount: coachState.messages.length + (unavailable ? 1 : 0) + (starters ? 1 : 0),
             itemBuilder: (context, index) {
+              if (starters && index == 0) return _starters(l, coachState);
               if (index == coachState.messages.length) {
                 return ChatBubble(mine: false, child: Text(l.coachUnavailable));
               }
@@ -112,44 +118,49 @@ class _CoachScreenState extends ConsumerState<CoachScreen> {
             },
           ),
         ),
-        if (coachState.messages.isEmpty)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-            child: SizedBox(
-              width: double.infinity,
-              child: Wrap(spacing: 8, runSpacing: 8, children: [
-                for (final q in [l.coachStarterShorten, l.coachStarterWhy, l.coachStarterLighter])
-                  TekChip(
-                    label: q,
-                    selected: false,
-                    onTap: coachState.status == CoachStatus.loading
-                        ? null
-                        : () {
-                            _inputController.text = q;
-                            _send();
-                          },
-                  ),
-              ]),
-            ),
-          ),
         SafeArea(
           top: false,
-          child: Padding(
-            padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-            child: ChatComposer(
-              controller: _inputController,
-              hint: l.coachInputHint,
-              sendLabel: l.coachSend,
-              sendKey: const ValueKey('coach-send'),
-              onSend: coachState.status == CoachStatus.loading ? null : _send,
-            ),
+          // The sheet (coach_launcher) or the page already ends above the keyboard.
+          child: ChatComposer(
+            controller: _inputController,
+            hint: l.coachInputHint,
+            sendLabel: l.coachSend,
+            sendKey: const ValueKey('coach-send'),
+            onSend: coachState.status == CoachStatus.loading ? null : _send,
           ),
         ),
-      ]),
+      ])),
     );
     // On its own page the sheet needs the page background and Material a modal sheet provides.
     return widget.page ? Scaffold(body: SafeArea(child: sheet)) : sheet;
   }
+
+  Widget _starters(AppLocalizations l, CoachState state) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (icon, q) in [
+            (CupertinoIcons.timer, l.coachStarterShorten),
+            (CupertinoIcons.question_circle, l.coachStarterWhy),
+            (CupertinoIcons.arrow_down_circle, l.coachStarterLighter),
+          ])
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Panel(
+                padding: EdgeInsets.zero,
+                child: TekRow(
+                  leading: IconBadge(icon),
+                  title: q,
+                  onTap: state.status == CoachStatus.loading
+                      ? null
+                      : () {
+                          _inputController.text = q;
+                          _send();
+                        },
+                ),
+              ),
+            ),
+        ],
+      );
 
   void _send() {
     final text = _inputController.text.trim();

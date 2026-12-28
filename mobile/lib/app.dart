@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'features/settings/domain/settings_service.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -9,6 +10,7 @@ import 'core/di/providers.dart';
 import 'core/l10n/gen/app_localizations.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/appearance.dart';
 import 'features/auth/data/auth_service.dart';
 import 'features/workout/domain/workout_providers.dart';
 import 'shared/services/sync/history_backfill_service.dart';
@@ -56,7 +58,12 @@ class TektoApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      themeMode: ThemeMode.system,
+      themeMode: ref.watch(appearanceProvider),
+      // The clock and battery follow the app's mode, which may differ from the phone's.
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: Theme.of(context).brightness == Brightness.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+        child: child!,
+      ),
       locale: ref.watch(appLocaleProvider),
       routerConfig: router,
       localizationsDelegates: const [

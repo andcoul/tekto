@@ -120,6 +120,16 @@ class SyncQueue {
 
   Future<int> pendingCount() => db.syncQueueTable.count(where: (q) => q.status.equals(_pending)).getSingle();
 
+  /// Sends what is waiting, then says whether nothing for [tables] is left to send.
+  Future<bool> flushed(Set<String> tables) async {
+    await flush();
+    final left = await (db.select(db.syncQueueTable)
+          ..where((q) => q.status.equals(_pending) & q.tableName_.isIn(tables))
+          ..limit(1))
+        .get();
+    return left.isEmpty;
+  }
+
   /// Every change not on the server yet, including those the queue gave up on.
   Future<int> unsentCount() => db.syncQueueTable.count().getSingle();
 

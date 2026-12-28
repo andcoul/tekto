@@ -12,6 +12,8 @@ import '../../plan/domain/plan_provider.dart';
 import '../../plan/ui/exercise_swap_sheet.dart';
 import '../domain/live_session.dart';
 import '../domain/workout_providers.dart';
+import 'exercise_edit_sheet.dart';
+import 'home_screen.dart' show heroPhotoFor;
 
 /// "3 × 8–10 · 60 kg" for a planned exercise.
 String plannedWork(LiveExercise e, String unit) {
@@ -56,8 +58,73 @@ Future<void> swapExercise(BuildContext context, WidgetRef ref,
   if (context.mounted) ref.invalidate(liveSessionProvider(sessionId));
 }
 
-/// One session before it starts: its exercises with today's work, each of which can be swapped
-/// (FR-006, FR-028). Reads the device cache only.
+/// Opens the customize sheet for one exercise and applies the choice, on this session only.
+Future<void> editExercise(BuildContext context, WidgetRef ref, LiveSession session, LiveExercise e) async {
+  final i = session.exercises.indexOf(e);
+  final l = AppLocalizations.of(context);
+  final r = await showModalBottomSheet<ExerciseEditResult>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (_) => ExerciseEditSheet(
+      exercise: e,
+      first: i == 0,
+      last: i == session.exercises.length - 1,
+      online: ref.read(isOnlineProvider).value ?? false,
+      canRemove: session.exercises.length > 1,
+    ),
+  );
+  if (r == null || !context.mounted) return;
+  final editor = ref.read(sessionEditorProvider), id = e.planExerciseId, sid = session.sessionId;
+  final messenger = ScaffoldMessenger.of(context);
+  try {
+    // New numbers are kept whichever button closed the sheet, except when it is removed.
+    if (r.action != ExerciseEdit.remove &&
+        (r.sets != e.sets || r.repsMin != e.repsMin || r.repsMax != e.repsMax || r.restSec != e.restSec)) {
+      await editor.update(sid, id, sets: r.sets, repsMin: r.repsMin, repsMax: r.repsMax, restSec: r.restSec);
+    }
+    switch (r.action) {
+      case ExerciseEdit.saved:
+        break;
+      case ExerciseEdit.earlier:
+        await editor.move(sid, id, -1);
+      case ExerciseEdit.later:
+        await editor.move(sid, id, 1);
+      case ExerciseEdit.remove:
+        if (!await editor.remove(sid, id)) messenger.showSnackBar(SnackBar(content: Text(l.sessionEditLogged)));
+      case ExerciseEdit.swap:
+        if (context.mounted) {
+          await swapExercise(context, ref,
+              sessionId: sid,
+              planExerciseId: id,
+              slug: e.slug,
+              name: e.name(Localizations.localeOf(context).languageCode));
+        }
+    }
+  } on Object {
+    messenger.showSnackBar(SnackBar(content: Text(l.settingsSaveFailed)));
+  }
+  if (context.mounted) ref.invalidate(liveSessionProvider(sid));
+}
+
+Future<void> _addExercise(BuildContext context, WidgetRef ref, LiveSession session) async {
+  final l = AppLocalizations.of(context);
+  final chosen = await showModalBottomSheet<ExerciseModel>(
+    context: context,
+    isScrollControlled: true,
+    builder: (_) => AddExerciseSheet(inSession: {for (final e in session.exercises) e.slug}),
+  );
+  if (chosen == null || !context.mounted) return;
+  try {
+    await ref.read(sessionEditorProvider).add(session.sessionId, chosen.slug);
+  } on Object {
+    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.settingsSaveFailed)));
+  }
+  if (context.mounted) ref.invalidate(liveSessionProvider(session.sessionId));
+}
+
+/// One session before it starts: its exercises with today's work, which the user can customize,
+/// swap, reorder, remove or add to (FR-006, FR-028). Reads the device cache only.
 class SessionPreviewScreen extends ConsumerWidget {
   const SessionPreviewScreen({super.key, required this.sessionId});
   final String sessionId;
@@ -68,7 +135,8 @@ class SessionPreviewScreen extends ConsumerWidget {
     final lang = Localizations.localeOf(context).languageCode;
     final session = ref.watch(liveSessionProvider(sessionId)).value;
     final unit = ref.watch(userPrefsProvider).value?.unit ?? 'kg';
-    final online = ref.watch(isOnlineProvider).value ?? false;
+    // Kept warm for the swap in the customize sheet.
+    ref.watch(isOnlineProvider);
     if (session == null) return Scaffold(appBar: AppBar(), body: const Center(child: CircularProgressIndicator()));
 
     final today = ref.watch(clockProvider)().weekday == session.dayOfWeek;
@@ -87,7 +155,7 @@ class SessionPreviewScreen extends ConsumerWidget {
       bar: const Align(alignment: Alignment.topLeft, child: TekBack(onPhoto: true)),
       children: [
         PhotoCard(
-          image: ExercisePhoto.asset(session.exercises.firstOrNull?.slug ?? 'barbell-squat'),
+          image: heroPhotoFor(session.exercises.firstOrNull?.slug),
           height: 470,
           fill: true,
           clear: MediaQuery.paddingOf(context).top,
@@ -105,7 +173,7 @@ class SessionPreviewScreen extends ConsumerWidget {
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-          child: TekGroup(inset: 114, footer: online ? l.previewSwapHint : l.swapOffline, children: [
+          child: TekGroup(inset: 114, footer: l.previewSwapHint, children: [
             for (final (i, e) in session.exercises.indexed)
               TekRow(
                 leading: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -121,16 +189,21 @@ class SessionPreviewScreen extends ConsumerWidget {
                 onTap: () => context.push('/library/${e.slug}'),
                 chevron: false,
                 trailing: IconButton(
-                  icon: const Icon(CupertinoIcons.arrow_2_squarepath, size: 20),
-                  tooltip: l.swapTitle,
+                  icon: Icon(CupertinoIcons.slider_horizontal_3, size: 22, color: context.c.tint),
+                  tooltip: l.sessionEdit(e.name(lang)),
                   constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                  // The swap is checked and applied by the server (Video Gate, Constitution IV).
-                  onPressed: online
-                      ? () => swapExercise(context, ref,
-                          sessionId: sessionId, planExerciseId: e.planExerciseId, slug: e.slug, name: e.name(lang))
-                      : null,
+                  onPressed: () => editExercise(context, ref, session, e),
                 ),
               ),
+            TekRow(
+              key: const ValueKey('session-add'),
+              leading: const IconBadge(CupertinoIcons.plus),
+              title: l.sessionAdd,
+              color: context.c.tint,
+              strong: true,
+              chevron: false,
+              onTap: () => _addExercise(context, ref, session),
+            ),
           ]),
         ),
       ],

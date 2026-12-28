@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/widgets.dart';
 
@@ -210,6 +211,23 @@ class ClipFrame extends StatelessWidget {
   final bool whole;
   final Widget child;
 
+  /// The room beside a whole clip, filled with the clip itself: mirrored at its edges, so the gym
+  /// goes on without a seam, and out of focus, so the eye stays on the movement.
+  Widget _sides(Rect r) => ExcludeSemantics(
+        child: IgnorePointer(
+          child: ImageFiltered(
+            imageFilter: ImageFilter.blur(sigmaX: 16, sigmaY: 16, tileMode: TileMode.clamp),
+            child: Stack(clipBehavior: Clip.hardEdge, children: [
+              for (final i in const [-1, 0, 1])
+                Positioned.fromRect(
+                  rect: Rect.fromLTRB(r.left + i * r.width, math.min(0, r.top), r.right + i * r.width, r.bottom),
+                  child: Transform.flip(flipX: i != 0, child: child),
+                ),
+            ]),
+          ),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
         final r = clipRect(slug, box.biggest, aspect, top: top, bottom: bottom, whole: whole);
@@ -228,8 +246,15 @@ class ClipFrame extends StatelessWidget {
           clip = fade(clip, Alignment.topCenter, Alignment.bottomCenter, const [0, 0.04], const [0, 255]);
         }
         if (r.left > 0.5) {
-          clip = fade(clip, Alignment.centerLeft, Alignment.centerRight, const [0, .1, .9, 1], const [0, 255, 255, 0]);
+          clip = fade(clip, Alignment.centerLeft, Alignment.centerRight,
+              whole ? const [0, .16, .84, 1] : const [0, .1, .9, 1], const [0, 255, 255, 0]);
         }
-        return Stack(clipBehavior: Clip.hardEdge, children: [Positioned.fromRect(rect: r, child: clip)]);
+        final sides = whole && r.left > 0.5;
+        return Stack(clipBehavior: Clip.hardEdge, children: [
+          if (sides)
+            Positioned.fill(
+                child: fade(_sides(r), Alignment.topCenter, Alignment.bottomCenter, const [0.8, 1], const [255, 0])),
+          Positioned.fromRect(rect: r, child: clip),
+        ]);
       });
 }

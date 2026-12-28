@@ -659,3 +659,8 @@ T079 · T080 · T081 (tests)
 - [x] T243 [US1] Home cards fill the screen, with this week's next sessions one swipe away; plan library with a featured plan and photo strips; day timeline on My plan and plan detail; numbered exercise list
 - [x] T244 [US1] Home is one full-screen hero (greeting, today's session, week strip that shows any day in place, recovery and streak line); copper on warm black replaces volt; four hero photos from the approved clips
 - [x] T245 [US2] Exercise page: the clip takes under half the screen with the whole movement in view and opens full screen, where the captions are (the page lists the same cues)
+- [x] T246 Appearance choice in Settings: System, Light or Dark, kept on the phone and read before the first frame (`mobile/lib/core/theme/appearance.dart`)
+- [x] T247 [US6] Coach sheet: the keyboard inset is applied once, so the message box and Send sit right above the keyboard; the Home photo keeps its size
+- [x] T248 [US1] Customize a session from its preview: sets, reps, rest, order, add, remove, swap; saved on the device first and synced (`mobile/lib/features/plan/data/session_editor.dart`), and a plan refresh never undoes unsent changes
+- [x] T249 [US2] Exercise page: the clip's own scene fills both sides; the instructions are a numbered step card
+- [x] T250 Settings, Training preferences and Subscription redesigned on photo cards; every selected choice is copper

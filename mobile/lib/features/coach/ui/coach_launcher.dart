@@ -11,9 +11,10 @@ Future<void> openCoach(BuildContext context, {required String screen, String? ex
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (_) => Padding(
-      // Keeps the input above the keyboard.
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+    builder: (sheet) => Padding(
+      // Keeps the input above the keyboard. Read from the sheet itself: the screen below may not
+      // see the keyboard, or hear about it.
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(sheet).bottom),
       child: CoachScreen(screenContext: screen, exerciseSlug: exerciseSlug, sessionId: sessionId),
     ),
   );

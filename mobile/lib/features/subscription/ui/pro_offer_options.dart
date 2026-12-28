@@ -69,12 +69,12 @@ class ProFeatureList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return TekGroup(header: header, footer: footer, children: [
-      TekRow(icon: CupertinoIcons.graph_square, title: l.proAdapt, subtitle: l.proAdaptSub),
-      TekRow(icon: CupertinoIcons.camera, title: l.proForm),
-      TekRow(icon: CupertinoIcons.chat_bubble, title: l.proCoach),
-      TekRow(icon: CupertinoIcons.doc_text, title: l.proReport),
-      TekRow(icon: CupertinoIcons.arrow_down_to_line, title: l.proOffline),
+    return TekGroup(header: header, footer: footer, inset: 62, children: [
+      TekRow(leading: const IconBadge(CupertinoIcons.graph_square), title: l.proAdapt, subtitle: l.proAdaptSub),
+      TekRow(leading: const IconBadge(CupertinoIcons.camera), title: l.proForm),
+      TekRow(leading: const IconBadge(CupertinoIcons.chat_bubble), title: l.proCoach),
+      TekRow(leading: const IconBadge(CupertinoIcons.doc_text), title: l.proReport),
+      TekRow(leading: const IconBadge(CupertinoIcons.arrow_down_to_line), title: l.proOffline),
     ]);
   }
 }

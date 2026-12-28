@@ -9,6 +9,7 @@ import '../../../core/l10n/gen/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/models/equipment.dart';
 import '../../../shared/models/muscle_groups.dart';
+import '../../../shared/widgets/muscle_figure.dart';
 import '../../../shared/widgets/tek.dart';
 import '../../settings/domain/settings_service.dart';
 import '../domain/onboarding_controller.dart';
@@ -174,53 +175,189 @@ class _OnboardingQuizScreenState extends ConsumerState<OnboardingQuizScreen> {
     final l = AppLocalizations.of(context);
     final lang = Localizations.localeOf(context).languageCode;
     final s = ref.watch(onboardingControllerProvider);
-    final short = weekdayShort(l);
     final kit = s.equipment.where((e) => e != kBodyweight).length;
     return Scaffold(
       appBar: AppBar(
         leading: CloseButton(onPressed: () => context.canPop() ? context.pop() : context.go('/settings')),
         title: Text(l.trainingTitle),
-        actions: [TextButton(onPressed: _saving ? null : _saveEdits, child: Text(l.profileEditSave))],
       ),
+      bottomNavigationBar:
+          Dock(children: [ElevatedButton(onPressed: _saving ? null : _saveEdits, child: Text(l.profileEditSave))]),
       body: SafeArea(
-        child: ListView(padding: const EdgeInsets.fromLTRB(20, 12, 20, 32), children: [
-          TekGroup(header: l.trainingPlan, children: [
-            TekRow(
-                title: l.trainingGoal, value: s.goal == null ? null : goalLabel(l, s.goal!), onTap: () => _openStep(0)),
-            TekRow(
-                title: l.trainingLevel,
-                value: s.level == null ? null : levelLabel(l, s.level!),
-                onTap: () => _openStep(1)),
-            TekRow(
-                title: l.trainingDays,
-                value: s.trainingDays.map((d) => short[d - 1]).join(', '),
-                onTap: () => _openStep(2)),
-            TekRow(title: l.trainingTime, value: l.quizMinutes(s.sessionLengthMin), onTap: () => _openStep(2)),
-          ]),
-          const SizedBox(height: 24),
-          TekGroup(header: l.trainingTitle, children: [
-            TekRow(title: l.trainingEquipment, value: l.trainingEquipmentCount(kit), onTap: () => _openStep(3)),
-            TekRow(
-                title: l.trainingFocus,
+        bottom: false,
+        child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              PhotoStrip(
+                image: 'assets/images/hero-press.jpg',
+                height: 150,
+                onTap: () => _openStep(0),
+                child: _Answer(label: l.trainingGoal, value: s.goal == null ? '' : goalLabel(l, s.goal!), large: true),
+              ),
+              const SizedBox(height: 12),
+              _DaysCard(label: l.trainingDays, days: s.trainingDays, onTap: () => _openStep(2)),
+              const SizedBox(height: 12),
+              _TilePair(
+                _Tile(
+                    icon: CupertinoIcons.chart_bar,
+                    label: l.trainingLevel,
+                    value: s.level == null ? '' : levelLabel(l, s.level!),
+                    onTap: () => _openStep(1)),
+                _Tile(
+                    icon: CupertinoIcons.timer,
+                    label: l.trainingTime,
+                    value: l.quizMinutes(s.sessionLengthMin),
+                    onTap: () => _openStep(2)),
+              ),
+              const SizedBox(height: 12),
+              _FocusCard(
+                label: l.trainingFocus,
                 value: s.focusMuscles.isEmpty
                     ? l.trainingNone
                     : s.focusMuscles.map((g) => muscleGroupLabel(g, lang)).join(', '),
-                onTap: () => _openStep(4)),
-          ]),
-          const SizedBox(height: 24),
-          TekGroup(header: l.trainingBody, footer: l.trainingNote, children: [
-            TekRow(
-                title: l.trainingCareful,
-                value: s.limitations.isEmpty
-                    ? l.quizLimitationsNothing
-                    : s.limitations.map((t) => limitationLabel(l, t)).join(', '),
-                onTap: () => _openStep(5)),
-            TekRow(title: l.trainingLifts, value: l.trainingLiftsCount(s.strength.length), onTap: () => _openStep(6)),
-          ]),
-        ]),
+                groups: s.focusMuscles,
+                onTap: () => _openStep(4),
+              ),
+              const SizedBox(height: 12),
+              _TilePair(
+                _Tile(
+                    icon: CupertinoIcons.square_grid_2x2,
+                    label: l.trainingEquipment,
+                    value: l.trainingEquipmentCount(kit),
+                    onTap: () => _openStep(3)),
+                _Tile(
+                    icon: CupertinoIcons.rosette,
+                    label: l.trainingLifts,
+                    value: l.trainingLiftsCount(s.strength.length),
+                    onTap: () => _openStep(6)),
+              ),
+              const SizedBox(height: 12),
+              TekGroup(footer: l.trainingNote, children: [
+                TekRow(
+                    leading: const IconBadge(CupertinoIcons.bandage),
+                    title: l.trainingCareful,
+                    value: s.limitations.isEmpty
+                        ? l.quizLimitationsNothing
+                        : s.limitations.map((t) => limitationLabel(l, t)).join(', '),
+                    onTap: () => _openStep(5)),
+              ]),
+            ])),
       ),
     );
   }
+}
+
+/// A saved answer: its name, then the answer itself in large type.
+class _Answer extends StatelessWidget {
+  const _Answer({required this.label, required this.value, this.large = false});
+  final String label, value;
+  final bool large;
+
+  @override
+  Widget build(BuildContext context) => Builder(
+        builder: (context) =>
+            Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+          Text(label, style: context.t.bodyMedium!.copyWith(color: context.c.text2)),
+          const SizedBox(height: 4),
+          Text(value, style: large ? context.t.headlineMedium : context.t.titleLarge),
+        ]),
+      );
+}
+
+class _Tile extends StatelessWidget {
+  const _Tile({required this.icon, required this.label, required this.value, required this.onTap});
+  final IconData icon;
+  final String label, value;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Panel(
+        onTap: onTap,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+          IconBadge(icon, size: 38),
+          const SizedBox(height: 14),
+          _Answer(label: label, value: value),
+        ]),
+      );
+}
+
+/// Two tiles side by side, equally tall; one above the other when the text is large.
+class _TilePair extends StatelessWidget {
+  const _TilePair(this.a, this.b);
+  final Widget a, b;
+
+  @override
+  Widget build(BuildContext context) => MediaQuery.textScalerOf(context).scale(16) > 22
+      ? Column(children: [a, const SizedBox(height: 12), b])
+      : IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Expanded(child: a),
+          const SizedBox(width: 12),
+          Expanded(child: b),
+        ]));
+}
+
+/// The week with the training days filled in.
+class _DaysCard extends StatelessWidget {
+  const _DaysCard({required this.label, required this.days, required this.onTap});
+  final String label;
+  final List<int> days;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    final names = weekdayShort(AppLocalizations.of(context));
+    return Panel(
+      onTap: onTap,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(label, style: context.t.bodyMedium!.copyWith(color: c.text2)),
+        const SizedBox(height: 12),
+        Semantics(
+          label: days.map((d) => names[d - 1]).join(', '),
+          excludeSemantics: true,
+          child: Row(children: [
+            for (var d = 1; d <= 7; d++) ...[
+              if (d > 1) const SizedBox(width: 6),
+              Expanded(
+                child: Container(
+                  height: 46,
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(horizontal: 3),
+                  decoration:
+                      BoxDecoration(color: days.contains(d) ? c.tint : c.fill, borderRadius: BorderRadius.circular(12)),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(names[d - 1],
+                        style: context.t.labelLarge!.copyWith(color: days.contains(d) ? c.on : c.text2)),
+                  ),
+                ),
+              ),
+            ],
+          ]),
+        ),
+      ]),
+    );
+  }
+}
+
+/// The muscles that get extra work, shown on the body.
+class _FocusCard extends StatelessWidget {
+  const _FocusCard({required this.label, required this.value, required this.groups, required this.onTap});
+  final String label, value;
+  final List<String> groups;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Panel(
+        onTap: onTap,
+        child: Row(children: [
+          Expanded(child: _Answer(label: label, value: value)),
+          const SizedBox(width: 12),
+          for (final view in FigureView.values)
+            MuscleFigure(view: view, height: 150, groupLevels: {for (final g in groups) g: 3}),
+        ]),
+      );
 }
 
 /// One question on its own, opened from Training preferences.
