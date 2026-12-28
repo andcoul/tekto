@@ -36,7 +36,7 @@
       "Inclinaison excessive vers l'avant"
     ],
     "video_front_url": "https://customer-tekto.cloudflarestream.com/barbell-squat-front/manifest/video.m3u8",
-    "video_side_url": "https://customer-tekto.cloudflarestream.com/barbell-squat-side/manifest/video.m3u8",
+    "video_side_url": null,
     "video_duration_sec": 5,
     "captions_en_url": "captions/barbell-squat_en.vtt",
     "captions_fr_url": "captions/barbell-squat_fr.vtt",
@@ -47,7 +47,14 @@
     "variation_easier_slug": "goblet-squat",
     "variation_harder_slug": null,
     "form_check_supported": true,
-    "form_check_lift_key": "squat"
+    "form_check_lift_key": "squat",
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "goblet-squat",
@@ -82,7 +89,7 @@
       "Talons qui décollent du sol"
     ],
     "video_front_url": "https://customer-tekto.cloudflarestream.com/goblet-squat-front/manifest/video.m3u8",
-    "video_side_url": "https://customer-tekto.cloudflarestream.com/goblet-squat-side/manifest/video.m3u8",
+    "video_side_url": null,
     "video_duration_sec": 5,
     "captions_en_url": "captions/goblet-squat_en.vtt",
     "captions_fr_url": "captions/goblet-squat_fr.vtt",
@@ -92,7 +99,14 @@
     "variation_easier_slug": "bodyweight-squat",
     "variation_harder_slug": "barbell-squat",
     "form_check_supported": true,
-    "form_check_lift_key": "squat"
+    "form_check_lift_key": "squat",
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "deadlift",
@@ -133,7 +147,7 @@
       "Hyperextension en haut"
     ],
     "video_front_url": "https://customer-tekto.cloudflarestream.com/deadlift-front/manifest/video.m3u8",
-    "video_side_url": "https://customer-tekto.cloudflarestream.com/deadlift-side/manifest/video.m3u8",
+    "video_side_url": null,
     "video_duration_sec": 5,
     "captions_en_url": "captions/deadlift_en.vtt",
     "captions_fr_url": "captions/deadlift_fr.vtt",
@@ -143,7 +157,14 @@
     "variation_easier_slug": "romanian-deadlift",
     "variation_harder_slug": null,
     "form_check_supported": true,
-    "form_check_lift_key": "deadlift"
+    "form_check_lift_key": "deadlift",
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "romanian-deadlift",
@@ -181,7 +202,7 @@
       "Ne pas atteindre l'extension complète des hanches"
     ],
     "video_front_url": "https://customer-tekto.cloudflarestream.com/romanian-deadlift-front/manifest/video.m3u8",
-    "video_side_url": "https://customer-tekto.cloudflarestream.com/romanian-deadlift-side/manifest/video.m3u8",
+    "video_side_url": null,
     "video_duration_sec": 5,
     "captions_en_url": "captions/romanian-deadlift_en.vtt",
     "captions_fr_url": "captions/romanian-deadlift_fr.vtt",
@@ -191,7 +212,14 @@
     "variation_easier_slug": "dumbbell-rdl",
     "variation_harder_slug": "deadlift",
     "form_check_supported": true,
-    "form_check_lift_key": "deadlift"
+    "form_check_lift_key": "deadlift",
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "bench-press",
@@ -229,7 +257,7 @@
       "Perdre la rétraction des omoplates"
     ],
     "video_front_url": "https://customer-tekto.cloudflarestream.com/bench-press-front/manifest/video.m3u8",
-    "video_side_url": "https://customer-tekto.cloudflarestream.com/bench-press-side/manifest/video.m3u8",
+    "video_side_url": null,
     "video_duration_sec": 5,
     "captions_en_url": "captions/bench-press_en.vtt",
     "captions_fr_url": "captions/bench-press_fr.vtt",
@@ -239,7 +267,14 @@
     "variation_easier_slug": "dumbbell-bench-press",
     "variation_harder_slug": "close-grip-bench-press",
     "form_check_supported": true,
-    "form_check_lift_key": "bench_press"
+    "form_check_lift_key": "bench_press",
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "dumbbell-bench-press",
@@ -275,7 +310,7 @@
       "Ne pas s'étendre complètement en haut"
     ],
     "video_front_url": "https://customer-tekto.cloudflarestream.com/dumbbell-bench-press-front/manifest/video.m3u8",
-    "video_side_url": "https://customer-tekto.cloudflarestream.com/dumbbell-bench-press-side/manifest/video.m3u8",
+    "video_side_url": null,
     "video_duration_sec": 5,
     "captions_en_url": "captions/dumbbell-bench-press_en.vtt",
     "captions_fr_url": "captions/dumbbell-bench-press_fr.vtt",
@@ -285,7 +320,14 @@
     "variation_easier_slug": "push-up",
     "variation_harder_slug": "bench-press",
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "overhead-press",
@@ -323,7 +365,7 @@
       "Pousser la barre devant le visage"
     ],
     "video_front_url": "https://customer-tekto.cloudflarestream.com/overhead-press-front/manifest/video.m3u8",
-    "video_side_url": "https://customer-tekto.cloudflarestream.com/overhead-press-side/manifest/video.m3u8",
+    "video_side_url": null,
     "video_duration_sec": 5,
     "captions_en_url": "captions/overhead-press_en.vtt",
     "captions_fr_url": "captions/overhead-press_fr.vtt",
@@ -334,7 +376,14 @@
     "variation_easier_slug": "dumbbell-shoulder-press",
     "variation_harder_slug": "push-press",
     "form_check_supported": true,
-    "form_check_lift_key": "overhead_press"
+    "form_check_lift_key": "overhead_press",
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "dumbbell-shoulder-press",
@@ -378,7 +427,14 @@
     "variation_easier_slug": "band-overhead-press",
     "variation_harder_slug": "overhead-press",
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "barbell-row",
@@ -417,7 +473,7 @@
       "Arrondir le bas du dos"
     ],
     "video_front_url": "https://customer-tekto.cloudflarestream.com/barbell-row-front/manifest/video.m3u8",
-    "video_side_url": "https://customer-tekto.cloudflarestream.com/barbell-row-side/manifest/video.m3u8",
+    "video_side_url": null,
     "video_duration_sec": 5,
     "captions_en_url": "captions/barbell-row_en.vtt",
     "captions_fr_url": "captions/barbell-row_fr.vtt",
@@ -427,7 +483,14 @@
     "variation_easier_slug": "dumbbell-row",
     "variation_harder_slug": "pendlay-row",
     "form_check_supported": true,
-    "form_check_lift_key": "row"
+    "form_check_lift_key": "row",
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "dumbbell-row",
@@ -471,7 +534,14 @@
     "variation_easier_slug": "band-row",
     "variation_harder_slug": "barbell-row",
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "hip-thrust",
@@ -509,7 +579,7 @@
       "Pieds trop loin du banc"
     ],
     "video_front_url": "https://customer-tekto.cloudflarestream.com/hip-thrust-front/manifest/video.m3u8",
-    "video_side_url": "https://customer-tekto.cloudflarestream.com/hip-thrust-side/manifest/video.m3u8",
+    "video_side_url": null,
     "video_duration_sec": 5,
     "captions_en_url": "captions/hip-thrust_en.vtt",
     "captions_fr_url": "captions/hip-thrust_fr.vtt",
@@ -519,7 +589,14 @@
     "variation_easier_slug": "glute-bridge",
     "variation_harder_slug": "single-leg-hip-thrust",
     "form_check_supported": true,
-    "form_check_lift_key": "hip_thrust"
+    "form_check_lift_key": "hip_thrust",
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "pull-up",
@@ -558,7 +635,7 @@
       "Menton ne dépassant pas la barre"
     ],
     "video_front_url": "https://customer-tekto.cloudflarestream.com/pull-up-front/manifest/video.m3u8",
-    "video_side_url": "https://customer-tekto.cloudflarestream.com/pull-up-side/manifest/video.m3u8",
+    "video_side_url": null,
     "video_duration_sec": 5,
     "captions_en_url": "captions/pull-up_en.vtt",
     "captions_fr_url": "captions/pull-up_fr.vtt",
@@ -569,7 +646,14 @@
     "variation_easier_slug": "lat-pulldown",
     "variation_harder_slug": null,
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "lat-pulldown",
@@ -616,7 +700,14 @@
     "variation_easier_slug": "straight-arm-pulldown",
     "variation_harder_slug": "pull-up",
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "dumbbell-lunge",
@@ -665,7 +756,14 @@
     "variation_easier_slug": "bodyweight-lunge",
     "variation_harder_slug": "bulgarian-split-squat",
     "form_check_supported": true,
-    "form_check_lift_key": "lunge"
+    "form_check_lift_key": "lunge",
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "push-up",
@@ -703,7 +801,7 @@
       "Ne pas atteindre l'amplitude complète"
     ],
     "video_front_url": "https://customer-tekto.cloudflarestream.com/push-up-front/manifest/video.m3u8",
-    "video_side_url": "https://customer-tekto.cloudflarestream.com/push-up-side/manifest/video.m3u8",
+    "video_side_url": null,
     "video_duration_sec": 5,
     "captions_en_url": "captions/push-up_en.vtt",
     "captions_fr_url": "captions/push-up_fr.vtt",
@@ -714,7 +812,14 @@
     "variation_easier_slug": "incline-push-up",
     "variation_harder_slug": "diamond-push-up",
     "form_check_supported": true,
-    "form_check_lift_key": "push_up"
+    "form_check_lift_key": "push_up",
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "incline-dumbbell-press",
@@ -760,7 +865,14 @@
     "variation_easier_slug": "push-up",
     "variation_harder_slug": "incline-bench-press",
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "lateral-raise",
@@ -804,7 +916,14 @@
     "variation_easier_slug": null,
     "variation_harder_slug": "cable-lateral-raise",
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "dumbbell-curl",
@@ -849,7 +968,14 @@
     "variation_easier_slug": "band-curl",
     "variation_harder_slug": "barbell-curl",
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "rope-pushdown",
@@ -891,7 +1017,14 @@
     "variation_easier_slug": "band-triceps-pushdown",
     "variation_harder_slug": "overhead-triceps-extension",
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "plank",
@@ -937,7 +1070,14 @@
     "variation_easier_slug": null,
     "variation_harder_slug": "hanging-leg-raise",
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "hanging-leg-raise",
@@ -984,7 +1124,14 @@
     "variation_easier_slug": "plank",
     "variation_harder_slug": null,
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "front-squat",
@@ -1032,7 +1179,14 @@
     "variation_easier_slug": "goblet-squat",
     "variation_harder_slug": "barbell-squat",
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "bulgarian-split-squat",
@@ -1070,7 +1224,7 @@
     ],
     "video_front_url": "https://customer-tekto.cloudflarestream.com/bulgarian-split-squat-front/manifest/video.m3u8",
     "video_side_url": null,
-    "video_duration_sec": 5,
+    "video_duration_sec": 7,
     "captions_en_url": "captions/bulgarian-split-squat_en.vtt",
     "captions_fr_url": "captions/bulgarian-split-squat_fr.vtt",
     "contraindications": [
@@ -1080,7 +1234,14 @@
     "variation_easier_slug": "dumbbell-lunge",
     "variation_harder_slug": null,
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "leg-press",
@@ -1126,7 +1287,14 @@
     "variation_easier_slug": null,
     "variation_harder_slug": "barbell-squat",
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "calf-raise",
@@ -1168,7 +1336,14 @@
     "variation_easier_slug": null,
     "variation_harder_slug": null,
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "lying-leg-curl",
@@ -1212,7 +1387,14 @@
     "variation_easier_slug": "seated-leg-curl",
     "variation_harder_slug": null,
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "bodyweight-squat",
@@ -1257,7 +1439,14 @@
     "variation_easier_slug": null,
     "variation_harder_slug": "goblet-squat",
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "cable-fly",
@@ -1301,7 +1490,14 @@
     "variation_easier_slug": "pec-deck",
     "variation_harder_slug": null,
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "chest-dip",
@@ -1348,7 +1544,14 @@
     "variation_easier_slug": "incline-push-up",
     "variation_harder_slug": null,
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "incline-push-up",
@@ -1395,7 +1598,14 @@
     "variation_easier_slug": null,
     "variation_harder_slug": "push-up",
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "seated-cable-row",
@@ -1441,7 +1651,14 @@
     "variation_easier_slug": "band-row",
     "variation_harder_slug": "barbell-row",
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "face-pull",
@@ -1486,7 +1703,14 @@
     "variation_easier_slug": "band-pull-apart",
     "variation_harder_slug": null,
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "overhead-triceps-extension",
@@ -1529,7 +1753,14 @@
     "variation_easier_slug": "rope-pushdown",
     "variation_harder_slug": null,
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "pallof-press",
@@ -1569,7 +1800,14 @@
     "variation_easier_slug": "plank",
     "variation_harder_slug": null,
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "kettlebell-swing",
@@ -1615,7 +1853,14 @@
     "variation_easier_slug": "romanian-deadlift",
     "variation_harder_slug": null,
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "rear-delt-fly",
@@ -1661,7 +1906,14 @@
     "variation_easier_slug": null,
     "variation_harder_slug": "face-pull",
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "hammer-curl",
@@ -1706,7 +1958,14 @@
     "variation_easier_slug": "band-curl",
     "variation_harder_slug": "dumbbell-curl",
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "glute-bridge",
@@ -1749,7 +2008,14 @@
     "variation_easier_slug": null,
     "variation_harder_slug": "hip-thrust",
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "reverse-crunch",
@@ -1793,7 +2059,14 @@
     "variation_easier_slug": null,
     "variation_harder_slug": "hanging-leg-raise",
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "band-lateral-walk",
@@ -1837,7 +2110,14 @@
     "variation_easier_slug": null,
     "variation_harder_slug": null,
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "band-curl",
@@ -1881,7 +2161,14 @@
     "variation_easier_slug": null,
     "variation_harder_slug": "dumbbell-curl",
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "band-triceps-pushdown",
@@ -1923,7 +2210,14 @@
     "variation_easier_slug": null,
     "variation_harder_slug": "rope-pushdown",
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "band-chest-press",
@@ -1968,7 +2262,14 @@
     "variation_easier_slug": null,
     "variation_harder_slug": "push-up",
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "band-row",
@@ -2011,7 +2312,14 @@
     "variation_easier_slug": null,
     "variation_harder_slug": "seated-cable-row",
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "sumo-deadlift",
@@ -2058,7 +2366,14 @@
     "variation_easier_slug": "kettlebell-sumo-squat",
     "variation_harder_slug": "deadlift",
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "incline-bench-press",
@@ -2104,7 +2419,14 @@
     "variation_easier_slug": "incline-dumbbell-press",
     "variation_harder_slug": null,
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "pendlay-row",
@@ -2150,7 +2472,14 @@
     "variation_easier_slug": "barbell-row",
     "variation_harder_slug": null,
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "close-grip-bench-press",
@@ -2197,7 +2526,14 @@
     "variation_easier_slug": "bench-press",
     "variation_harder_slug": null,
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "push-press",
@@ -2244,7 +2580,14 @@
     "variation_easier_slug": "overhead-press",
     "variation_harder_slug": null,
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "dumbbell-rdl",
@@ -2289,7 +2632,14 @@
     "variation_easier_slug": null,
     "variation_harder_slug": "romanian-deadlift",
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "front-raise",
@@ -2333,7 +2683,14 @@
     "variation_easier_slug": null,
     "variation_harder_slug": "arnold-press",
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "dumbbell-fly",
@@ -2378,7 +2735,14 @@
     "variation_easier_slug": null,
     "variation_harder_slug": "cable-fly",
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "straight-arm-pulldown",
@@ -2423,7 +2787,14 @@
     "variation_easier_slug": null,
     "variation_harder_slug": "lat-pulldown",
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "cable-curl",
@@ -2468,7 +2839,14 @@
     "variation_easier_slug": "band-curl",
     "variation_harder_slug": null,
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "cable-lateral-raise",
@@ -2512,7 +2890,14 @@
     "variation_easier_slug": "lateral-raise",
     "variation_harder_slug": null,
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "band-overhead-press",
@@ -2557,7 +2942,14 @@
     "variation_easier_slug": null,
     "variation_harder_slug": "dumbbell-shoulder-press",
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "dumbbell-step-up",
@@ -2603,7 +2995,14 @@
     "variation_easier_slug": "bodyweight-lunge",
     "variation_harder_slug": "bulgarian-split-squat",
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "kettlebell-sumo-squat",
@@ -2650,7 +3049,14 @@
     "variation_easier_slug": "bodyweight-squat",
     "variation_harder_slug": "sumo-deadlift",
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "pec-deck",
@@ -2694,7 +3100,14 @@
     "variation_easier_slug": null,
     "variation_harder_slug": "cable-fly",
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "bodyweight-lunge",
@@ -2739,7 +3152,14 @@
     "variation_easier_slug": null,
     "variation_harder_slug": "dumbbell-lunge",
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "side-plank",
@@ -2785,7 +3205,14 @@
     "variation_easier_slug": "plank",
     "variation_harder_slug": null,
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "band-pull-apart",
@@ -2830,7 +3257,14 @@
     "variation_easier_slug": null,
     "variation_harder_slug": "face-pull",
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "cable-crunch",
@@ -2872,7 +3306,14 @@
     "variation_easier_slug": "reverse-crunch",
     "variation_harder_slug": null,
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "cable-kickback",
@@ -2917,7 +3358,14 @@
     "variation_easier_slug": "glute-bridge",
     "variation_harder_slug": null,
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "single-leg-hip-thrust",
@@ -2954,7 +3402,7 @@
     ],
     "video_front_url": "https://customer-tekto.cloudflarestream.com/single-leg-hip-thrust-front/manifest/video.m3u8",
     "video_side_url": null,
-    "video_duration_sec": 5,
+    "video_duration_sec": 7,
     "captions_en_url": "captions/single-leg-hip-thrust_en.vtt",
     "captions_fr_url": "captions/single-leg-hip-thrust_fr.vtt",
     "contraindications": [
@@ -2964,7 +3412,14 @@
     "variation_easier_slug": "hip-thrust",
     "variation_harder_slug": null,
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "ab-wheel-rollout",
@@ -3010,7 +3465,14 @@
     "variation_easier_slug": "plank",
     "variation_harder_slug": null,
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "skull-crusher",
@@ -3053,7 +3515,14 @@
     "variation_easier_slug": "band-triceps-pushdown",
     "variation_harder_slug": null,
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "leg-extension",
@@ -3095,7 +3564,14 @@
     "variation_easier_slug": null,
     "variation_harder_slug": null,
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "inverted-row",
@@ -3142,7 +3618,14 @@
     "variation_easier_slug": "band-row",
     "variation_harder_slug": "pull-up",
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "reverse-pec-deck",
@@ -3187,7 +3670,14 @@
     "variation_easier_slug": "band-pull-apart",
     "variation_harder_slug": null,
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "diamond-push-up",
@@ -3234,7 +3724,14 @@
     "variation_easier_slug": "push-up",
     "variation_harder_slug": null,
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "decline-bench-press",
@@ -3280,7 +3777,14 @@
     "variation_easier_slug": "bench-press",
     "variation_harder_slug": null,
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "arnold-press",
@@ -3325,7 +3829,14 @@
     "variation_easier_slug": "dumbbell-shoulder-press",
     "variation_harder_slug": "overhead-press",
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "barbell-curl",
@@ -3369,7 +3880,14 @@
     "variation_easier_slug": "dumbbell-curl",
     "variation_harder_slug": "preacher-curl",
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "preacher-curl",
@@ -3414,7 +3932,14 @@
     "variation_easier_slug": "barbell-curl",
     "variation_harder_slug": null,
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "incline-dumbbell-curl",
@@ -3460,7 +3985,14 @@
     "variation_easier_slug": "dumbbell-curl",
     "variation_harder_slug": null,
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "bench-dip",
@@ -3507,7 +4039,14 @@
     "variation_easier_slug": null,
     "variation_harder_slug": "chest-dip",
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "crunch",
@@ -3549,7 +4088,14 @@
     "variation_easier_slug": null,
     "variation_harder_slug": "cable-crunch",
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "cable-pull-through",
@@ -3594,7 +4140,14 @@
     "variation_easier_slug": "glute-bridge",
     "variation_harder_slug": "romanian-deadlift",
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "back-extension",
@@ -3640,7 +4193,14 @@
     "variation_easier_slug": "glute-bridge",
     "variation_harder_slug": "romanian-deadlift",
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "concentration-curl",
@@ -3684,7 +4244,14 @@
     "variation_easier_slug": "dumbbell-curl",
     "variation_harder_slug": null,
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "hack-squat",
@@ -3728,7 +4295,14 @@
     "variation_easier_slug": "leg-press",
     "variation_harder_slug": "barbell-squat",
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   },
   {
     "slug": "seated-leg-curl",
@@ -3772,6 +4346,1322 @@
     "variation_easier_slug": null,
     "variation_harder_slug": "lying-leg-curl",
     "form_check_supported": false,
-    "form_check_lift_key": null
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
+  },
+  {
+    "slug": "dumbbell-floor-press",
+    "name_en": "Dumbbell Floor Press",
+    "name_fr": "Développé au sol aux haltères",
+    "equipment": [
+      "dumbbell"
+    ],
+    "muscle_primary": [
+      "chest"
+    ],
+    "muscle_secondary": [
+      "triceps",
+      "front_deltoid"
+    ],
+    "cues_en": [
+      "Lie on the floor, knees bent, dumbbells over the chest.",
+      "Lower until the upper arms touch the floor, elbows at 45 degrees.",
+      "Pause, then press back up."
+    ],
+    "cues_fr": [
+      "Allongé au sol, genoux fléchis, haltères au-dessus de la poitrine.",
+      "Descendez jusqu'à ce que les bras touchent le sol, coudes à 45 degrés.",
+      "Marquez une pause puis poussez."
+    ],
+    "common_mistakes_en": [
+      "Bouncing the elbows off the floor",
+      "Flaring the elbows straight out"
+    ],
+    "common_mistakes_fr": [
+      "Faire rebondir les coudes au sol",
+      "Écarter les coudes à 90 degrés"
+    ],
+    "video_front_url": "https://customer-tekto.cloudflarestream.com/dumbbell-floor-press-front/manifest/video.m3u8",
+    "video_side_url": null,
+    "video_duration_sec": 5,
+    "captions_en_url": "captions/dumbbell-floor-press_en.vtt",
+    "captions_fr_url": "captions/dumbbell-floor-press_fr.vtt",
+    "contraindications": [
+      "shoulder"
+    ],
+    "variation_easier_slug": "push-up",
+    "variation_harder_slug": "dumbbell-bench-press",
+    "form_check_supported": false,
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
+  },
+  {
+    "slug": "kettlebell-deadlift",
+    "name_en": "Kettlebell Deadlift",
+    "name_fr": "Soulevé de terre au kettlebell",
+    "equipment": [
+      "dumbbell"
+    ],
+    "muscle_primary": [
+      "glutes",
+      "hamstrings"
+    ],
+    "muscle_secondary": [
+      "erectors",
+      "quadriceps"
+    ],
+    "cues_en": [
+      "Kettlebell between the feet, hinge and grip the handle.",
+      "Back flat, push the floor away and stand tall.",
+      "Hinge back down and set the bell on the floor."
+    ],
+    "cues_fr": [
+      "Kettlebell entre les pieds, penchez-vous et saisissez la poignée.",
+      "Dos plat, poussez dans le sol et redressez-vous.",
+      "Repenchez-vous et reposez le kettlebell."
+    ],
+    "common_mistakes_en": [
+      "Squatting instead of hinging",
+      "Rounding the back"
+    ],
+    "common_mistakes_fr": [
+      "Squatter au lieu de plier les hanches",
+      "Arrondir le dos"
+    ],
+    "video_front_url": "https://customer-tekto.cloudflarestream.com/kettlebell-deadlift-front/manifest/video.m3u8",
+    "video_side_url": null,
+    "video_duration_sec": 6,
+    "captions_en_url": "captions/kettlebell-deadlift_en.vtt",
+    "captions_fr_url": "captions/kettlebell-deadlift_fr.vtt",
+    "contraindications": [
+      "lower_back"
+    ],
+    "variation_easier_slug": "glute-bridge",
+    "variation_harder_slug": "trap-bar-deadlift",
+    "form_check_supported": false,
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
+  },
+  {
+    "slug": "pause-squat",
+    "name_en": "Pause Squat",
+    "name_fr": "Squat avec pause",
+    "equipment": [
+      "barbell"
+    ],
+    "muscle_primary": [
+      "quadriceps",
+      "glutes"
+    ],
+    "muscle_secondary": [
+      "hamstrings",
+      "core"
+    ],
+    "cues_en": [
+      "Squat down as usual to at least parallel.",
+      "Hold still for two seconds, staying braced.",
+      "Drive up without a bounce."
+    ],
+    "cues_fr": [
+      "Descendez comme au squat, au moins à la parallèle.",
+      "Restez immobile deux secondes, gainé.",
+      "Remontez sans rebond."
+    ],
+    "common_mistakes_en": [
+      "Relaxing at the bottom",
+      "Cutting the pause short"
+    ],
+    "common_mistakes_fr": [
+      "Se relâcher en bas",
+      "Raccourcir la pause"
+    ],
+    "video_front_url": "https://customer-tekto.cloudflarestream.com/pause-squat-front/manifest/video.m3u8",
+    "video_side_url": null,
+    "video_duration_sec": 5,
+    "captions_en_url": "captions/pause-squat_en.vtt",
+    "captions_fr_url": "captions/pause-squat_fr.vtt",
+    "contraindications": [
+      "knee",
+      "lower_back"
+    ],
+    "variation_easier_slug": "barbell-squat",
+    "variation_harder_slug": "front-squat",
+    "form_check_supported": false,
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
+  },
+  {
+    "slug": "chin-up",
+    "name_en": "Chin-Up",
+    "name_fr": "Traction supination",
+    "equipment": [
+      "bodyweight",
+      "pull_up_bar"
+    ],
+    "muscle_primary": [
+      "lats"
+    ],
+    "muscle_secondary": [
+      "biceps",
+      "rhomboids"
+    ],
+    "cues_en": [
+      "Palms facing you, hands shoulder-width, arms long.",
+      "Pull your chest toward the bar until the chin is over it.",
+      "Lower all the way until the arms are straight."
+    ],
+    "cues_fr": [
+      "Paumes vers vous, mains écartées largeur d'épaules, bras tendus.",
+      "Tirez la poitrine vers la barre jusqu'au menton au-dessus.",
+      "Redescendez jusqu'aux bras complètement tendus."
+    ],
+    "common_mistakes_en": [
+      "Kicking the legs to get up",
+      "Stopping halfway down"
+    ],
+    "common_mistakes_fr": [
+      "Donner des coups de jambes pour monter",
+      "S'arrêter à mi-descente"
+    ],
+    "video_front_url": "https://customer-tekto.cloudflarestream.com/chin-up-front/manifest/video.m3u8",
+    "video_side_url": null,
+    "video_duration_sec": 7,
+    "captions_en_url": "captions/chin-up_en.vtt",
+    "captions_fr_url": "captions/chin-up_fr.vtt",
+    "contraindications": [
+      "shoulder",
+      "elbow"
+    ],
+    "variation_easier_slug": "assisted-pull-up",
+    "variation_harder_slug": "pull-up",
+    "form_check_supported": false,
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
+  },
+  {
+    "slug": "dumbbell-pullover",
+    "name_en": "Dumbbell Pullover",
+    "name_fr": "Pull-over à l'haltère",
+    "equipment": [
+      "dumbbell",
+      "bench"
+    ],
+    "muscle_primary": [
+      "chest"
+    ],
+    "muscle_secondary": [
+      "lats",
+      "triceps"
+    ],
+    "cues_en": [
+      "Upper back across the bench, one dumbbell held over the chest with both hands.",
+      "Lower it back behind your head with soft elbows until you feel the stretch.",
+      "Pull it back over the chest along the same arc."
+    ],
+    "cues_fr": [
+      "Haut du dos en travers du banc, un haltère tenu à deux mains au-dessus de la poitrine.",
+      "Descendez-le derrière la tête, coudes souples, jusqu'à l'étirement.",
+      "Ramenez-le au-dessus de la poitrine sur le même arc."
+    ],
+    "common_mistakes_en": [
+      "Bending the elbows to turn it into a triceps move",
+      "Arching the lower back to go deeper"
+    ],
+    "common_mistakes_fr": [
+      "Plier les coudes comme un exercice de triceps",
+      "Cambrer le bas du dos pour descendre plus"
+    ],
+    "video_front_url": "https://customer-tekto.cloudflarestream.com/dumbbell-pullover-front/manifest/video.m3u8",
+    "video_side_url": null,
+    "video_duration_sec": 6,
+    "captions_en_url": "captions/dumbbell-pullover_en.vtt",
+    "captions_fr_url": "captions/dumbbell-pullover_fr.vtt",
+    "contraindications": [
+      "shoulder"
+    ],
+    "variation_easier_slug": "straight-arm-pulldown",
+    "variation_harder_slug": null,
+    "form_check_supported": false,
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
+  },
+  {
+    "slug": "hanging-knee-raise",
+    "name_en": "Hanging Knee Raise",
+    "name_fr": "Relevé de genoux suspendu",
+    "equipment": [
+      "bodyweight",
+      "pull_up_bar"
+    ],
+    "muscle_primary": [
+      "core"
+    ],
+    "muscle_secondary": [
+      "hip_flexors"
+    ],
+    "cues_en": [
+      "Hang from the bar with straight arms.",
+      "Bring the knees up to the chest, curling the pelvis.",
+      "Lower slowly without swinging."
+    ],
+    "cues_fr": [
+      "Suspendu à la barre, bras tendus.",
+      "Montez les genoux à la poitrine en enroulant le bassin.",
+      "Redescendez lentement sans balancer."
+    ],
+    "common_mistakes_en": [
+      "Swinging",
+      "Only lifting to hip height"
+    ],
+    "common_mistakes_fr": [
+      "Se balancer",
+      "Monter seulement à hauteur de hanches"
+    ],
+    "video_front_url": "https://customer-tekto.cloudflarestream.com/hanging-knee-raise-front/manifest/video.m3u8",
+    "video_side_url": null,
+    "video_duration_sec": 5,
+    "captions_en_url": "captions/hanging-knee-raise_en.vtt",
+    "captions_fr_url": "captions/hanging-knee-raise_fr.vtt",
+    "contraindications": [
+      "shoulder"
+    ],
+    "variation_easier_slug": "reverse-crunch",
+    "variation_harder_slug": "hanging-leg-raise",
+    "form_check_supported": false,
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
+  },
+  {
+    "slug": "z-press",
+    "name_en": "Seated Z-Press",
+    "name_fr": "Z-press assis",
+    "equipment": [
+      "barbell"
+    ],
+    "muscle_primary": [
+      "shoulders"
+    ],
+    "muscle_secondary": [
+      "triceps",
+      "core"
+    ],
+    "cues_en": [
+      "Sit on the floor, legs straight, bar at the front of the shoulders.",
+      "Press straight overhead, head through at the top.",
+      "Lower to the shoulders without leaning back."
+    ],
+    "cues_fr": [
+      "Assis au sol, jambes tendues, barre devant les épaules.",
+      "Poussez droit au-dessus de la tête, la tête passe sous la barre en haut.",
+      "Redescendez aux épaules sans vous pencher en arrière."
+    ],
+    "common_mistakes_en": [
+      "Leaning back",
+      "Bar drifting forward"
+    ],
+    "common_mistakes_fr": [
+      "Se pencher en arrière",
+      "Barre qui part vers l'avant"
+    ],
+    "video_front_url": "https://customer-tekto.cloudflarestream.com/z-press-front/manifest/video.m3u8",
+    "video_side_url": null,
+    "video_duration_sec": 6,
+    "captions_en_url": "captions/z-press_en.vtt",
+    "captions_fr_url": "captions/z-press_fr.vtt",
+    "contraindications": [
+      "shoulder",
+      "lower_back"
+    ],
+    "variation_easier_slug": "overhead-press",
+    "variation_harder_slug": null,
+    "form_check_supported": false,
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
+  },
+  {
+    "slug": "deficit-deadlift",
+    "name_en": "Deficit Deadlift",
+    "name_fr": "Soulevé de terre en déficit",
+    "equipment": [
+      "barbell"
+    ],
+    "muscle_primary": [
+      "hamstrings",
+      "glutes"
+    ],
+    "muscle_secondary": [
+      "erectors",
+      "quadriceps"
+    ],
+    "cues_en": [
+      "Stand on a low plate or platform, bar over mid-foot.",
+      "Hips lower than usual, back flat, push the floor away.",
+      "Lower the bar to the floor the same way."
+    ],
+    "cues_fr": [
+      "Debout sur un disque ou une petite plateforme, barre au milieu du pied.",
+      "Hanches plus basses que d'habitude, dos plat, poussez dans le sol.",
+      "Reposez la barre de la même façon."
+    ],
+    "common_mistakes_en": [
+      "Rounding the back to reach the bar",
+      "Platform too high"
+    ],
+    "common_mistakes_fr": [
+      "Arrondir le dos pour atteindre la barre",
+      "Plateforme trop haute"
+    ],
+    "video_front_url": "https://customer-tekto.cloudflarestream.com/deficit-deadlift-front/manifest/video.m3u8",
+    "video_side_url": null,
+    "video_duration_sec": 7,
+    "captions_en_url": "captions/deficit-deadlift_en.vtt",
+    "captions_fr_url": "captions/deficit-deadlift_fr.vtt",
+    "contraindications": [
+      "lower_back"
+    ],
+    "variation_easier_slug": "deadlift",
+    "variation_harder_slug": null,
+    "form_check_supported": false,
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
+  },
+  {
+    "slug": "dumbbell-split-squat",
+    "name_en": "Dumbbell Split Squat",
+    "name_fr": "Squat fendu aux haltères",
+    "equipment": [
+      "dumbbell"
+    ],
+    "muscle_primary": [
+      "quadriceps",
+      "glutes"
+    ],
+    "muscle_secondary": [
+      "hamstrings"
+    ],
+    "cues_en": [
+      "Long split stance, dumbbells at your sides.",
+      "Lower straight down until the back knee nearly touches the floor.",
+      "Push through the front foot to rise; feet stay put."
+    ],
+    "cues_fr": [
+      "Grande fente, haltères le long du corps.",
+      "Descendez droit jusqu'à frôler le sol avec le genou arrière.",
+      "Remontez en poussant sur le pied avant ; les pieds ne bougent pas."
+    ],
+    "common_mistakes_en": [
+      "Front heel lifting",
+      "Stance too short"
+    ],
+    "common_mistakes_fr": [
+      "Talon avant qui décolle",
+      "Fente trop courte"
+    ],
+    "video_front_url": "https://customer-tekto.cloudflarestream.com/dumbbell-split-squat-front/manifest/video.m3u8",
+    "video_side_url": null,
+    "video_duration_sec": 7,
+    "captions_en_url": "captions/dumbbell-split-squat_en.vtt",
+    "captions_fr_url": "captions/dumbbell-split-squat_fr.vtt",
+    "contraindications": [
+      "knee"
+    ],
+    "variation_easier_slug": "bodyweight-lunge",
+    "variation_harder_slug": "bulgarian-split-squat",
+    "form_check_supported": false,
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
+  },
+  {
+    "slug": "reverse-curl",
+    "name_en": "Reverse Barbell Curl",
+    "name_fr": "Curl inversé à la barre",
+    "equipment": [
+      "barbell"
+    ],
+    "muscle_primary": [
+      "forearms"
+    ],
+    "muscle_secondary": [
+      "biceps"
+    ],
+    "cues_en": [
+      "Overhand grip, hands shoulder-width, arms long.",
+      "Curl the bar up with the wrists straight.",
+      "Lower slowly."
+    ],
+    "cues_fr": [
+      "Prise en pronation, mains largeur d'épaules, bras tendus.",
+      "Montez la barre, poignets droits.",
+      "Redescendez lentement."
+    ],
+    "common_mistakes_en": [
+      "Wrists bending back",
+      "Swinging the hips"
+    ],
+    "common_mistakes_fr": [
+      "Poignets cassés vers l'arrière",
+      "Balancer les hanches"
+    ],
+    "video_front_url": "https://customer-tekto.cloudflarestream.com/reverse-curl-front/manifest/video.m3u8",
+    "video_side_url": null,
+    "video_duration_sec": 7,
+    "captions_en_url": "captions/reverse-curl_en.vtt",
+    "captions_fr_url": "captions/reverse-curl_fr.vtt",
+    "contraindications": [
+      "elbow",
+      "wrist"
+    ],
+    "variation_easier_slug": "hammer-curl",
+    "variation_harder_slug": null,
+    "form_check_supported": false,
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
+  },
+  {
+    "slug": "spider-curl",
+    "name_en": "Spider Curl",
+    "name_fr": "Curl araignée",
+    "equipment": [
+      "dumbbell",
+      "bench"
+    ],
+    "muscle_primary": [
+      "biceps"
+    ],
+    "muscle_secondary": [],
+    "cues_en": [
+      "Chest on an incline bench, arms hanging straight down.",
+      "Curl the dumbbells up without moving the upper arms.",
+      "Lower all the way."
+    ],
+    "cues_fr": [
+      "Poitrine sur un banc incliné, bras pendants.",
+      "Fléchissez les bras sans bouger le haut des bras.",
+      "Redescendez complètement."
+    ],
+    "common_mistakes_en": [
+      "Swinging the arms back",
+      "Half reps"
+    ],
+    "common_mistakes_fr": [
+      "Balancer les bras vers l'arrière",
+      "Demi-répétitions"
+    ],
+    "video_front_url": "https://customer-tekto.cloudflarestream.com/spider-curl-front/manifest/video.m3u8",
+    "video_side_url": null,
+    "video_duration_sec": 6,
+    "captions_en_url": "captions/spider-curl_en.vtt",
+    "captions_fr_url": "captions/spider-curl_fr.vtt",
+    "contraindications": [
+      "elbow"
+    ],
+    "variation_easier_slug": "dumbbell-curl",
+    "variation_harder_slug": "preacher-curl",
+    "form_check_supported": false,
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
+  },
+  {
+    "slug": "barbell-skull-crusher",
+    "name_en": "EZ-Bar Skull Crusher",
+    "name_fr": "Barre au front (EZ)",
+    "equipment": [
+      "barbell",
+      "bench"
+    ],
+    "muscle_primary": [
+      "triceps"
+    ],
+    "muscle_secondary": [],
+    "cues_en": [
+      "Lie on the bench, EZ bar over the shoulders, narrow grip.",
+      "Bend the elbows to lower the bar just behind the forehead.",
+      "Straighten back up; elbows stay pointed up."
+    ],
+    "cues_fr": [
+      "Allongé sur le banc, barre EZ au-dessus des épaules, prise serrée.",
+      "Pliez les coudes pour descendre la barre juste derrière le front.",
+      "Tendez à nouveau ; les coudes restent dirigés vers le haut."
+    ],
+    "common_mistakes_en": [
+      "Elbows flaring",
+      "Turning it into a press"
+    ],
+    "common_mistakes_fr": [
+      "Coudes qui s'écartent",
+      "Transformer en développé"
+    ],
+    "video_front_url": "https://customer-tekto.cloudflarestream.com/barbell-skull-crusher-front/manifest/video.m3u8",
+    "video_side_url": null,
+    "video_duration_sec": 5,
+    "captions_en_url": "captions/barbell-skull-crusher_en.vtt",
+    "captions_fr_url": "captions/barbell-skull-crusher_fr.vtt",
+    "contraindications": [
+      "elbow"
+    ],
+    "variation_easier_slug": "skull-crusher",
+    "variation_harder_slug": "close-grip-bench-press",
+    "form_check_supported": false,
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
+  },
+  {
+    "slug": "curtsy-lunge",
+    "name_en": "Dumbbell Curtsy Lunge",
+    "name_fr": "Fente croisée aux haltères",
+    "equipment": [
+      "dumbbell"
+    ],
+    "muscle_primary": [
+      "glutes"
+    ],
+    "muscle_secondary": [
+      "quadriceps",
+      "adductors"
+    ],
+    "cues_en": [
+      "Dumbbells at your sides, feet hip-width.",
+      "Step one leg back and across behind the other, then lower.",
+      "Push through the front foot to return; switch sides."
+    ],
+    "cues_fr": [
+      "Haltères le long du corps, pieds largeur de hanches.",
+      "Reculez une jambe en diagonale derrière l'autre puis descendez.",
+      "Poussez sur le pied avant pour revenir ; changez de côté."
+    ],
+    "common_mistakes_en": [
+      "Front knee caving in",
+      "Twisting the shoulders"
+    ],
+    "common_mistakes_fr": [
+      "Genou avant qui rentre",
+      "Tourner les épaules"
+    ],
+    "video_front_url": "https://customer-tekto.cloudflarestream.com/curtsy-lunge-front/manifest/video.m3u8",
+    "video_side_url": null,
+    "video_duration_sec": 6,
+    "captions_en_url": "captions/curtsy-lunge_en.vtt",
+    "captions_fr_url": "captions/curtsy-lunge_fr.vtt",
+    "contraindications": [
+      "knee",
+      "hip"
+    ],
+    "variation_easier_slug": "bodyweight-lunge",
+    "variation_harder_slug": "bulgarian-split-squat",
+    "form_check_supported": false,
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
+  },
+  {
+    "slug": "band-face-pull",
+    "name_en": "Band Face Pull",
+    "name_fr": "Face pull à l'élastique",
+    "equipment": [
+      "bands"
+    ],
+    "muscle_primary": [
+      "rear_deltoid"
+    ],
+    "muscle_secondary": [
+      "rhomboids",
+      "traps"
+    ],
+    "cues_en": [
+      "Band anchored at face height, hands overhand.",
+      "Pull toward your forehead, elbows high, hands apart.",
+      "Return slowly."
+    ],
+    "cues_fr": [
+      "Élastique fixé à hauteur du visage, prise en pronation.",
+      "Tirez vers le front, coudes hauts, mains écartées.",
+      "Revenez lentement."
+    ],
+    "common_mistakes_en": [
+      "Elbows dropping",
+      "Leaning back"
+    ],
+    "common_mistakes_fr": [
+      "Coudes qui tombent",
+      "Se pencher en arrière"
+    ],
+    "video_front_url": "https://customer-tekto.cloudflarestream.com/band-face-pull-front/manifest/video.m3u8",
+    "video_side_url": null,
+    "video_duration_sec": 7,
+    "captions_en_url": "captions/band-face-pull_en.vtt",
+    "captions_fr_url": "captions/band-face-pull_fr.vtt",
+    "contraindications": [
+      "shoulder"
+    ],
+    "variation_easier_slug": "band-pull-apart",
+    "variation_harder_slug": "face-pull",
+    "form_check_supported": false,
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
+  },
+  {
+    "slug": "single-leg-rdl",
+    "name_en": "Single-Leg Romanian Deadlift",
+    "name_fr": "Soulevé de terre roumain sur une jambe",
+    "equipment": [
+      "dumbbell"
+    ],
+    "muscle_primary": [
+      "hamstrings",
+      "glutes"
+    ],
+    "muscle_secondary": [
+      "core"
+    ],
+    "cues_en": [
+      "One dumbbell in the opposite hand, stand on one leg.",
+      "Hinge forward as the free leg reaches back, hips square.",
+      "Stand back up by squeezing the glute."
+    ],
+    "cues_fr": [
+      "Un haltère dans la main opposée, debout sur une jambe.",
+      "Penchez-vous en avant, la jambe libre part en arrière, hanches de face.",
+      "Remontez en contractant le fessier."
+    ],
+    "common_mistakes_en": [
+      "Hips opening to the side",
+      "Rounding the back"
+    ],
+    "common_mistakes_fr": [
+      "Hanche qui s'ouvre sur le côté",
+      "Arrondir le dos"
+    ],
+    "video_front_url": "https://customer-tekto.cloudflarestream.com/single-leg-rdl-front/manifest/video.m3u8",
+    "video_side_url": null,
+    "video_duration_sec": 5,
+    "captions_en_url": "captions/single-leg-rdl_en.vtt",
+    "captions_fr_url": "captions/single-leg-rdl_fr.vtt",
+    "contraindications": [
+      "lower_back"
+    ],
+    "variation_easier_slug": "dumbbell-rdl",
+    "variation_harder_slug": "romanian-deadlift",
+    "form_check_supported": false,
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
+  },
+  {
+    "slug": "sit-up",
+    "name_en": "Sit-Up",
+    "name_fr": "Relevé de buste",
+    "equipment": [
+      "bodyweight"
+    ],
+    "muscle_primary": [
+      "core"
+    ],
+    "muscle_secondary": [
+      "hip_flexors"
+    ],
+    "cues_en": [
+      "Lie on your back, knees bent, feet anchored, arms crossed.",
+      "Curl all the way up until your chest is near your knees.",
+      "Lower your back slowly to the mat."
+    ],
+    "cues_fr": [
+      "Sur le dos, genoux fléchis, pieds calés, bras croisés.",
+      "Enroulez-vous jusqu'à la poitrine près des genoux.",
+      "Redescendez lentement le dos au sol."
+    ],
+    "common_mistakes_en": [
+      "Jerking up with momentum",
+      "Lifting the feet"
+    ],
+    "common_mistakes_fr": [
+      "Monter avec de l'élan",
+      "Décoller les pieds"
+    ],
+    "video_front_url": "https://customer-tekto.cloudflarestream.com/sit-up-front/manifest/video.m3u8",
+    "video_side_url": null,
+    "video_duration_sec": 6,
+    "captions_en_url": "captions/sit-up_en.vtt",
+    "captions_fr_url": "captions/sit-up_fr.vtt",
+    "contraindications": [
+      "lower_back"
+    ],
+    "variation_easier_slug": "crunch",
+    "variation_harder_slug": null,
+    "form_check_supported": false,
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
+  },
+  {
+    "slug": "rack-pull",
+    "name_en": "Rack Pull",
+    "name_fr": "Soulevé partiel (rack pull)",
+    "equipment": [
+      "barbell"
+    ],
+    "muscle_primary": [
+      "erectors"
+    ],
+    "muscle_secondary": [
+      "glutes",
+      "traps",
+      "hamstrings"
+    ],
+    "cues_en": [
+      "Bar on the safety pins just below the knees.",
+      "Brace, push the floor away and stand tall with the bar.",
+      "Lower it back to the pins under control."
+    ],
+    "cues_fr": [
+      "Barre sur les sécurités juste sous les genoux.",
+      "Gainez-vous, poussez dans le sol et redressez-vous avec la barre.",
+      "Reposez-la sur les sécurités sous contrôle."
+    ],
+    "common_mistakes_en": [
+      "Leaning back at the top",
+      "Rounding the upper back"
+    ],
+    "common_mistakes_fr": [
+      "Se pencher en arrière en haut",
+      "Arrondir le haut du dos"
+    ],
+    "video_front_url": "https://customer-tekto.cloudflarestream.com/rack-pull-front/manifest/video.m3u8",
+    "video_side_url": null,
+    "video_duration_sec": 5,
+    "captions_en_url": "captions/rack-pull_en.vtt",
+    "captions_fr_url": "captions/rack-pull_fr.vtt",
+    "contraindications": [
+      "lower_back"
+    ],
+    "variation_easier_slug": "romanian-deadlift",
+    "variation_harder_slug": "deadlift",
+    "form_check_supported": false,
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
+  },
+  {
+    "slug": "trap-bar-deadlift",
+    "name_en": "Trap Bar Deadlift",
+    "name_fr": "Soulevé de terre à la trap bar",
+    "equipment": [
+      "trap_bar"
+    ],
+    "muscle_primary": [
+      "quadriceps",
+      "glutes"
+    ],
+    "muscle_secondary": [
+      "hamstrings",
+      "erectors",
+      "traps"
+    ],
+    "cues_en": [
+      "Stand in the middle of the bar, grip the high handles.",
+      "Hips down, chest up, push the floor away to stand.",
+      "Lower by bending hips and knees together."
+    ],
+    "cues_fr": [
+      "Debout au centre de la barre, mains sur les poignées hautes.",
+      "Hanches basses, poitrine haute, poussez dans le sol pour vous lever.",
+      "Redescendez en pliant hanches et genoux ensemble."
+    ],
+    "common_mistakes_en": [
+      "Rounding the lower back",
+      "Hips rising before the chest"
+    ],
+    "common_mistakes_fr": [
+      "Arrondir le bas du dos",
+      "Hanches qui montent avant la poitrine"
+    ],
+    "video_front_url": "https://customer-tekto.cloudflarestream.com/trap-bar-deadlift-front/manifest/video.m3u8",
+    "video_side_url": null,
+    "video_duration_sec": 5,
+    "captions_en_url": "captions/trap-bar-deadlift_en.vtt",
+    "captions_fr_url": "captions/trap-bar-deadlift_fr.vtt",
+    "contraindications": [
+      "lower_back"
+    ],
+    "variation_easier_slug": "kettlebell-deadlift",
+    "variation_harder_slug": "deadlift",
+    "form_check_supported": false,
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
+  },
+  {
+    "slug": "suspension-biceps-curl",
+    "name_en": "Suspension Biceps Curl",
+    "name_fr": "Curl biceps aux sangles",
+    "equipment": [
+      "suspension",
+      "bodyweight"
+    ],
+    "muscle_primary": [
+      "biceps"
+    ],
+    "muscle_secondary": [
+      "core"
+    ],
+    "cues_en": [
+      "Hold the handles palms up, lean back with arms straight.",
+      "Curl the hands toward your forehead; elbows stay high and still.",
+      "Lower back to straight arms with the body in a line."
+    ],
+    "cues_fr": [
+      "Poignées en supination, penché en arrière bras tendus.",
+      "Ramenez les mains vers le front ; les coudes restent hauts et fixes.",
+      "Revenez bras tendus, corps gainé."
+    ],
+    "common_mistakes_en": [
+      "Hips sagging",
+      "Elbows dropping"
+    ],
+    "common_mistakes_fr": [
+      "Bassin qui tombe",
+      "Coudes qui descendent"
+    ],
+    "video_front_url": "https://customer-tekto.cloudflarestream.com/suspension-biceps-curl-front/manifest/video.m3u8",
+    "video_side_url": null,
+    "video_duration_sec": 5,
+    "captions_en_url": "captions/suspension-biceps-curl_en.vtt",
+    "captions_fr_url": "captions/suspension-biceps-curl_fr.vtt",
+    "contraindications": [
+      "elbow"
+    ],
+    "variation_easier_slug": "band-curl",
+    "variation_harder_slug": "chin-up",
+    "form_check_supported": false,
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
+  },
+  {
+    "slug": "smith-machine-squat",
+    "name_en": "Smith Machine Squat",
+    "name_fr": "Squat à la Smith",
+    "equipment": [
+      "smith_machine"
+    ],
+    "muscle_primary": [
+      "quadriceps",
+      "glutes"
+    ],
+    "muscle_secondary": [
+      "hamstrings",
+      "core"
+    ],
+    "cues_en": [
+      "Bar across the upper back, feet slightly in front of the bar.",
+      "Squat down until the thighs are level with the floor.",
+      "Push up through the whole foot."
+    ],
+    "cues_fr": [
+      "Barre sur le haut du dos, pieds légèrement devant la barre.",
+      "Descendez jusqu'aux cuisses parallèles au sol.",
+      "Remontez en poussant avec tout le pied."
+    ],
+    "common_mistakes_en": [
+      "Feet directly under the bar, heels lifting",
+      "Knees caving in"
+    ],
+    "common_mistakes_fr": [
+      "Pieds sous la barre, talons qui décollent",
+      "Genoux qui rentrent"
+    ],
+    "video_front_url": "https://customer-tekto.cloudflarestream.com/smith-machine-squat-front/manifest/video.m3u8",
+    "video_side_url": null,
+    "video_duration_sec": 6,
+    "captions_en_url": "captions/smith-machine-squat_en.vtt",
+    "captions_fr_url": "captions/smith-machine-squat_fr.vtt",
+    "contraindications": [
+      "knee",
+      "lower_back"
+    ],
+    "variation_easier_slug": "leg-press",
+    "variation_harder_slug": "barbell-squat",
+    "form_check_supported": false,
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
+  },
+  {
+    "slug": "smith-machine-bench-press",
+    "name_en": "Smith Machine Bench Press",
+    "name_fr": "Développé couché à la Smith",
+    "equipment": [
+      "smith_machine",
+      "bench"
+    ],
+    "muscle_primary": [
+      "chest"
+    ],
+    "muscle_secondary": [
+      "triceps",
+      "front_deltoid"
+    ],
+    "cues_en": [
+      "Bench under the bar so it lands on your lower chest.",
+      "Unhook, lower the bar to the chest with elbows at about 45 degrees.",
+      "Press straight up and re-hook at the top."
+    ],
+    "cues_fr": [
+      "Banc placé pour que la barre arrive sur le bas des pectoraux.",
+      "Décrochez, descendez la barre à la poitrine, coudes à environ 45 degrés.",
+      "Poussez droit vers le haut et raccrochez en haut."
+    ],
+    "common_mistakes_en": [
+      "Bench too far forward, bar lands on the neck",
+      "Bouncing the bar off the chest"
+    ],
+    "common_mistakes_fr": [
+      "Banc trop avancé, la barre arrive au cou",
+      "Faire rebondir la barre sur la poitrine"
+    ],
+    "video_front_url": "https://customer-tekto.cloudflarestream.com/smith-machine-bench-press-front/manifest/video.m3u8",
+    "video_side_url": null,
+    "video_duration_sec": 6,
+    "captions_en_url": "captions/smith-machine-bench-press_en.vtt",
+    "captions_fr_url": "captions/smith-machine-bench-press_fr.vtt",
+    "contraindications": [
+      "shoulder"
+    ],
+    "variation_easier_slug": "dumbbell-bench-press",
+    "variation_harder_slug": "bench-press",
+    "form_check_supported": false,
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
+  },
+  {
+    "slug": "smith-romanian-deadlift",
+    "name_en": "Smith Machine Romanian Deadlift",
+    "name_fr": "Soulevé de terre roumain à la Smith",
+    "equipment": [
+      "smith_machine"
+    ],
+    "muscle_primary": [
+      "hamstrings",
+      "glutes"
+    ],
+    "muscle_secondary": [
+      "erectors"
+    ],
+    "cues_en": [
+      "Stand tall holding the bar, feet hip-width under it.",
+      "Push the hips back and slide the bar down the thighs, knees soft.",
+      "Stop below the knees when you feel the stretch, then stand up."
+    ],
+    "cues_fr": [
+      "Debout, barre en main, pieds largeur de hanches sous la barre.",
+      "Reculez les hanches et descendez la barre le long des cuisses, genoux souples.",
+      "Arrêtez-vous sous les genoux à l'étirement puis remontez."
+    ],
+    "common_mistakes_en": [
+      "Rounding the back to go lower",
+      "Bending the knees into a squat"
+    ],
+    "common_mistakes_fr": [
+      "Arrondir le dos pour descendre",
+      "Plier les genoux comme un squat"
+    ],
+    "video_front_url": "https://customer-tekto.cloudflarestream.com/smith-romanian-deadlift-front/manifest/video.m3u8",
+    "video_side_url": null,
+    "video_duration_sec": 6,
+    "captions_en_url": "captions/smith-romanian-deadlift_en.vtt",
+    "captions_fr_url": "captions/smith-romanian-deadlift_fr.vtt",
+    "contraindications": [
+      "lower_back"
+    ],
+    "variation_easier_slug": "dumbbell-rdl",
+    "variation_harder_slug": "romanian-deadlift",
+    "form_check_supported": false,
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
+  },
+  {
+    "slug": "smith-shoulder-press",
+    "name_en": "Smith Machine Shoulder Press",
+    "name_fr": "Développé épaules à la Smith",
+    "equipment": [
+      "smith_machine",
+      "bench"
+    ],
+    "muscle_primary": [
+      "shoulders"
+    ],
+    "muscle_secondary": [
+      "triceps"
+    ],
+    "cues_en": [
+      "Upright bench under the bar, bar just in front of your face.",
+      "Lower the bar to chin height.",
+      "Press up until the arms are long, back against the bench."
+    ],
+    "cues_fr": [
+      "Banc droit sous la barre, barre juste devant le visage.",
+      "Descendez la barre à hauteur du menton.",
+      "Poussez jusqu'aux bras tendus, dos contre le banc."
+    ],
+    "common_mistakes_en": [
+      "Arching off the backrest",
+      "Lowering behind the neck"
+    ],
+    "common_mistakes_fr": [
+      "Se cambrer et décoller du dossier",
+      "Descendre derrière la nuque"
+    ],
+    "video_front_url": "https://customer-tekto.cloudflarestream.com/smith-shoulder-press-front/manifest/video.m3u8",
+    "video_side_url": null,
+    "video_duration_sec": 6,
+    "captions_en_url": "captions/smith-shoulder-press_en.vtt",
+    "captions_fr_url": "captions/smith-shoulder-press_fr.vtt",
+    "contraindications": [
+      "shoulder"
+    ],
+    "variation_easier_slug": "machine-shoulder-press",
+    "variation_harder_slug": "overhead-press",
+    "form_check_supported": false,
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
+  },
+  {
+    "slug": "machine-chest-press",
+    "name_en": "Machine Chest Press",
+    "name_fr": "Développé couché à la machine",
+    "equipment": [
+      "machine"
+    ],
+    "muscle_primary": [
+      "chest"
+    ],
+    "muscle_secondary": [
+      "triceps",
+      "front_deltoid"
+    ],
+    "cues_en": [
+      "Set the seat so the handles line up with the middle of your chest.",
+      "Press straight forward until your arms are long, elbows travelling back and forth, never out to the side.",
+      "Let the handles come back slowly until your elbows are just behind your torso."
+    ],
+    "cues_fr": [
+      "Réglez le siège pour que les poignées soient au milieu de la poitrine.",
+      "Poussez droit devant jusqu'aux bras tendus, coudes qui vont d'avant en arrière, jamais sur les côtés.",
+      "Ramenez lentement les poignées jusqu'à ce que les coudes passent juste derrière le buste."
+    ],
+    "common_mistakes_en": [
+      "Seat too low, hands at shoulder height",
+      "Back coming off the pad at the end of the press"
+    ],
+    "common_mistakes_fr": [
+      "Siège trop bas, mains à hauteur des épaules",
+      "Décoller le dos du dossier en fin de poussée"
+    ],
+    "video_front_url": "https://customer-tekto.cloudflarestream.com/machine-chest-press-front/manifest/video.m3u8",
+    "video_side_url": null,
+    "video_duration_sec": 6,
+    "captions_en_url": "captions/machine-chest-press_en.vtt",
+    "captions_fr_url": "captions/machine-chest-press_fr.vtt",
+    "contraindications": [
+      "shoulder"
+    ],
+    "variation_easier_slug": "band-chest-press",
+    "variation_harder_slug": "bench-press",
+    "form_check_supported": false,
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
+  },
+  {
+    "slug": "russian-twist",
+    "name_en": "Russian Twist",
+    "name_fr": "Rotation russe",
+    "equipment": [
+      "bodyweight"
+    ],
+    "muscle_primary": [
+      "core"
+    ],
+    "muscle_secondary": [
+      "hip_flexors"
+    ],
+    "cues_en": [
+      "Sit with knees bent and lean back until your abs switch on, hands clasped in front.",
+      "Turn your shoulders to one side, then the other, keeping your chest tall.",
+      "Move from the ribs, not just the arms, and keep your feet still."
+    ],
+    "cues_fr": [
+      "Assis, genoux fléchis, penchez-vous en arrière jusqu'à sentir les abdos, mains jointes devant.",
+      "Tournez les épaules d'un côté puis de l'autre, poitrine haute.",
+      "Tournez depuis les côtes, pas seulement les bras, et gardez les pieds immobiles."
+    ],
+    "common_mistakes_en": [
+      "Swinging only the arms",
+      "Rounding the back"
+    ],
+    "common_mistakes_fr": [
+      "Ne bouger que les bras",
+      "Arrondir le dos"
+    ],
+    "video_front_url": "https://customer-tekto.cloudflarestream.com/russian-twist-front/manifest/video.m3u8",
+    "video_side_url": null,
+    "video_duration_sec": 5,
+    "captions_en_url": "captions/russian-twist_en.vtt",
+    "captions_fr_url": "captions/russian-twist_fr.vtt",
+    "contraindications": [
+      "lower_back"
+    ],
+    "variation_easier_slug": "side-plank",
+    "variation_harder_slug": "pallof-press",
+    "form_check_supported": false,
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "needs_fix",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-11-23",
+      "attempts": 1
+    }
   }
 ]

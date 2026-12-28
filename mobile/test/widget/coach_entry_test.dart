@@ -3,6 +3,7 @@
 import 'dart:async';
 
 import 'package:drift/native.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -45,7 +46,7 @@ void main() {
     // tests never open one.
     unawaited(api.events.close());
     queue.dispose();
-    await db.close();
+    await db.close().timeout(const Duration(seconds: 5), onTimeout: () {});
   });
 
   Future<void> pump(WidgetTester tester, Widget button) async {
@@ -97,7 +98,7 @@ void main() {
     await tester.tap(find.byTooltip('Coach'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'Why is this in my plan?');
-    await tester.tap(find.byIcon(Icons.send));
+    await tester.tap(find.byIcon(CupertinoIcons.arrow_up));
     for (var i = 0; i < 200 && api.sent == null; i++) {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
       await tester.pump();
@@ -111,7 +112,7 @@ void main() {
     await tester.tap(find.byTooltip('Coach'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'Am I improving?');
-    await tester.tap(find.byIcon(Icons.send));
+    await tester.tap(find.byIcon(CupertinoIcons.arrow_up));
     for (var i = 0; i < 200 && api.sent == null; i++) {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
       await tester.pump();

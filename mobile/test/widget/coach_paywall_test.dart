@@ -18,7 +18,7 @@ void main() {
     expect(find.descendant(of: find.byType(BottomSheet), matching: find.byType(PaywallView)), findsOneWidget);
     expect(find.text('WORKOUT SCREEN'), findsOneWidget);
     expect(find.text('Restore purchases'), findsOneWidget);
-    expect(find.text('Cancel anytime'), findsOneWidget);
+    expect(find.textContaining('Cancel anytime'), findsOneWidget);
     expect(h.fullScreenPaywalls, isEmpty);
 
     // "Continue workout" closes the sheet; the typed question is still there to re-send.

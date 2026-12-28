@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:drift/native.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -54,7 +55,8 @@ class CoachHarness {
         entitlementProvider.overrideWith(
             (ref) => Stream.value(pro ? const EntitlementState(isPro: true, isTrial: false) : EntitlementState.free)),
         workoutControllerProvider.overrideWith(() => FakeWorkout(workoutActive)),
-        proOffersProvider.overrideWith((ref) async => const [ProOffer(isAnnual: true, priceString: '79,99 €', price: 79.99)]),
+        proOffersProvider
+            .overrideWith((ref) async => const [ProOffer(isAnnual: true, priceString: '79,99 €', price: 79.99)]),
         proPurchaseProvider.overrideWithValue((_) async {}),
         proRestoreProvider.overrideWithValue(() async {}),
       ],
@@ -75,7 +77,7 @@ class CoachHarness {
 
   Future<void> ask(WidgetTester tester, String question) async {
     await tester.enterText(find.byType(TextField), question);
-    await tester.tap(find.byIcon(Icons.send));
+    await tester.tap(find.byIcon(CupertinoIcons.arrow_up));
     await tester.pump();
     await tester.pump();
   }

@@ -78,6 +78,8 @@ class PlanRepository {
       rationaleFr: Value(row['rationale_fr'] as String?),
       // Weekly summaries from adapt-plan (both triggers), shown as a card until seen (T086).
       adaptationLog: Value(jsonEncode(row['adaptation_log'] ?? const [])),
+      phases: Value(jsonEncode(row['phases'] ?? const [])),
+      targets: Value(jsonEncode(row['targets'] ?? const [])),
     ));
   }
 
@@ -111,6 +113,8 @@ class PlanRepository {
             rirTarget: Value(e['rir_target'] as int?),
             restSec: Value(e['rest_sec'] as int? ?? 90),
             suggestedWeightKg: Value((e['suggested_weight_kg'] as num?)?.toDouble()),
+            reasonEn: Value(e['reason_en'] as String?),
+            reasonFr: Value(e['reason_fr'] as String?),
           ),
     ]);
   }
@@ -128,7 +132,12 @@ class PlanRepository {
         templateSlug: p.templateSlug,
         rationaleEn: p.rationaleEn,
         rationaleFr: p.rationaleFr,
+        phases: _list(p.phases, PlanPhase.fromJson),
+        targets: _list(p.targets, StrengthTarget.fromJson),
         createdAt: p.createdAt,
         updatedAt: p.updatedAt,
       );
+
+  static List<T> _list<T>(String json, T Function(Map<String, dynamic>) parse) =>
+      [for (final e in jsonDecode(json) as List) parse((e as Map).cast<String, dynamic>())];
 }

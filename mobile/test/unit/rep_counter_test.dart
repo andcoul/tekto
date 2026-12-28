@@ -7,8 +7,7 @@ import 'package:tekto/shared/services/form_check/rep_counter.dart';
 // ---------------------------------------------------------------------------
 
 /// Feeds [angles] one by one and returns how many reps were completed.
-int _feed(RepCounter counter, List<double> angles) =>
-    angles.where(counter.update).length;
+int _feed(RepCounter counter, List<double> angles) => angles.where(counter.update).length;
 
 /// Standing → bottom → standing for a squat (knee angle, degrees).
 const _cleanSquat = <double>[170, 150, 120, 85, 100, 130, 165];

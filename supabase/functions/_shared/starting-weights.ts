@@ -3,6 +3,9 @@
 import type { LibraryExercise } from './plan-draft.ts';
 import type { StrengthEstimates, StrengthLift, TrainingLevel } from './types.ts';
 
+/** The original strength-check keys → library exercises. Every other key is an exercise slug (FR-056). */
+export const LIFT_SLUGS: Record<string, string> = { squat: 'barbell-squat', bench_press: 'bench-press', deadlift: 'deadlift' };
+
 /** Reps kept in reserve when converting an e1RM into a working weight (≈ RPE 7). */
 const RESERVE_REPS = 3;
 
@@ -50,27 +53,46 @@ function kindOf(ex: LibraryExercise): Kind {
   return 'bodyweight';
 }
 
-const e1rm = (weightKg: number, reps: number) => weightKg * (1 + reps / 30);
+/** Epley estimate of a one-rep max. */
+export const e1rm = (weightKg: number, reps: number) => weightKg * (1 + reps / 30);
+
+type Estimate = { weight_kg: number; reps: number };
+const usable = (e: Estimate | undefined): e is Estimate => !!e && e.weight_kg > 0 && e.reps > 0;
+
+/** The one-rep max the known lifts imply for `slug`, or null: the lift itself, then a related one. */
+function impliedMax(slug: string, estimates: StrengthEstimates | null | undefined): number | null {
+  if (!estimates) return null;
+  const known = new Map(
+    Object.entries(estimates).filter(([, e]) => usable(e)).map(([key, e]) => [LIFT_SLUGS[key] ?? key, e1rm(e!.weight_kg, e!.reps)]),
+  );
+  const own = known.get(slug);
+  if (own) return own;
+  const target = RATIOS[slug];
+  if (!target) return null;
+  const base = known.get(LIFT_SLUGS[target.lift]);
+  if (base) return base * target.ratio;
+  // No base lift: scale from known relatives, taking the lowest estimate (conservative by design).
+  const implied = [...known].filter(([k]) => RATIOS[k]?.lift === target.lift).map(([k, max]) => max / RATIOS[k].ratio * target.ratio);
+  return implied.length ? Math.min(...implied) : null;
+}
 
 export function startingWeightKg(
   ex: LibraryExercise,
   reps: { reps_min: number; reps_max: number },
   level: TrainingLevel,
   estimates: StrengthEstimates | null | undefined,
+  /** Share of the usual weight, below 1 in a lighter week (FR-057). */
+  share = 1,
 ): number {
   const kind = kindOf(ex);
   if (kind === 'bodyweight') return 0;
 
   let weight = DEFAULTS[kind][level];
-  const mapping = RATIOS[ex.slug];
-  const estimate = mapping ? estimates?.[mapping.lift] : undefined;
-  if (mapping && estimate && estimate.weight_kg > 0 && estimate.reps > 0) {
-    const target = e1rm(estimate.weight_kg, estimate.reps) * mapping.ratio;
-    weight = target / (1 + (reps.reps_max + RESERVE_REPS) / 30);
-  }
+  const max = impliedMax(ex.slug, estimates);
+  if (max) weight = max / (1 + (reps.reps_max + RESERVE_REPS) / 30);
 
   const step = INCREMENT[kind];
-  const rounded = Math.floor(weight / step) * step;
+  const rounded = Math.floor(weight * share / step) * step;
   const floor = kind === 'barbell' ? EMPTY_BAR_KG : step;
   return Math.max(rounded, floor, 0);
 }

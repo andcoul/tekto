@@ -7,8 +7,8 @@ import 'package:tekto/shared/services/form_check/pose_analyzer.dart';
 // T068 — frame pipeline: rep tagging, flagged reps, rep-level cues, frame timing
 // ---------------------------------------------------------------------------
 
-FormFrameResult _squatFrame(double knee, {List<String> cues = const [], double confidence = 0.9}) =>
-    FormFrameResult(activeCues: cues, repDetected: false, jointAngleSnapshot: {'knee_angle': knee}, confidence: confidence);
+FormFrameResult _squatFrame(double knee, {List<String> cues = const [], double confidence = 0.9}) => FormFrameResult(
+    activeCues: cues, repDetected: false, jointAngleSnapshot: {'knee_angle': knee}, confidence: confidence);
 
 const _squat = <double>[170, 150, 120, 85, 100, 130, 165];
 
@@ -55,7 +55,9 @@ void main() {
 
   test('a shallow squat is a no-rep and shows the depth cue', () {
     final pipeline = FormCheckPipeline(liftKey: 'squat');
-    final outcomes = [for (final knee in const <double>[170, 140, 120, 145, 170]) pipeline.add(_squatFrame(knee))];
+    final outcomes = [
+      for (final knee in const <double>[170, 140, 120, 145, 170]) pipeline.add(_squatFrame(knee))
+    ];
 
     expect(outcomes.any((o) => o.cues.any((c) => c.key == 'depth_too_shallow')), isTrue);
     final summary = pipeline.finish(language: 'en');
@@ -111,7 +113,8 @@ void main() {
         outcomes.addAll(clean.map((e) => pipeline.add(_frame('elbow_angle', e))));
       }
       // Partial: pressed to 140° only, then back down to the rack.
-      outcomes.addAll(const <double>[140, 100, 85, 110, 140, 120, 90].map((e) => pipeline.add(_frame('elbow_angle', e))));
+      outcomes
+          .addAll(const <double>[140, 100, 85, 110, 140, 120, 90].map((e) => pipeline.add(_frame('elbow_angle', e))));
 
       expect(outcomes.where(_shows('incomplete_lockout')), isNotEmpty);
       final summary = pipeline.finish(language: 'en');
@@ -155,7 +158,9 @@ void main() {
 
     test('a set that starts in the rack position counts the first press', () {
       final pipeline = FormCheckPipeline(liftKey: 'overhead_press');
-      final outcomes = [for (final e in const <double>[85, 120, 175]) pipeline.add(_frame('elbow_angle', e))];
+      final outcomes = [
+        for (final e in const <double>[85, 120, 175]) pipeline.add(_frame('elbow_angle', e))
+      ];
       expect(outcomes.last.repCompleted, isTrue);
       expect(outcomes.where(_shows('incomplete_lockout')), isEmpty);
     });
@@ -172,7 +177,8 @@ void main() {
         outcomes.addAll(clean.map((e) => pipeline.add(_frame('hip_angle', e))));
       }
       // Partial: hips driven to 155° only, then lowered.
-      outcomes.addAll(const <double>[150, 120, 98, 130, 155, 135, 100].map((e) => pipeline.add(_frame('hip_angle', e))));
+      outcomes
+          .addAll(const <double>[150, 120, 98, 130, 155, 135, 100].map((e) => pipeline.add(_frame('hip_angle', e))));
 
       expect(outcomes.where(_shows('incomplete_hip_extension')), isNotEmpty);
       final summary = pipeline.finish(language: 'fr');

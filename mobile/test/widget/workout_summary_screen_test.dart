@@ -46,24 +46,37 @@ void main() {
     queue = SyncQueue(db: db, dio: _OfflineApi(), connectivityChanges: const Stream<List<ConnectivityResult>>.empty());
     await tester.runAsync(() async {
       await seedWorkoutFixture(db, unit: unit, healthSync: healthSync);
-      await db.into(db.workoutLogs).insert(WorkoutLogsCompanion.insert(id: 'wl-1', userId: kUserId, sessionId: kSessionId));
+      await db
+          .into(db.workoutLogs)
+          .insert(WorkoutLogsCompanion.insert(id: 'wl-1', userId: kUserId, sessionId: kSessionId));
       await db.batch((b) => b.insertAll(db.setLogs, [
-            SetLogsCompanion.insert(id: 'a', workoutLogId: 'wl-1', planExerciseId: 'pe-squat', setNumber: 1, weightKg: 20, reps: 10, isPr: const Value(true)),
-            SetLogsCompanion.insert(id: 'b', workoutLogId: 'wl-1', planExerciseId: 'pe-squat', setNumber: 2, weightKg: 20, reps: 8),
-            SetLogsCompanion.insert(id: 'c', workoutLogId: 'wl-1', planExerciseId: 'pe-pushup', setNumber: 1, weightKg: 0, reps: 12),
+            SetLogsCompanion.insert(
+                id: 'a',
+                workoutLogId: 'wl-1',
+                planExerciseId: 'pe-squat',
+                setNumber: 1,
+                weightKg: 20,
+                reps: 10,
+                isPr: const Value(true)),
+            SetLogsCompanion.insert(
+                id: 'b', workoutLogId: 'wl-1', planExerciseId: 'pe-squat', setNumber: 2, weightKg: 20, reps: 8),
+            SetLogsCompanion.insert(
+                id: 'c', workoutLogId: 'wl-1', planExerciseId: 'pe-pushup', setNumber: 1, weightKg: 0, reps: 12),
           ]));
     });
   }
 
   tearDown(() async {
     queue.dispose();
-    await db.close();
+    await db.close().timeout(const Duration(seconds: 5), onTimeout: () {});
   });
 
   Future<_HangingHealth> pumpSummary(WidgetTester tester) async {
     final health = _HangingHealth();
     final router = GoRouter(initialLocation: '/summary', routes: [
-      GoRoute(path: '/summary', builder: (_, __) => const WorkoutSummaryScreen(sessionId: kSessionId, workoutLogId: 'wl-1')),
+      GoRoute(
+          path: '/summary',
+          builder: (_, __) => const WorkoutSummaryScreen(sessionId: kSessionId, workoutLogId: 'wl-1')),
       GoRoute(path: '/home', builder: (_, __) => const Text('home screen')),
     ]);
     await tester.pumpWidget(ProviderScope(
@@ -97,9 +110,11 @@ void main() {
     await pumpSummary(tester);
 
     expect(find.text('360 kg'), findsOneWidget); // 20×10 + 20×8 + 0×12
-    expect(find.text('2'), findsOneWidget); // exercises
-    expect(find.text('1'), findsOneWidget); // PRs
-    expect(find.text('How hard was that session overall?'), findsOneWidget);
+    expect(find.text('lifted across 3 sets'), findsOneWidget);
+    expect(find.text('Goblet Squat: new record'), findsOneWidget);
+    expect(find.text('How was it overall?'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Push-up'), 200, scrollable: find.byType(Scrollable).first);
+    expect(find.text('Goblet Squat'), findsOneWidget);
   });
 
   testWidgets('lb users see the volume in lb', (tester) async {
@@ -112,7 +127,9 @@ void main() {
   testWidgets('Finish saves the effort rating, total volume and finish time, then goes home', (tester) async {
     await seed(tester);
     await pumpSummary(tester);
-    await tester.drag(find.byKey(const Key('effort-slider')), const Offset(500, 0)); // → 10
+    await tester.ensureVisible(find.byKey(const ValueKey('overall-10')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('overall-10'))); // Too hard
     await tester.pumpAndSettle();
 
     await tapFinish(tester);

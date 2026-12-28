@@ -1,7 +1,7 @@
 // T024 — run with `node --test`.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { validateExercises } from './validate.js';
+import { exercisesToReplace, validateExercises } from './validate.js';
 
 const ok = (slug, extra = {}) => ({
   slug,
@@ -18,7 +18,8 @@ const ok = (slug, extra = {}) => ({
 const allCaptions = () => true;
 
 test('a valid list passes in dev with count and lift-key warnings only', () => {
-  const list = [ok('a', { variation_harder_slug: 'b' }), ok('b', { variation_easier_slug: 'a' })];
+  const review = { video_review: { source: 'generated', status: 'passed', reviewed_by: 'product owner', reviewed_on: '2026-11-23' } };
+  const list = [ok('a', { variation_harder_slug: 'b', ...review }), ok('b', { variation_easier_slug: 'a', ...review })];
   const r = validateExercises(list, { production: false, captionExists: allCaptions });
   assert.deepEqual(r.errors, []);
   assert.equal(r.warnings.length, 2);
@@ -126,4 +127,48 @@ test('form-check lifts and their variants need a second-angle video', () => {
   assert.ok(!dev.warnings.some((w) => /(push-up|plank): no second-angle video/.test(w)));
   const prod = validateExercises(list, { production: true, captionExists: allCaptions });
   assert.ok(prod.errors.some((e) => /front-squat: no second-angle video/.test(e)));
+});
+
+// T141 — human form review recorded per clip (Constitution IV v3.0.0).
+const reviewed = (status = 'passed') => ({ video_review: { source: 'generated', status, reviewed_by: 'product owner', reviewed_on: '2026-11-23' } });
+const pair = (extraA, extraB) => [ok('a', { variation_harder_slug: 'b', ...extraA }), ok('b', { variation_easier_slug: 'a', ...extraB })];
+
+test('form review: a missing review warns in dev and fails in production', () => {
+  const dev = validateExercises(pair({}, reviewed()), { production: false, captionExists: allCaptions });
+  assert.deepEqual(dev.errors, []);
+  assert.ok(dev.warnings.some((w) => /a: no human form review/.test(w)));
+  const prod = validateExercises(pair({}, reviewed()), { production: true, captionExists: allCaptions });
+  assert.ok(prod.errors.some((e) => /a: no human form review/.test(e)));
+});
+
+test('form review: a clip marked needs_fix warns in dev and fails in production', () => {
+  const dev = validateExercises(pair(reviewed('needs_fix'), reviewed()), { production: false, captionExists: allCaptions });
+  assert.deepEqual(dev.errors, []);
+  assert.ok(dev.warnings.some((w) => /a: clip needs a fix after human review/.test(w)));
+  const prod = validateExercises(pair(reviewed('needs_fix'), reviewed()), { production: true, captionExists: allCaptions });
+  assert.ok(prod.errors.some((e) => /a: clip needs a fix after human review/.test(e)));
+});
+
+test('form review: a passed review raises nothing; a malformed one is always an error', () => {
+  const good = validateExercises(pair(reviewed(), reviewed()), { production: false, captionExists: allCaptions });
+  assert.ok(!good.warnings.some((w) => /review/.test(w)));
+  const bad = { video_review: { source: 'drawn', status: 'ok', reviewed_by: '', reviewed_on: '23/11/2026' } };
+  const r = validateExercises(pair(bad, reviewed()), { production: false, captionExists: allCaptions });
+  assert.ok(r.errors.some((e) => /a: video_review/.test(e)));
+});
+
+// T211 (FR-014): attempts are counted; a clip that failed 3 generations is reported for replacement.
+test('video_review.attempts must be a positive integer', () => {
+  const ex = (attempts) => ok('a', { video_review: { source: 'generated', status: 'passed', reviewed_by: 'product owner', reviewed_on: '2026-11-23', attempts } });
+  assert.ok(validateExercises([ex(0)], { production: false, captionExists: () => true }).errors.some((e) => /video_review has an invalid attempts/.test(e)));
+  assert.ok(!validateExercises([ex(2)], { production: false, captionExists: () => true }).errors.some((e) => /attempts/.test(e)));
+});
+
+test('needs_fix after 3 or more attempts is reported as "replace" (Clarification 2026-12-01)', () => {
+  const ex = (slug, status, attempts) => ok(slug, { video_review: { source: 'generated', status, reviewed_by: 'product owner', reviewed_on: '2026-11-23', attempts } });
+  const lib = [ex('a', 'needs_fix', 3), ex('b', 'needs_fix', 2), ex('c', 'passed', 3)];
+  assert.deepEqual(exercisesToReplace(lib), ['a']);
+  const r = validateExercises(lib, { production: false, captionExists: () => true });
+  assert.ok(r.warnings.some((w) => /^REPLACE: a /.test(w)));
+  assert.ok(!r.warnings.some((w) => /^REPLACE: [bc] /.test(w)));
 });

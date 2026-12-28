@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/l10n/gen/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../shared/widgets/tek.dart';
 import '../data/social_api.dart';
 
 class InviteScreen extends ConsumerStatefulWidget {
@@ -40,27 +41,30 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(),
-      body: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Icon(Icons.group_add_outlined, size: 48, color: AppColors.glacier),
-              const SizedBox(height: AppSpacing.base),
-              Text(l.friendsInviteTitle, style: Theme.of(context).textTheme.headlineSmall, textAlign: TextAlign.center),
-              const SizedBox(height: AppSpacing.sm),
-              Text(l.friendsInviteAcceptBody, textAlign: TextAlign.center),
-              if (_error != null) ...[
-                const SizedBox(height: AppSpacing.base),
-                Text(_error!, textAlign: TextAlign.center),
-              ],
-              const SizedBox(height: AppSpacing.lg),
-              ElevatedButton(onPressed: _busy ? null : _accept, child: Text(l.friendsAccept)),
-            ]),
+    void leave() => context.canPop() ? context.pop() : context.go('/home');
+    return DockedPage(
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        leading: IconButton(icon: const Icon(CupertinoIcons.xmark), tooltip: l.closeLabel, onPressed: leave),
       ),
+      padding: const EdgeInsets.fromLTRB(20, 40, 20, 24),
+      dock: [
+        ElevatedButton(onPressed: _busy ? null : _accept, child: Text(l.friendsAccept)),
+        TextButton(onPressed: leave, child: Text(l.friendsNotNow)),
+      ],
+      children: [
+        Icon(CupertinoIcons.person_2_fill, size: 64, color: context.c.text2),
+        Semantics(
+            header: true,
+            child: Text(l.friendsInviteTitle, style: context.t.headlineLarge, textAlign: TextAlign.center)),
+        Text(l.friendsInviteBodyNew, style: context.t.bodyMedium, textAlign: TextAlign.center),
+        if (_error != null)
+          Semantics(
+            liveRegion: true,
+            child: Text(_error!,
+                style: context.t.titleMedium!.copyWith(color: context.c.bad), textAlign: TextAlign.center),
+          ),
+      ],
     );
   }
 }

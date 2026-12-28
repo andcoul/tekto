@@ -97,7 +97,9 @@ class RepCounter {
         // Hip angle: locked out ≈ 175°, hinged ≈ 60–70°.
         'deadlift' => const LiftThresholds(descendStart: 160, bottomThreshold: 70, topThreshold: 160),
         // Elbow angle: arms locked ≈ 170°, bar on chest / racked ≈ 80–90°.
-        'bench_press' || 'overhead_press' || 'push_up' =>
+        'bench_press' ||
+        'overhead_press' ||
+        'push_up' =>
           const LiftThresholds(descendStart: 160, bottomThreshold: 90, topThreshold: 155),
         // Elbow angle: arms long ≈ 165°, handle at the torso ≈ 75–90°.
         'row' => const LiftThresholds(descendStart: 155, bottomThreshold: 90, topThreshold: 155),

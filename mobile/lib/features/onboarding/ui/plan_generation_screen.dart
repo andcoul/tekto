@@ -1,12 +1,13 @@
 import 'dart:async';
 
-import 'package:tekto/core/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/di/providers.dart';
+import '../../../core/l10n/gen/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../shared/widgets/tek.dart';
 import '../../auth/data/user_profile_provider.dart';
 import '../domain/onboarding_controller.dart';
 
@@ -32,10 +33,13 @@ class _PlanGenerationScreenState extends ConsumerState<PlanGenerationScreen> {
     if (widget.upgrade) {
       Future.microtask(() => ref.read(onboardingControllerProvider.notifier).upgradeToAiPlan());
     }
+    _startTimeout();
+  }
+
+  void _startTimeout() {
+    _timeoutTimer?.cancel();
     _timeoutTimer = Timer(_timeout, () {
-      if (mounted && ref.read(onboardingControllerProvider).isLoading) {
-        setState(() => _timedOut = true);
-      }
+      if (mounted && ref.read(onboardingControllerProvider).isLoading) setState(() => _timedOut = true);
     });
   }
 
@@ -46,12 +50,15 @@ class _PlanGenerationScreenState extends ConsumerState<PlanGenerationScreen> {
   }
 
   void _retry() {
+    setState(() => _timedOut = false);
+    _startTimeout();
     final controller = ref.read(onboardingControllerProvider.notifier);
     widget.upgrade ? controller.upgradeToAiPlan() : controller.submit();
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final state = ref.watch(onboardingControllerProvider);
 
     // The server always returns a plan (FR-003b); errors here are network/auth failures.
@@ -62,102 +69,62 @@ class _PlanGenerationScreenState extends ConsumerState<PlanGenerationScreen> {
       }
       if (next.result != null && previous?.result == null) {
         ref.invalidate(userProfileProvider); // the profile now exists → router leaves onboarding
-        context.go('/onboarding/trial');
+        // Copy the answers to the device, where Settings, workouts and swaps read them.
+        final userId = ref.read(currentUserIdProvider);
+        if (userId != null) unawaited(ref.read(profileSyncServiceProvider).pull(userId));
+        context.go('/onboarding/ready');
       }
     });
 
+    final retry = SmallButton(label: l.commonTryAgain, primary: true, onPressed: _retry);
     return Scaffold(
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Center(
-            child: _timedOut
-                ? _TimeoutView(
-                    onRetry: () {
-                      setState(() => _timedOut = false);
-                      _retry();
-                    },
-                  )
-                : state.error != null
-                    ? _ErrorView(
-                        error: state.error!,
-                        onRetry: _retry,
-                      )
-                    : _LoadingView(),
-          ),
-        ),
+        child: _timedOut
+            ? EmptyState(
+                icon: CupertinoIcons.wifi_slash, title: l.planGenSlow, text: l.planGenAnswersKept, action: retry)
+            : state.error != null
+                ? EmptyState(
+                    icon: CupertinoIcons.wifi_slash, title: l.planGenFailed, text: l.planGenAnswersKept, action: retry)
+                : _Building(state: state),
       ),
     );
   }
 }
 
-class _LoadingView extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) => Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const SizedBox(
-            width: 80,
-            height: 80,
-            child: CircularProgressIndicator(
-              color: AppColors.glacier,
-              strokeWidth: 3,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          Text(
-            'Building your plan…',
-            style: Theme.of(context).textTheme.headlineMedium,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            'Analysing your profile and selecting the best exercises for you.',
-            style: Theme.of(context).textTheme.bodyMedium,
-            textAlign: TextAlign.center,
-          ),
-        ].animate(interval: 200.ms).fadeIn(duration: 400.ms).slideY(begin: 0.1, end: 0),
-      );
-}
-
-class _TimeoutView extends StatelessWidget {
-  const _TimeoutView({required this.onRetry});
-  final VoidCallback onRetry;
+class _Building extends StatelessWidget {
+  const _Building({required this.state});
+  final OnboardingState state;
 
   @override
-  Widget build(BuildContext context) => Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(Icons.wifi_off, size: 48, color: AppColors.mist),
-          const SizedBox(height: AppSpacing.lg),
-          Text(AppLocalizations.of(context).planGenSlow,
-              style: Theme.of(context).textTheme.titleLarge, textAlign: TextAlign.center),
-          const SizedBox(height: AppSpacing.sm),
-          Text(AppLocalizations.of(context).planGenCheckConnection,
-              style: Theme.of(context).textTheme.bodyMedium, textAlign: TextAlign.center),
-          const SizedBox(height: AppSpacing.lg),
-          ElevatedButton(onPressed: onRetry, child: Text(AppLocalizations.of(context).commonTryAgain)),
-        ],
-      );
-}
-
-class _ErrorView extends StatelessWidget {
-  const _ErrorView({required this.error, required this.onRetry});
-  final String error;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) => Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(Icons.error_outline, size: 48, color: AppColors.danger),
-          const SizedBox(height: AppSpacing.lg),
-          Text(AppLocalizations.of(context).planGenAiDown,
-              style: Theme.of(context).textTheme.titleLarge, textAlign: TextAlign.center),
-          const SizedBox(height: AppSpacing.sm),
-          Text(AppLocalizations.of(context).planGenTryLater,
-              style: Theme.of(context).textTheme.bodyMedium, textAlign: TextAlign.center),
-          const SizedBox(height: AppSpacing.lg),
-          ElevatedButton(onPressed: onRetry, child: Text(AppLocalizations.of(context).commonTryAgain)),
-        ],
-      );
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context), c = context.c;
+    final steps = [
+      l.buildStepRead,
+      l.buildStepFit(state.daysPerWeek, state.sessionLengthMin),
+      l.buildStepSafe,
+      l.buildStepWeights,
+    ];
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Column(children: [
+          const BarbellDrawing(weight: 140, height: 96),
+          const SizedBox(height: 28),
+          Semantics(
+            header: true,
+            liveRegion: true,
+            child: Text(l.generatingPlanTitle, style: context.t.headlineMedium, textAlign: TextAlign.center),
+          ),
+          const SizedBox(height: 6),
+          Text(l.generatingPlanSubtitle, style: context.t.bodyMedium, textAlign: TextAlign.center),
+          const SizedBox(height: 20),
+          const LinearProgressIndicator(minHeight: 6, borderRadius: BorderRadius.all(Radius.circular(3))),
+          const SizedBox(height: 20),
+          TekGroup(children: [
+            for (final s in steps) TekRow(title: s, leading: Icon(CupertinoIcons.circle_fill, size: 8, color: c.text2)),
+          ]),
+        ]),
+      ),
+    );
+  }
 }

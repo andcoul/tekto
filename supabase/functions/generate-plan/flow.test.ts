@@ -90,7 +90,8 @@ Deno.test('Pro: without a bench or bar, no bench, bar or dip-station exercise is
   const r = await runGeneratePlan(noBench, d);
   assert(r.ok, JSON.stringify(r));
   const slugs = [...new Set(r.plan.sessions.flatMap((s) => s.exercises.map((e) => e.exercise_slug)))].sort();
-  assertEquals(slugs, ['diamond-push-up', 'dumbbell-lunge', 'dumbbell-row', 'dumbbell-shoulder-press']);
+  // The floor press (batch 6) is the closest bench-press substitute that needs no bench.
+  assertEquals(slugs, ['dumbbell-floor-press', 'dumbbell-lunge', 'dumbbell-row', 'dumbbell-shoulder-press']);
   for (const banned of ['dumbbell-bench-press', 'bulgarian-split-squat', 'inverted-row', 'pull-up', 'chest-dip', 'bench-dip']) {
     assert(!slugs.includes(banned), banned);
   }
@@ -176,4 +177,27 @@ Deno.test('every source returns a rationale in both languages (FR-044)', async (
   assert(fallback.ok);
   assertEquals(fallback.source, 'template_fallback');
   assert(fallback.rationale_en.length > 0 && fallback.rationale_fr.length > 0);
+});
+
+Deno.test('Pro users who choose 7 days get a 6-day plan and a non-blocking notice (T209, FR-002a)', async () => {
+  const seen: number[] = [];
+  const { d } = deps([aiPlan()]);
+  const ask = d.generateAiPlan;
+  d.generateAiPlan = (errors, profile) => {
+    seen.push(profile.days_per_week);
+    return ask(errors, profile);
+  };
+  const seven = input();
+  seven.profile = { ...seven.profile, days_per_week: 7 };
+  const r = await runGeneratePlan(seven, d);
+  assert(r.ok);
+  assertEquals(seen, [6]);
+  assertEquals([r.source, r.notices], ['ai', ['pro_plan_days_capped']]);
+
+  // 6 days or fewer: no cap, no notice.
+  const six = input();
+  six.profile = { ...six.profile, days_per_week: 6 };
+  const r6 = await runGeneratePlan(six, deps([aiPlan()]).d);
+  assert(r6.ok);
+  assertEquals(r6.notices, []);
 });

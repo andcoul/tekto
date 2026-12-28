@@ -89,3 +89,11 @@ yarn-error.log*
 *.swp
 *.bak
 Thumbs.db
+
+# Design media (large, kept out of git)
+design/videos/
+design/images/
+design/models test videos/
+design/Onboarding to first plan/
+design_inspiration/
+._*

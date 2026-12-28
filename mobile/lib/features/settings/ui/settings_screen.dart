@@ -4,8 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tekto/core/l10n/gen/app_localizations.dart';
 import 'package:tekto/core/theme/app_theme.dart';
-import 'package:tekto/features/coach/ui/coach_launcher.dart';
 import 'package:tekto/features/settings/domain/settings_service.dart';
+import 'package:tekto/features/subscription/domain/entitlement_provider.dart';
+import 'package:tekto/features/workout/domain/workout_providers.dart';
+import 'package:tekto/shared/widgets/tek.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Settings (T091): language (FR-033), units (FR-034), health sync (FR-012), regenerate plan
@@ -37,117 +39,140 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final service = ref.watch(settingsServiceProvider);
     final settings = service == null ? null : ref.watch(userSettingsProvider(service)).value;
 
+    final entitlement = ref.watch(entitlementProvider).value;
+    final language = settings?.language ?? Localizations.localeOf(context).languageCode;
+
     return Scaffold(
-      appBar: AppBar(title: Text(l.settingsTitle), actions: const [CoachButton(screen: 'settings')]),
-      body: ListView(
-        children: [
-          _SectionHeader(l.settingsPreferences),
-          ListTile(
-            leading: const Icon(Icons.language),
-            title: Text(l.settingsLanguage),
-            trailing: SegmentedButton<String>(
-              segments: const [
-                ButtonSegment(value: 'en', label: Text('EN')),
-                ButtonSegment(value: 'fr', label: Text('FR')),
-              ],
-              selected: {settings?.language ?? Localizations.localeOf(context).languageCode},
-              onSelectionChanged: service == null ? null : (v) => service.setLanguage(v.first),
-            ),
-          ),
-          ListTile(
-            leading: const Icon(Icons.straighten),
-            title: Text(l.settingsUnits),
-            trailing: SegmentedButton<String>(
-              segments: const [
-                ButtonSegment(value: 'kg', label: Text('kg')),
-                ButtonSegment(value: 'lb', label: Text('lb')),
-              ],
-              selected: {settings?.unit ?? 'kg'},
-              onSelectionChanged: service == null ? null : (v) => service.setUnit(v.first),
-            ),
-          ),
-          SwitchListTile(
-            secondary: const Icon(Icons.favorite_outline),
-            title: Text(l.settingsHealthSync),
-            value: settings?.healthSyncEnabled ?? false,
-            onChanged: service == null ? null : service.setHealthSync,
-            activeThumbColor: AppColors.glacier,
-          ),
-          // Friends (FR-049): the name friends see, and whether workouts are posted to them.
-          ListTile(
-            key: const ValueKey('settings-display-name'),
-            leading: const Icon(Icons.badge_outlined),
-            title: Text(l.settingsDisplayName),
-            subtitle: Text(settings?.displayName ?? l.settingsDisplayNameUnset),
-            onTap: service == null ? null : () => _editName(settings?.displayName),
-          ),
-          SwitchListTile(
-            key: const ValueKey('settings-share-workouts'),
-            secondary: const Icon(Icons.dynamic_feed_outlined),
-            title: Text(l.settingsShareWorkouts),
-            subtitle: Text(l.settingsShareWorkoutsBody),
-            value: settings?.shareWorkouts ?? false,
-            onChanged: service == null ? null : service.setShareWorkouts,
-            activeThumbColor: AppColors.glacier,
-          ),
-          ListTile(
-            leading: const Icon(Icons.tune),
-            title: Text(l.settingsEditProfile),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push('/settings/profile'),
-          ),
-          ListTile(
-            leading: const Icon(Icons.autorenew),
-            title: Text(l.settingsRegeneratePlan),
-            enabled: !_busy && service != null,
-            onTap: _regenerate,
-          ),
-          const Divider(),
-          _SectionHeader(l.settingsSubscription),
-          ListTile(
-            leading: const Icon(Icons.star_outline),
-            title: Text(l.settingsManageSubscription),
-            trailing: const Icon(Icons.chevron_right),
+      appBar: AppBar(leading: const TekBack(), title: Text(l.settingsTitle)),
+      body: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 32), children: [
+        TekGroup(children: [
+          TekRow(
+            title: l.settingsSubscription,
+            value: (entitlement?.isPro ?? false) ? l.subscriptionProBadge : l.subscriptionFreeBadge,
             onTap: () => context.push('/settings/subscription'),
           ),
-          const Divider(),
-          _SectionHeader(l.settingsAccount),
-          ListTile(
-            leading: const Icon(Icons.download_outlined),
-            title: Text(l.settingsExportData),
-            subtitle: Text(l.settingsExportDataConfirm),
-            enabled: !_busy && service != null,
-            onTap: _exportData,
+          TekRow(title: l.settingsEditProfile, onTap: () => context.push('/settings/profile')),
+          TekRow(
+            title: l.settingsRegeneratePlan,
+            chevron: false,
+            onTap: _busy || service == null ? null : _regenerate,
+          ),
+        ]),
+        const SizedBox(height: 24),
+        TekGroup(header: l.settingsPreferences, children: [
+          _ChoiceRow(
+            title: l.settingsLanguage,
+            items: const {'en': 'English', 'fr': 'Français'},
+            value: language,
+            onChanged: (v) => _change((s) => s.setLanguage(v)),
+          ),
+          _ChoiceRow(
+            title: l.settingsUnits,
+            items: const {'kg': 'kg', 'lb': 'lb'},
+            value: settings?.unit ?? 'kg',
+            onChanged: (v) => _change((s) => s.setUnit(v)),
+          ),
+          _SwitchRow(
+            title: Theme.of(context).platform == TargetPlatform.iOS ? l.settingsHealthApple : l.settingsHealthAndroid,
+            value: settings?.healthSyncEnabled ?? false,
+            onChanged: service == null ? null : _setHealth,
+          ),
+        ]),
+        const SizedBox(height: 24),
+        // Friends (FR-049): the name friends see, and whether workouts are posted to them.
+        TekGroup(header: l.settingsFriends, footer: l.settingsShareWorkoutsBody, children: [
+          _SwitchRow(
+            key: const ValueKey('settings-share-workouts'),
+            title: l.settingsShareWorkouts,
+            value: settings?.shareWorkouts ?? false,
+            onChanged: service == null ? null : (v) => _change((s) => s.setShareWorkouts(v)),
+          ),
+          TekRow(
+            key: const ValueKey('settings-display-name'),
+            title: l.settingsDisplayName,
+            value: settings?.displayName ?? l.settingsDisplayNameUnset,
+            onTap: service == null ? null : () => _editName(settings?.displayName),
+          ),
+        ]),
+        const SizedBox(height: 24),
+        TekGroup(header: l.settingsPrivacy, children: [
+          TekRow(
+            title: l.settingsExportData,
+            subtitle: l.settingsExportDataConfirm,
+            chevron: false,
+            onTap: _busy || service == null ? null : _exportData,
           ),
           if (_export case final link?)
-            Card(
+            TekRow(
               key: const Key('export-link'),
-              margin: const EdgeInsets.symmetric(horizontal: AppSpacing.base),
-              child: ListTile(
-                title: Text(l.settingsExportReady),
-                subtitle: SelectableText(link.url.toString(), maxLines: 2),
-                trailing: TextButton(
-                  onPressed: () => launchUrl(link.url, mode: LaunchMode.externalApplication),
-                  child: Text(l.settingsExportOpen),
-                ),
+              title: l.settingsExportReady,
+              trailing: SmallButton(
+                label: l.settingsExportOpen,
+                primary: true,
+                onPressed: () => launchUrl(link.url, mode: LaunchMode.externalApplication),
               ),
             ),
-          ListTile(
-            leading: const Icon(Icons.privacy_tip_outlined),
-            title: Text(l.settingsPrivacyPolicy),
-            trailing: const Icon(Icons.open_in_new),
+          TekRow(
+            title: l.settingsPrivacyPolicy,
             onTap: () => launchUrl(Uri.parse(kPrivacyPolicyUrl), mode: LaunchMode.externalApplication),
           ),
-          ListTile(
-            leading: const Icon(Icons.delete_forever, color: AppColors.danger),
-            title: Text(l.settingsDeleteAccount, style: const TextStyle(color: AppColors.danger)),
-            enabled: !_busy && service != null,
-            onTap: _deleteAccount,
+          TekRow(
+            title: l.settingsHealthNote,
+            onTap: () => showModalBottomSheet<void>(
+              context: context,
+              isScrollControlled: true,
+              builder: (_) => SheetFrame(
+                title: l.healthDisclaimerTitle,
+                child: Text(l.healthDisclaimerBody, style: context.t.bodyLarge),
+              ),
+            ),
           ),
-          const SizedBox(height: AppSpacing.xl),
-        ],
-      ),
+        ]),
+        const SizedBox(height: 24),
+        TekGroup(children: [
+          TekRow(
+            key: const ValueKey('log-out'),
+            title: l.settingsLogOut,
+            chevron: false,
+            onTap: _busy || service == null ? null : _logOut,
+          ),
+          TekRow(
+            title: l.settingsDeleteAccount,
+            color: context.c.bad,
+            onTap: _busy || service == null ? null : () => context.push('/settings/delete'),
+          ),
+        ]),
+      ]),
     );
+  }
+
+  /// Saves one preference; says so when it could not be saved, so a switch never fails silently.
+  Future<void> _change(Future<void> Function(SettingsService) save) async {
+    final service = _service;
+    if (service == null) return;
+    try {
+      await save(service);
+      ref.invalidate(userPrefsProvider);
+    } on Object {
+      if (mounted) _toast(AppLocalizations.of(context).settingsSaveFailed);
+    }
+  }
+
+  /// Turning it on asks the phone for permission first (FR-012).
+  Future<void> _setHealth(bool on) async {
+    if (on) {
+      var allowed = false;
+      try {
+        allowed = await ref.read(healthPlatformProvider).requestAuthorization();
+      } on Object {
+        // No health app on this phone, or the app may not use it.
+      }
+      if (!allowed) {
+        if (mounted) _toast(AppLocalizations.of(context).settingsHealthDenied);
+        return;
+      }
+    }
+    await _change((s) => s.setHealthSync(on));
   }
 
   void _toast(String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
@@ -175,7 +200,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ],
       ),
     );
-    if (name != null) await _service?.setDisplayName(name);
+    if (name != null) await _change((s) => s.setDisplayName(name));
   }
 
   Future<void> _regenerate() async {
@@ -208,70 +233,148 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     });
   }
 
-  /// Two steps (T091): an explanation, then a final, explicit confirmation.
-  Future<void> _deleteAccount() async {
+  Future<void> _logOut() async {
     final l = AppLocalizations.of(context);
-    final first = await _confirm(
-      title: l.settingsDeleteAccount,
-      body: l.settingsDeleteAccountConfirm,
-      action: l.settingsDeleteAccount,
-      destructive: true,
+    final ok = await _confirm(title: l.settingsLogOut, body: l.settingsLogOutConfirm, action: l.settingsLogOut);
+    if (ok != true || !mounted) return;
+    await _run(() async {
+      var out = await _service!.logOut();
+      if (!out && mounted) {
+        final anyway =
+            await _confirm(title: l.settingsLogOut, body: l.settingsLogOutPending, action: l.settingsLogOutAnyway);
+        if (anyway == true) out = await _service!.logOut(force: true);
+      }
+      if (out && mounted) context.go('/onboarding/welcome');
+    });
+  }
+
+  Future<bool?> _confirm({required String title, required String body, required String action}) =>
+      _ask(context, title: title, body: body, action: action);
+}
+
+Future<bool?> _ask(BuildContext context,
+        {required String title, required String body, required String action, bool destructive = false}) =>
+    showAdaptiveDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog.adaptive(
+        title: Text(title),
+        content: Text(body),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(ctx).cancelButton)),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: destructive ? TextButton.styleFrom(foregroundColor: ctx.c.bad) : null,
+            child: Text(action),
+          ),
+        ],
+      ),
     );
-    if (first != true || !mounted) return;
-    final second = await _confirm(
+
+/// Account deletion (FR-037), in two steps (T091): this page explains what goes, then one last
+/// confirmation.
+class DeleteAccountScreen extends ConsumerStatefulWidget {
+  const DeleteAccountScreen({super.key});
+
+  @override
+  ConsumerState<DeleteAccountScreen> createState() => _DeleteAccountScreenState();
+}
+
+class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
+  bool _busy = false;
+
+  Future<void> _delete() async {
+    final l = AppLocalizations.of(context);
+    final service = ref.read(settingsServiceProvider);
+    if (service == null) return;
+    final ok = await _ask(
+      context,
       title: l.settingsDeleteAccountFinalTitle,
       body: l.settingsDeleteAccountFinalBody,
       action: l.settingsDeleteAccountConfirmSecond,
       destructive: true,
     );
-    if (second != true || !mounted) return;
-
-    await _run(() async {
-      try {
-        await _service!.deleteAccount();
-        HapticFeedback.mediumImpact();
-        if (mounted) context.go('/onboarding/welcome');
-      } on Object {
-        if (mounted) _toast(l.settingsDeleteFailed);
-      }
-    });
+    if (ok != true || !mounted) return;
+    setState(() => _busy = true);
+    try {
+      await service.deleteAccount();
+      HapticFeedback.mediumImpact();
+      if (mounted) context.go('/onboarding/welcome');
+    } on Object {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.settingsDeleteFailed)));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
-  Future<bool?> _confirm(
-      {required String title, required String body, required String action, bool destructive = false}) {
-    return showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(title),
-        content: Text(body),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(MaterialLocalizations.of(ctx).cancelButtonLabel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: destructive ? TextButton.styleFrom(foregroundColor: AppColors.danger) : null,
-            child: Text(action),
-          ),
-        ],
-      ),
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context), c = context.c;
+    return DockedPage(
+      appBar: AppBar(title: Text(l.settingsDeleteAccount)),
+      dock: [
+        ElevatedButton(
+          key: const ValueKey('delete-account'),
+          style: ElevatedButton.styleFrom(backgroundColor: c.bad, foregroundColor: c.bg),
+          onPressed: _busy ? null : _delete,
+          child: Text(l.deleteButton),
+        ),
+        TextButton(onPressed: () => context.pop(), child: Text(l.deleteKeep)),
+      ],
+      children: [
+        Semantics(header: true, child: Text(l.deleteHead, style: context.t.headlineMedium)),
+        Text(l.deleteIntro, style: context.t.bodyLarge),
+        TekGroup(children: [
+          TekRow(title: l.deleteWorkouts),
+          TekRow(title: l.deletePlan),
+          TekRow(title: l.deleteFriends),
+        ]),
+        CoachNote(text: l.deleteStoreNote),
+        OutlinedButton(onPressed: () => context.pop(), child: Text(l.deleteExportFirst)),
+      ],
     );
   }
 }
 
 final userSettingsProvider = StreamProvider.autoDispose.family<UserSettings?, SettingsService>((ref, s) => s.watch());
 
-class _SectionHeader extends StatelessWidget {
-  const _SectionHeader(this.text);
-  final String text;
+class _ChoiceRow extends StatelessWidget {
+  const _ChoiceRow({required this.title, required this.items, required this.value, required this.onChanged});
+  final String title;
+  final Map<String, String> items;
+  final String value;
+  final ValueChanged<String> onChanged;
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(left: 16, top: 16, bottom: 4),
-        child: Text(
-          text,
-          style: Theme.of(context).textTheme.labelMedium?.copyWith(color: AppColors.mist),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        child: SizedBox(
+          width: double.infinity, // a Wrap is only as wide as its content without it
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            runSpacing: 8,
+            spacing: 12,
+            children: [
+              Text(title, style: context.t.bodyLarge),
+              SizedBox(width: 184, child: TekSegments<String>(items: items, value: value, onChanged: onChanged)),
+            ],
+          ),
         ),
+      );
+}
+
+class _SwitchRow extends StatelessWidget {
+  const _SwitchRow({super.key, required this.title, required this.value, required this.onChanged});
+  final String title;
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) => SwitchListTile.adaptive(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+        title: Text(title, style: context.t.bodyLarge),
+        activeTrackColor: context.c.tint,
+        value: value,
+        onChanged: onChanged,
       );
 }

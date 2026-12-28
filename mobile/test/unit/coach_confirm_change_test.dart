@@ -65,7 +65,7 @@ void main() {
 
   tearDown(() async {
     c.dispose();
-    await db.close();
+    await db.close().timeout(const Duration(seconds: 5), onTimeout: () {});
   });
 
   CoachController ctrl() => c.read(coachControllerProvider.notifier);

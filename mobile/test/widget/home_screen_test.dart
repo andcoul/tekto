@@ -59,14 +59,21 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Lets drift's stream-closing timers run before the test ends.
+  Future<void> unmount(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(Duration.zero);
+  }
+
   testWidgets('training day: today\'s session with duration, target muscles and Start Workout', (tester) async {
     await pumpHome(tester, now: kWednesday);
 
     expect(find.text('Full Body A'), findsOneWidget);
-    expect(find.text('45 min'), findsOneWidget);
-    expect(find.text('Quads · Chest'), findsOneWidget);
+    expect(find.text('2 exercises, about 45 min.'), findsOneWidget);
+    expect(find.text('Quads, chest'), findsOneWidget);
     expect(find.widgetWithText(ElevatedButton, 'Start workout'), findsOneWidget);
     expect(find.text('Rest day'), findsNothing);
+    await unmount(tester);
   });
 
   testWidgets('Start Workout opens the live workout for that session', (tester) async {
@@ -76,6 +83,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('workout $kSessionId'), findsOneWidget);
+    await unmount(tester);
   });
 
   testWidgets('rest day: shows the rest-day message and no Start Workout', (tester) async {
@@ -84,20 +92,46 @@ void main() {
     expect(find.text('Rest day'), findsOneWidget);
     expect(find.text('Recovery is part of the plan. See you tomorrow.'), findsOneWidget);
     expect(find.widgetWithText(ElevatedButton, 'Start workout'), findsNothing);
+    await unmount(tester);
+  });
+
+  testWidgets('a tap on another day shows that day in the hero, and today comes back', (tester) async {
+    await pumpHome(tester, now: kWednesday);
+
+    await tester.tap(find.bySemanticsLabel('Thursday, Rest day'));
+    await tester.pumpAndSettle();
+    expect(find.text('No workout planned for this day.'), findsOneWidget);
+    expect(find.widgetWithText(ElevatedButton, 'Start workout'), findsNothing);
+
+    await tester.tap(find.bySemanticsLabel('Wednesday, workout planned'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(ElevatedButton, 'Start workout'), findsOneWidget);
+    await unmount(tester);
+  });
+
+  test('hero photo follows the first exercise', () {
+    expect(heroPhotoFor('leg-curl'), contains('hero-live'));
+    expect(heroPhotoFor('romanian-deadlift'), contains('hero-session'));
+    expect(heroPhotoFor('dumbbell-shoulder-press'), contains('hero-press'));
+    expect(heroPhotoFor('incline-push-up'), contains('hero-bench'));
+    expect(heroPhotoFor('lat-pulldown'), contains('hero-row'));
+    expect(heroPhotoFor(null), contains('hero-live'));
   });
 
   testWidgets('uses the plan\'s current week, not a later week on the same weekday', (tester) async {
     await pumpHome(tester, now: kWednesday, plan: fixturePlan(currentWeek: 2));
 
     expect(find.text('Full Body A (week 2)'), findsOneWidget);
-    expect(find.text('50 min'), findsOneWidget);
+    expect(find.textContaining('about 50 min'), findsOneWidget);
     expect(find.text('Full Body A'), findsNothing);
+    await unmount(tester);
   });
 
   testWidgets('session name follows the app language', (tester) async {
     await pumpHome(tester, now: kWednesday, locale: const Locale('fr'));
 
     expect(find.text('Corps entier A'), findsOneWidget);
+    await unmount(tester);
   });
 
   testWidgets('no active plan: offers to build one', (tester) async {
@@ -105,5 +139,6 @@ void main() {
 
     expect(find.text('No active plan'), findsOneWidget);
     expect(find.widgetWithText(ElevatedButton, 'Start workout'), findsNothing);
+    await unmount(tester);
   });
 }

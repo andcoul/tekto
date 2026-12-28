@@ -3,9 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/di/providers.dart';
 import '../../../core/l10n/gen/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../shared/models/plan_model.dart';
 import '../../../shared/utils/equipment_labels.dart';
+import '../../../shared/widgets/tek.dart';
+import '../../recovery/data/local_training_history.dart';
 import '../../subscription/domain/entitlement_provider.dart';
 import '../data/program_repository.dart';
 import '../domain/plan_provider.dart';
@@ -54,96 +58,199 @@ class _ProgramLibraryScreenState extends ConsumerState<ProgramLibraryScreen> {
       ProgramFilter.home: l.programFilterHome,
     };
 
+    final perWeek = ref.watch(planDaysProvider).value;
+
     return Scaffold(
-      appBar: AppBar(title: Text(l.programLibraryTitle), actions: [
-        if (isPro) const Padding(padding: EdgeInsets.only(right: AppSpacing.base), child: Center(child: _ProBadge())),
-      ]),
+      appBar: AppBar(leading: const TekBack(fallback: '/plan')),
       body: programs.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, __) => Center(
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Text(l.programLoadError, textAlign: TextAlign.center),
+        error: (_, __) =>
+            EmptyState(icon: CupertinoIcons.wifi_slash, title: l.programLibraryTitle, text: l.programLoadError),
+        data: (list) {
+          final shown = list.where((p) => programMatches(p, _filter)).toList();
+          final best = shown.where((p) => p.daysPerWeek == perWeek).firstOrNull;
+          if (best != null) {
+            shown
+              ..remove(best)
+              ..insert(0, best);
+          }
+          return ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 32), children: [
+            Semantics(header: true, child: Text(l.programLibraryHeadline, style: context.t.headlineLarge)),
+            if (current != null) ...[const SizedBox(height: 16), _CurrentPlan(plan: current)],
+            const SizedBox(height: 16),
+            SizedBox(
+              height: 48,
+              child: ListView(scrollDirection: Axis.horizontal, clipBehavior: Clip.none, children: [
+                for (final f in ProgramFilter.values)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: TekChip(
+                      key: ValueKey('program-filter-${f.name}'),
+                      label: labels[f]!,
+                      selected: _filter == f,
+                      onTap: () => setState(() => _filter = f),
+                    ),
+                  ),
+              ]),
+            ),
+            const SizedBox(height: 16),
+            if (shown.isEmpty) Text(l.programNone, style: context.t.bodyMedium),
+            if (shown.isNotEmpty) _FeaturedProgram(program: shown.first, fits: shown.first == best, lang: lang),
+            if (shown.length > 1) ...[
+              const SizedBox(height: 28),
+              SectionTitle(l.programMore),
+              const SizedBox(height: 12),
+              for (final p in shown.skip(1))
+                Padding(padding: const EdgeInsets.only(bottom: 10), child: _ProgramStrip(program: p, lang: lang)),
+            ],
+            const SizedBox(height: 12),
+            Text(isPro ? l.programSafetyNote : l.programFoot, style: context.t.bodySmall),
+          ]);
+        },
+      ),
+    );
+  }
+}
+
+/// How many days the user trains, to mark the plan that fits.
+final planDaysProvider = FutureProvider.autoDispose<int?>((ref) async {
+  final userId = ref.watch(currentUserIdProvider);
+  return userId == null ? null : (await ref.watch(localTrainingHistoryProvider).user(userId))?.daysPerWeek;
+});
+
+/// The plan in use: how far along it is, and the way back to it.
+class _CurrentPlan extends StatelessWidget {
+  const _CurrentPlan({required this.plan});
+  final PlanModel plan;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context), c = context.c;
+    return Panel(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      onTap: () => context.go('/plan'),
+      child: Row(children: [
+        ExcludeSemantics(
+          child: SizedBox.square(
+            dimension: 48,
+            child: Stack(alignment: Alignment.center, children: [
+              SizedBox.square(
+                dimension: 44,
+                child: CircularProgressIndicator(
+                    value: plan.currentWeek / plan.weeksTotal,
+                    strokeWidth: 5,
+                    strokeCap: StrokeCap.round,
+                    color: c.tint,
+                    backgroundColor: c.fill),
+              ),
+              MediaQuery.withNoTextScaling(
+                  child: Text('${plan.currentWeek}', style: AppText.number(16, color: c.text))),
+            ]),
           ),
         ),
-        data: (list) => ListView(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.base, 0, AppSpacing.base, AppSpacing.xl),
-          children: [
-            Text(l.programLibraryHeadline, style: Theme.of(context).textTheme.headlineMedium),
-            const SizedBox(height: AppSpacing.xs),
-            Text(l.programLibraryBody, style: Theme.of(context).textTheme.bodyMedium),
-            const SizedBox(height: AppSpacing.base),
-            SizedBox(
-              height: 44,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                children: [
-                  for (final f in ProgramFilter.values)
-                    Padding(
-                      padding: const EdgeInsets.only(right: AppSpacing.sm),
-                      child: ChoiceChip(
-                        label: Text(labels[f]!),
-                        selected: _filter == f,
-                        onSelected: (_) => setState(() => _filter = f),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            if (current != null)
-              Card(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  side: const BorderSide(color: AppColors.glacier),
-                ),
-                child: ListTile(
-                  leading: const Icon(Icons.auto_awesome, color: AppColors.glacier),
-                  title: Text(current.name),
-                  subtitle: Text(l.programCurrentLabel),
-                  trailing: const Icon(Icons.check, color: AppColors.glacier),
-                ),
-              ),
-            if (!isPro)
-              Card(
-                child: ListTile(
-                  leading: const Icon(Icons.lock_outline, color: AppColors.glacier),
-                  title: Text(l.programProOnly),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.push('/paywall?feature=general'),
-                ),
-              ),
-            for (final p in list.where((p) => programMatches(p, _filter)))
-              Card(
-                key: ValueKey('program-${p.slug}'),
-                child: ListTile(
-                  contentPadding: const EdgeInsets.all(AppSpacing.md),
-                  leading: Container(
-                    width: 56,
-                    height: 56,
-                    decoration: BoxDecoration(color: AppColors.deep, borderRadius: BorderRadius.circular(12)),
-                    child: const Icon(Icons.fitness_center, color: AppColors.glacier),
-                  ),
-                  title: Text(p.name(lang), style: const TextStyle(fontWeight: FontWeight.w600)),
-                  subtitle: Text(
-                    '${l.programDaysPerWeek(p.daysPerWeek)} · ${programLevelLabel(l, p.level)}\n${p.summary(lang)}',
-                  ),
-                  isThreeLine: true,
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.push('/plan/programs/${p.slug}'),
-                ),
-              ),
-            const SizedBox(height: AppSpacing.md),
-            Row(children: [
-              const Icon(Icons.verified_user_outlined, size: 16, color: AppColors.mist),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(child: Text(l.programSafetyNote, style: Theme.of(context).textTheme.bodySmall)),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(l.programCurrentAi, style: context.t.titleMedium),
+            Text(l.planWeekOf(plan.currentWeek, plan.weeksTotal), style: context.t.bodyMedium),
+          ]),
+        ),
+        Icon(CupertinoIcons.chevron_right, size: 16, color: c.text2),
+      ]),
+    );
+  }
+}
+
+/// The plan to look at first: a tall photo card.
+class _FeaturedProgram extends StatelessWidget {
+  const _FeaturedProgram({required this.program, required this.fits, required this.lang});
+  final Program program;
+  final bool fits;
+  final String lang;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context), p = program;
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+        key: ValueKey('program-${p.slug}'),
+        onTap: () => context.push('/plan/programs/${p.slug}'),
+        child: PhotoCard(
+          fill: true,
+          image: ExercisePhoto.asset(p.image),
+          height: MediaQuery.sizeOf(context).width * 1.12,
+          top: Wrap(spacing: 8, runSpacing: 8, children: [
+            if (fits) PhotoTag(l.programFits, icon: CupertinoIcons.star_fill, strong: true),
+            PhotoTag(programLevelLabel(l, p.level)),
+          ]),
+          child: Builder(
+            builder: (context) =>
+                Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              Text(p.name(lang), style: context.t.displayMedium),
+              const SizedBox(height: 6),
+              Text(p.summary(lang)),
+              const SizedBox(height: 14),
+              _DayDots(days: p.days.map((d) => d.dayOfWeek).toSet()),
+              const SizedBox(height: 10),
+              Text(l.programStats(p.daysPerWeek, p.weeksTotal), style: context.t.labelLarge),
             ]),
-          ],
+          ),
         ),
       ),
     );
   }
+}
+
+/// Every other plan: name, days and level at a glance, so several fit on one screen.
+class _ProgramStrip extends StatelessWidget {
+  const _ProgramStrip({required this.program, required this.lang});
+  final Program program;
+  final String lang;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context), p = program;
+    return Semantics(
+      button: true,
+      child: PhotoStrip(
+        key: ValueKey('program-${p.slug}'),
+        image: ExercisePhoto.asset(p.image),
+        height: 128,
+        onTap: () => context.push('/plan/programs/${p.slug}'),
+        child: Builder(
+          builder: (context) =>
+              Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            Text(p.name(lang), style: context.t.titleLarge),
+            const SizedBox(height: 4),
+            Text(l.programMeta(p.daysPerWeek, programLevelLabel(l, p.level).toLowerCase())),
+            const SizedBox(height: 12),
+            _DayDots(days: p.days.map((d) => d.dayOfWeek).toSet()),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// Seven small bars, the training days filled. The number of days is written next to it.
+class _DayDots extends StatelessWidget {
+  const _DayDots({required this.days});
+  final Set<int> days;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          for (var d = 1; d <= 7; d++)
+            Container(
+              width: 18,
+              height: 5,
+              margin: const EdgeInsets.only(right: 4),
+              decoration: BoxDecoration(
+                  color: days.contains(d) ? context.c.tint : context.c.track, borderRadius: BorderRadius.circular(3)),
+            ),
+        ]),
+      );
 }
 
 class ProgramDetailScreen extends ConsumerStatefulWidget {
@@ -166,78 +273,65 @@ class _ProgramDetailScreenState extends ConsumerState<ProgramDetailScreen> {
     final missing = program?.missingEquipment(ref.watch(userEquipmentProvider).value ?? const []) ?? const [];
 
     if (program == null) {
-      return Scaffold(appBar: AppBar(), body: const Center(child: CircularProgressIndicator()));
+      return Scaffold(
+          appBar: AppBar(leading: const TekBack(fallback: '/plan')),
+          body: const Center(child: CircularProgressIndicator()));
     }
-    final dayNames = [l.dayMon, l.dayTue, l.dayWed, l.dayThu, l.dayFri, l.daySat, l.daySun];
-    final trainDays = program.days.map((d) => d.dayOfWeek).toSet();
+    final notes =
+        missing.isEmpty ? l.programFitNote : l.programAdaptNote(missing.map((e) => equipmentLabel(l, e)).join(', '));
 
-    return Scaffold(
-      appBar: AppBar(title: Text(program.name(lang))),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.base, 0, AppSpacing.base, AppSpacing.xl),
-        children: [
-          Text(program.rationale(lang), style: Theme.of(context).textTheme.bodyMedium),
-          const SizedBox(height: AppSpacing.base),
-          Row(children: [
-            _Stat(value: '${program.daysPerWeek}', label: l.programStatDays),
-            const SizedBox(width: AppSpacing.sm),
-            _Stat(value: programLevelLabel(l, program.level), label: l.programStatLevel),
-            const SizedBox(width: AppSpacing.sm),
-            _Stat(value: l.programWeeks(program.weeksTotal), label: l.programStatLength),
-          ]),
-          const SizedBox(height: AppSpacing.lg),
-          Text(l.programYourWeek, style: Theme.of(context).textTheme.labelLarge),
-          const SizedBox(height: AppSpacing.sm),
-          for (final d in program.days)
-            Card(
-              child: ListTile(
-                leading: SizedBox(width: 44, child: Center(child: Text(dayNames[d.dayOfWeek - 1]))),
-                title: Text(d.name(lang), style: const TextStyle(fontWeight: FontWeight.w600)),
-                trailing: Text(l.programExerciseCount(d.exerciseCount)),
-              ),
-            ),
-          const SizedBox(height: AppSpacing.md),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              for (var i = 1; i <= 7; i++)
-                Container(
-                  width: 40,
-                  height: 44,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: trainDays.contains(i) ? AppColors.glacier : null,
-                    border: trainDays.contains(i) ? null : Border.all(color: AppColors.line),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    dayNames[i - 1].characters.first,
-                    style: TextStyle(color: trainDays.contains(i) ? AppColors.ink : AppColors.mist),
-                  ),
+    return PhotoPage(
+      photoHeight: 460,
+      dock: [
+        ElevatedButton(
+          key: const ValueKey('program-start'),
+          onPressed: _starting ? null : () => isPro ? _start(program) : context.push('/paywall?feature=general'),
+          child: _starting
+              ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+              : Text(isPro ? l.programStart : l.programUnlock),
+        ),
+      ],
+      bar: const Align(alignment: Alignment.topLeft, child: TekBack(fallback: '/plan', onPhoto: true)),
+      children: [
+        PhotoCard(
+          image: ExercisePhoto.asset(program.image),
+          height: 520,
+          fill: true,
+          clear: MediaQuery.paddingOf(context).top,
+          radius: BorderRadius.zero,
+          child: Builder(
+            builder: (context) =>
+                Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              Semantics(header: true, child: Text(program.name(lang), style: context.t.displayMedium)),
+              const SizedBox(height: 8),
+              Text(program.rationale(lang)),
+              const SizedBox(height: 12),
+              Text(
+                  '${l.programMeta(program.daysPerWeek, programLevelLabel(l, program.level).toLowerCase())}. '
+                  '${equipmentLabels(program.equipmentRequired, l)}.',
+                  style: context.t.titleMedium),
+            ]),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            SectionTitle(l.programYourWeek),
+            const SizedBox(height: 8),
+            DayTimeline(days: [
+              for (final (i, d) in program.days.indexed)
+                DayStop(
+                  label: '${l.planDayNumber(i + 1)}, ${weekdayName(d.dayOfWeek, lang)}',
+                  title: d.name(lang),
+                  text: l.programExerciseCount(d.exerciseCount),
+                  image: d.image ?? program.image,
                 ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.base),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.base),
-              child: Text(
-                missing.isEmpty
-                    ? l.programFitNote
-                    : l.programAdaptNote(missing.map((e) => equipmentLabel(l, e)).join(', ')),
-              ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          ElevatedButton(
-            key: const ValueKey('program-start'),
-            onPressed: _starting ? null : () => isPro ? _start(program) : context.push('/paywall?feature=general'),
-            child: _starting
-                ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                : Text(isPro ? l.programStart : l.programUnlock),
-          ),
-        ],
-      ),
+            ]),
+            const SizedBox(height: 20),
+            CoachNote(text: notes),
+          ]),
+        ),
+      ],
     );
   }
 
@@ -276,36 +370,4 @@ class _ProgramDetailScreenState extends ConsumerState<ProgramDetailScreen> {
       context.go('/plan');
     }
   }
-}
-
-class _Stat extends StatelessWidget {
-  const _Stat({required this.value, required this.label});
-  final String value;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => Expanded(
-        child: Card(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.md, horizontal: AppSpacing.sm),
-            child: Column(children: [
-              Text(value, style: Theme.of(context).textTheme.titleMedium, textAlign: TextAlign.center),
-              const SizedBox(height: 2),
-              Text(label, style: Theme.of(context).textTheme.bodySmall, textAlign: TextAlign.center),
-            ]),
-          ),
-        ),
-      );
-}
-
-class _ProBadge extends StatelessWidget {
-  const _ProBadge();
-
-  @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-        decoration: BoxDecoration(color: AppColors.glacier, borderRadius: BorderRadius.circular(6)),
-        child: const Text('PRO',
-            style: TextStyle(fontFamily: AppFonts.mono, fontSize: 10, letterSpacing: 1.2, color: AppColors.ink)),
-      );
 }

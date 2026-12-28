@@ -1,6 +1,6 @@
 # Implementation Plan: Tekto AI MVP
 
-**Branch**: `001-tekto-ai-mvp` | **Date**: 2026-12-06 (revised; first version 2026-11-09, major revision 2026-11-10) | **Spec**: [spec.md](./spec.md)
+**Branch**: `001-tekto-ai-mvp` | **Date**: 2026-12-19 (revised; first version 2026-11-09, major revision 2026-11-10) | **Spec**: [spec.md](./spec.md)
 
 **Input**: Feature specification from `specs/001-tekto-ai-mvp/spec.md`, including Clarifications Session 2026-11-10
 
@@ -39,7 +39,7 @@ Tekto is a premium, AI-first strength training app for iOS 16+ and Android 10+ p
 | Model IDs moved to the current generation | research.md §2 |
 | Analyze runs 5–6 (2026-11-15): progress, plate calculator, welcome, rationale, consent FRs (FR-039–045); volume max on all plans; push:pull check for AI plans; swap for all tiers; onboarding order welcome → auth → disclaimer → consent → quiz → plan → trial | spec Clarifications 2026-11-15 |
 | Imagery and casting (2026-11-17): mixed cast with Black men and women in lead roles across photos, thumbnails and filmed content; dark-UI lighting brief | User design request; Constitution VI; research §16 |
-| Equipment vocabulary, clip length 4–15 s, second angle only for form-check lifts (2026-11-20) | spec Clarifications 2026-11-20; migration 014 |
+| Equipment vocabulary, clip length 4–15 s, second angle only for form-check lifts (2026-11-20; narrowed 2026-12-19) | spec Clarifications 2026-11-20; migration 014 |
 | Pro plan library: catalog templates in `plan_templates`, `generate-plan` `program_slug`, fitted and validated like template plans (2026-11-21) | FR-047; research §17 |
 | Smith machine, trap bar, suspension straps as equipment; batch-6 exercises wait in `pending-batch-6.js` until their clips pass review; duplicates merged (2026-11-21) | FR-001, FR-013; migration 015; Constitution IV |
 | Four tabs, friends feed with fixed reactions, weekly training score, recovery, focus muscles, profile hub, support chat with AI + human hand-off (2026-11-21) | FR-048–FR-054; migration 016; research §18–§20 |
@@ -47,6 +47,7 @@ Tekto is a premium, AI-first strength training app for iOS 16+ and Android 10+ p
 | No filmed clips: an exercise whose clip fails review after 3 generations is replaced; the attempt count lives in `video_review.attempts` (2026-12-01/06) | spec Clarifications 2026-12-01, 2026-12-06; FR-014; T211–T212 |
 | Support staff reply through a documented Supabase dashboard procedure at launch (2026-12-01) | FR-054; T206 |
 | Rest days: at least one per week (at most 6 sessions; Pro 7-day requests get 6 plus a note) and no primary muscle on consecutive days (2026-12-06) | Constitution III; FR-002, FR-002a; T208–T209 |
+| Main clips uploaded to Cloudflare Stream with real links checked by the production seed; production release setup; published privacy policy; second angle only for exercises with a `form_check_lift_key` (2026-12-19) | Constitution IV; FR-014, FR-015, FR-038; T213–T216 |
 
 ---
 
@@ -160,7 +161,7 @@ tekto/
 │   │   │   ├── progress/            # History, records, e1RM, volume, body weight
 │   │   │   ├── settings/            # Preferences, regenerate plan, export/delete, sharing, display name
 │   │   │   ├── subscription/        # Paywall, subscription settings
-│   │   │   ├── social/              # Feed (Friends / You), friends, leaderboard, invites (FR-049, FR-050)
+│   │   │   ├── social/              # friends (workouts / ranking), invites (FR-049, FR-050)
 │   │   │   ├── recovery/            # Recovery formula, local history, screen + card (FR-051)
 │   │   │   ├── profile/             # Profile tab: streak, heatmap, badges (FR-053)
 │   │   │   └── support/             # Support chat (FR-054)

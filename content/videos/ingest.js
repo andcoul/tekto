@@ -20,7 +20,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFi
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { appAssetsFor, judgeClip, outputFps, resolveTarget } from './checks.js';
+import { appAssetsFor, judgeClip, outputFps, resolveTarget, reviewStatusForFolder } from './checks.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const inputDir = resolve(process.argv[2] ?? join(here, '../../design/videos'));
@@ -77,7 +77,18 @@ if (!existsSync(inputDir)) {
   console.error(`No folder at ${inputDir}. Put the clips there (names from design/video-prompts.md) and run again.`);
   process.exit(1);
 }
-const files = readdirSync(inputDir).filter((f) => /\.(mp4|mov|m4v|webm)$/i.test(f)).sort();
+// Clips sit in the folder itself or one level down in the human review folders (`Passed/`, `Need Fix/`, T141).
+// Skip macOS "._" metadata files that an exFAT/FAT drive adds next to each video.
+const isClip = (f) => !f.startsWith('._') && /\.(mp4|mov|m4v|webm)$/i.test(f);
+const files = [];
+for (const d of readdirSync(inputDir, { withFileTypes: true })) {
+  if (d.isFile() && isClip(d.name)) files.push({ name: d.name, path: join(inputDir, d.name), review: null });
+  else if (d.isDirectory()) {
+    const review = reviewStatusForFolder(d.name);
+    for (const f of readdirSync(join(inputDir, d.name)).filter(isClip)) files.push({ name: f, path: join(inputDir, d.name, f), review });
+  }
+}
+files.sort((a, b) => a.name.localeCompare(b.name));
 if (files.length === 0) {
   console.error(`No video files in ${inputDir}.`);
   process.exit(1);
@@ -86,10 +97,9 @@ if (files.length === 0) {
 mkdirSync(outputDir, { recursive: true });
 const tmp = mkdtempSync(join(tmpdir(), 'tekto-video-'));
 const results = [];
-for (const f of files) {
-  const file = join(inputDir, f);
+for (const { name: f, path: file, review } of files) {
   const target = resolveTarget(f, map, library);
-  const entry = { file: f, ...target, checks: null, output: null };
+  const entry = { file: f, review, ...target, checks: null, output: null };
   try {
     const info = probe(file);
     const psnr = loopPsnr(file, tmp);

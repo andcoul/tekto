@@ -49,19 +49,46 @@ void main() {
 
   Future<void> seed() async {
     await db.batch((b) {
-      b.insert(db.plans, PlansCompanion.insert(
-          id: 'plan-1', userId: 'u-1', name: 'Plan', weeksTotal: 4, adaptationLog: Value(jsonEncode([_entry]))));
-      b.insert(db.sessions, SessionsCompanion.insert(
-          id: 'w2-s0', planId: 'plan-1', weekNumber: 2, dayOfWeek: 1, nameEn: 'A', nameFr: 'A', muscleGroups: '[]'));
-      for (final (slug, en, fr) in [('goblet-squat', 'Goblet squat', 'Squat gobelet'), ('push-up', 'Push-up', 'Pompe')]) {
-        b.insert(db.exercises, ExercisesCompanion.insert(
-          slug: slug, nameEn: en, nameFr: fr, equipment: '[]', musclePrimary: '[]',
-          muscleSecondary: '[]', cuesEn: '[]', cuesFr: '[]', commonMistakesEn: '[]', commonMistakesFr: '[]'));
+      b.insert(
+          db.plans,
+          PlansCompanion.insert(
+              id: 'plan-1', userId: 'u-1', name: 'Plan', weeksTotal: 4, adaptationLog: Value(jsonEncode([_entry]))));
+      b.insert(
+          db.sessions,
+          SessionsCompanion.insert(
+              id: 'w2-s0',
+              planId: 'plan-1',
+              weekNumber: 2,
+              dayOfWeek: 1,
+              nameEn: 'A',
+              nameFr: 'A',
+              muscleGroups: '[]'));
+      for (final (slug, en, fr) in [
+        ('goblet-squat', 'Goblet squat', 'Squat gobelet'),
+        ('push-up', 'Push-up', 'Pompe')
+      ]) {
+        b.insert(
+            db.exercises,
+            ExercisesCompanion.insert(
+                slug: slug,
+                nameEn: en,
+                nameFr: fr,
+                equipment: '[]',
+                musclePrimary: '[]',
+                muscleSecondary: '[]',
+                cuesEn: '[]',
+                cuesFr: '[]',
+                commonMistakesEn: '[]',
+                commonMistakesFr: '[]'));
       }
-      b.insert(db.planExercises, PlanExercisesCompanion.insert(
-          id: 'pe-squat-w2', sessionId: 'w2-s0', exerciseSlug: 'goblet-squat', sets: 3, repsMin: 8, repsMax: 12));
-      b.insert(db.planExercises, PlanExercisesCompanion.insert(
-          id: 'pe-pushup-w2', sessionId: 'w2-s0', exerciseSlug: 'push-up', sets: 3, repsMin: 8, repsMax: 12));
+      b.insert(
+          db.planExercises,
+          PlanExercisesCompanion.insert(
+              id: 'pe-squat-w2', sessionId: 'w2-s0', exerciseSlug: 'goblet-squat', sets: 3, repsMin: 8, repsMax: 12));
+      b.insert(
+          db.planExercises,
+          PlanExercisesCompanion.insert(
+              id: 'pe-pushup-w2', sessionId: 'w2-s0', exerciseSlug: 'push-up', sets: 3, repsMin: 8, repsMax: 12));
     });
   }
 

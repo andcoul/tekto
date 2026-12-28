@@ -15,15 +15,33 @@ class SetLogRepository {
     required AppDatabase db,
     required SyncQueue syncQueue,
     DateTime Function() clock = DateTime.now,
-  })  : _workoutDao = WorkoutDao(db),
+  })  : _db = db,
+        _workoutDao = WorkoutDao(db),
         _syncQueue = syncQueue,
         _clock = clock,
         _prService = const PRDetectionService();
 
+  final AppDatabase _db;
   final WorkoutDao _workoutDao;
   final SyncQueue _syncQueue;
   final DateTime Function() _clock;
   final PRDetectionService _prService;
+
+  /// Saves how hard [set] was, asked after the set (FR-007), and returns the updated set.
+  Future<LoggedSet> setEffort(LoggedSet set, double? rpe) async {
+    await _db.update(_db.setLogs).replace(
+        (await (_db.select(_db.setLogs)..where((s) => s.id.equals(set.id))).getSingle())
+            .copyWith(rpeActual: Value(rpe)));
+    await _syncQueue.enqueue(operation: 'update', tableName: 'set_logs', payload: {'id': set.id, 'rpe_actual': rpe});
+    return LoggedSet(
+        id: set.id,
+        planExerciseId: set.planExerciseId,
+        setNumber: set.setNumber,
+        weightKg: set.weightKg,
+        reps: set.reps,
+        rpe: rpe,
+        isPr: set.isPr);
+  }
 
   /// Saves one set and returns it with `isPr` decided against the local record,
   /// using the same formula as the server trigger (FR-010).

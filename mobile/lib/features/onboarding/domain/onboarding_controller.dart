@@ -6,6 +6,7 @@ import 'package:tekto/shared/models/equipment.dart';
 import 'package:tekto/shared/models/muscle_groups.dart';
 
 import '../../../core/di/providers.dart';
+import '../../../shared/services/api/supabase_client.dart';
 import 'onboarding_gate.dart';
 
 part 'onboarding_controller.g.dart';
@@ -13,8 +14,21 @@ part 'onboarding_controller.g.dart';
 /// Limitation tags (data-model users.limitations vocabulary).
 const kLimitationTags = ['knee', 'lower_back', 'shoulder', 'wrist', 'elbow', 'hip', 'ankle', 'neck'];
 
-/// Lifts asked in the optional strength check (users.strength_estimates).
-const kStrengthLifts = ['squat', 'bench_press', 'deadlift'];
+/// Strength answers saved before any lift could be added (FR-056) used these names.
+const _legacyLifts = {'squat': 'barbell-squat', 'bench_press': 'bench-press', 'deadlift': 'deadlift'};
+
+/// At most six training days: one day a week stays free (FR-002a, FR-055).
+const maxTrainingDays = 6;
+
+/// Days used until the user picks some: spread over the week, 1 = Monday.
+List<int> defaultTrainingDays(int perWeek) => switch (perWeek) {
+      <= 1 => const [1],
+      2 => const [1, 4],
+      3 => const [1, 3, 5],
+      4 => const [1, 2, 4, 5],
+      5 => const [1, 2, 3, 5, 6],
+      _ => const [1, 2, 3, 4, 5, 6],
+    };
 
 /// Result of `generate-plan` that the next screens need (contracts/backend-api.md §1).
 class GeneratedPlanInfo {
@@ -49,8 +63,10 @@ abstract class OnboardingApi {
 }
 
 class SupabaseOnboardingApi implements OnboardingApi {
-  SupabaseOnboardingApi(this._ref);
-  final Ref _ref;
+  /// Takes the client, not a `Ref`: the provider is auto-disposed while [saveProfile] is awaited,
+  /// and a disposed `Ref` throws when [generatePlan] uses it.
+  SupabaseOnboardingApi(this._dio);
+  final TektoDioClient _dio;
 
   @override
   Future<void> saveProfile(Map<String, dynamic> profile) async {
@@ -62,7 +78,7 @@ class SupabaseOnboardingApi implements OnboardingApi {
 
   @override
   Future<GeneratedPlanInfo> generatePlan({bool forceRegenerate = false}) async {
-    final response = await _ref.read(dioClientProvider).post<Map<String, dynamic>>(
+    final response = await _dio.post<Map<String, dynamic>>(
       '/functions/v1/generate-plan',
       data: <String, dynamic>{if (forceRegenerate) 'force_regenerate': true},
     );
@@ -82,7 +98,7 @@ class SupabaseOnboardingApi implements OnboardingApi {
 }
 
 @riverpod
-OnboardingApi onboardingApi(Ref ref) => SupabaseOnboardingApi(ref);
+OnboardingApi onboardingApi(Ref ref) => SupabaseOnboardingApi(ref.watch(dioClientProvider));
 
 class OnboardingState {
   const OnboardingState({
@@ -91,7 +107,7 @@ class OnboardingState {
     this.language,
     this.goal,
     this.level,
-    this.daysPerWeek = 3,
+    this.trainingDays = const [1, 3, 5],
     this.sessionLengthMin = 45,
     this.equipment = const [],
     this.focusMuscles = const [],
@@ -111,16 +127,19 @@ class OnboardingState {
   final String? language;
   final String? goal;
   final String? level;
-  final int daysPerWeek;
+
+  /// Weekdays, 1 = Monday, sorted, 1 to 6 of them (FR-055).
+  final List<int> trainingDays;
+  int get daysPerWeek => trainingDays.length;
   final int sessionLengthMin;
   final List<String> equipment;
 
-  /// Up to 2 focus muscles (FR-052), from kMuscleGroups.
+  /// Up to 3 focus muscles (FR-052), from kMuscleGroups.
   final List<String> focusMuscles;
   final List<String> limitations;
   final String limitationsNote;
 
-  /// lift → (weight_kg, reps); a lift is absent when the user answered "I don't know".
+  /// Exercise slug → (weight_kg, reps), for any loaded exercise the user knows (FR-056).
   final Map<String, ({double weightKg, int reps})> strength;
   final bool isLoading;
   final String? error;
@@ -131,14 +150,13 @@ class OnboardingState {
 
   bool get consentGiven => consentAt != null;
 
-  /// Steps: 0 language, 1 goal, 2 level, 3 days, 4 length, 5 equipment, 6 focus muscles,
-  /// 7 limitations, 8 strength.
-  static const stepCount = 9;
+  /// Steps: 0 goal, 1 level, 2 days and length, 3 equipment, 4 focus muscles, 5 limitations,
+  /// 6 known lifts. The language is chosen on the welcome screen.
+  static const stepCount = 7;
 
   bool canProceed(int step) => switch (step) {
-        0 => language != null,
-        1 => goal != null,
-        2 => level != null,
+        0 => goal != null,
+        1 => level != null,
         _ => step >= 0 && step < stepCount,
       };
 
@@ -148,7 +166,7 @@ class OnboardingState {
     String? language,
     String? goal,
     String? level,
-    int? daysPerWeek,
+    List<int>? trainingDays,
     int? sessionLengthMin,
     List<String>? equipment,
     List<String>? focusMuscles,
@@ -166,7 +184,7 @@ class OnboardingState {
         language: language ?? this.language,
         goal: goal ?? this.goal,
         level: level ?? this.level,
-        daysPerWeek: daysPerWeek ?? this.daysPerWeek,
+        trainingDays: trainingDays ?? this.trainingDays,
         sessionLengthMin: sessionLengthMin ?? this.sessionLengthMin,
         equipment: equipment ?? this.equipment,
         focusMuscles: focusMuscles ?? this.focusMuscles,
@@ -190,7 +208,16 @@ class OnboardingController extends _$OnboardingController {
   void setLanguage(String code) => state = state.copyWith(language: code);
   void setGoal(String goal) => state = state.copyWith(goal: goal);
   void setLevel(String level) => state = state.copyWith(level: level);
-  void setDaysPerWeek(int days) => state = state.copyWith(daysPerWeek: days.clamp(1, 7));
+
+  /// Adds or removes a weekday (1 = Monday). Refuses to remove the last one or to add a seventh.
+  bool toggleDay(int day) {
+    final days = state.trainingDays;
+    final next = days.contains(day) ? ([...days]..remove(day)) : ([...days, day]..sort());
+    if (next.isEmpty || next.length > maxTrainingDays) return false;
+    state = state.copyWith(trainingDays: next);
+    return true;
+  }
+
   void setSessionLength(int minutes) => state = state.copyWith(sessionLengthMin: minutes.clamp(15, 120));
   void setLimitationsNote(String text) => state = state.copyWith(limitationsNote: text);
 
@@ -202,7 +229,7 @@ class OnboardingController extends _$OnboardingController {
     state = state.copyWith(equipment: all ? const [] : List.of(kEquipmentChoices));
   }
 
-  /// Focus muscles (FR-052): at most 2; tapping a third does nothing.
+  /// Focus muscles (FR-052): at most 3; tapping a fourth does nothing.
   void toggleFocus(String group) {
     assert(kMuscleGroups.contains(group));
     final on = state.focusMuscles.contains(group);
@@ -215,7 +242,7 @@ class OnboardingController extends _$OnboardingController {
     state = state.copyWith(limitations: _toggle(state.limitations, tag));
   }
 
-  /// Sets a strength-check answer; `null` means "I don't know" for that lift.
+  /// Sets what the user lifted for an exercise; `null` removes it.
   void setStrength(String lift, ({double weightKg, int reps})? value) {
     final next = Map.of(state.strength);
     if (value == null || value.weightKg <= 0 || value.reps <= 0) {
@@ -235,19 +262,21 @@ class OnboardingController extends _$OnboardingController {
     required List<String> equipment,
     required List<String> limitations,
     List<String> focusMuscles = const [],
+    List<int> trainingDays = const [],
     String? limitationsNote,
     Map<String, ({double weightKg, int reps})> strength = const {},
   }) {
+    final days = trainingDays.where((d) => d >= 1 && d <= 7).toSet().toList()..sort();
     state = state.copyWith(
       goal: goal,
       level: level,
-      daysPerWeek: daysPerWeek.clamp(1, 7),
+      trainingDays: days.isEmpty || days.length > maxTrainingDays ? defaultTrainingDays(daysPerWeek) : days,
       sessionLengthMin: sessionLengthMin.clamp(15, 120),
       equipment: equipment,
       limitations: limitations.where(kLimitationTags.contains).toList(),
       focusMuscles: focusMuscles.where(kMuscleGroups.contains).take(maxFocusMuscles).toList(),
       limitationsNote: limitationsNote ?? '',
-      strength: strength,
+      strength: {for (final e in strength.entries) _legacyLifts[e.key] ?? e.key: e.value},
     );
   }
 
@@ -267,6 +296,7 @@ class OnboardingController extends _$OnboardingController {
         'goal': state.goal,
         'level': state.level,
         'days_per_week': state.daysPerWeek,
+        'training_days': state.trainingDays,
         'session_length_min': state.sessionLengthMin,
         'equipment': withBodyweight(state.equipment.where((e) => e != kBodyweight).toList()),
         'focus_muscles': state.focusMuscles,

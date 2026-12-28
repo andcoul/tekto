@@ -1,38 +1,176 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-/// Tekto design tokens: "Midnight & Glacier" (design/README.md).
-/// Dark-first (Constitution VI); the light theme follows the system setting.
-/// Glacier is the action colour. Mint is kept for records and success only.
-/// No yellow anywhere.
-abstract final class AppColors {
-  // ── Dark palette ──────────────────────────────────────────────────────
-  static const night = Color(0xFF0F1014); // background
-  static const mid = Color(0xFF16171D); // cards, sheets
-  static const deep = Color(0xFF1F2129); // inputs, raised rows
-  static const steel = Color(0xFF2A2D37); // chips, tracks, dividers
-  static const line = Color(0xFF3A3E4B); // borders
-  static const frost = Color(0xFFEEF0F5); // primary text
-  static const mist = Color(0xFFA2A7B6); // secondary text
-  static const glacier = Color(0xFF9DB8FF); // actions, selection
-  static const mint = Color(0xFF7EE0B8); // records, success
-  static const ink = Color(0xFF0B0D12); // text on glacier / mint
-  static const danger = Color(0xFFFF8F8F); // destructive actions only
+/// The dark every photo and clip melts into, in both modes.
+const heroDark = Color(0xFF0D0B0A);
 
-  // ── Light palette ─────────────────────────────────────────────────────
-  static const lightBackground = Color(0xFFF4F5F8);
-  static const lightSurface = Color(0xFFFFFFFF);
-  static const lightRaised = Color(0xFFE9EBF1);
-  static const onLight = Color(0xFF14161C);
-  static const onLightSecondary = Color(0xFF5A6070);
-  static const glacierDeep = Color(0xFF3D5BD9); // glacier with contrast on white
-  static const dangerDeep = Color(0xFFC23B3B);
+/// Tekto design tokens (2026-12-28): warm near-black surfaces and one accent, copper, for the main
+/// action, selection and progress: the warm skin tones of the photos against their dark gym. Pale
+/// gold is only for achievements and weak spots. Read them with `context.c`, so every colour follows
+/// light and dark mode.
+@immutable
+class TekColors extends ThemeExtension<TekColors> {
+  const TekColors({
+    required this.bg,
+    required this.group,
+    required this.fill,
+    required this.sep,
+    required this.text,
+    required this.text2,
+    required this.tint,
+    required this.on,
+    required this.good,
+    required this.bad,
+    required this.soft,
+    required this.goodSoft,
+    required this.bar,
+    required this.warm,
+    required this.plate,
+    required this.slab,
+    required this.steel,
+    required this.steel2,
+    required this.track,
+    required this.heat,
+    required this.body,
+    required this.bodyBase,
+    required this.bodyLine,
+  });
+
+  /// Screen background; grouped lists and cards; inputs and tracks; hairlines.
+  final Color bg, group, fill, sep;
+
+  /// Primary and secondary text (both at least 4.5:1 on [bg] and [group]).
+  final Color text, text2;
+
+  /// Main action, selection and progress; text on it.
+  final Color tint, on;
+
+  /// Improvement; error and destructive actions.
+  final Color good, bad;
+
+  /// Selected card; positive card; floating bars.
+  final Color soft, goodSoft, bar;
+
+  /// Achievements and weak spots only.
+  final Color warm;
+
+  /// Milestone plates and target bands; quiet highlight (own chat bubble).
+  final Color plate, slab;
+
+  /// Barbell plates, heavy and light; empty tracks.
+  final Color steel, steel2, track;
+
+  /// Heatmap, three levels.
+  final List<Color> heat;
+
+  /// Body figure: four muscle levels, the silhouette and its outlines.
+  final List<Color> body;
+  final Color bodyBase, bodyLine;
+
+  static const dark = TekColors(
+    bg: Color(0xFF0D0B0A),
+    group: Color(0xFF1B1816),
+    fill: Color(0xFF2B2623),
+    sep: Color(0xFF38322E),
+    text: Color(0xFFF9F4EE),
+    text2: Color(0xFFB5ABA2),
+    tint: Color(0xFFF2A274),
+    on: Color(0xFF21120A),
+    good: Color(0xFF8FDDB4),
+    bad: Color(0xFFFF9A8F),
+    soft: Color(0xFF38251A),
+    goodSoft: Color(0xFF1A2B22),
+    bar: Color(0xD91E1A18),
+    warm: Color(0xFFE9D3A2),
+    plate: Color(0xFF3E3834),
+    slab: Color(0xFF27221F),
+    steel: Color(0xFFDAD4CE),
+    steel2: Color(0xFF978E87),
+    track: Color(0xFF403935),
+    heat: [Color(0xFF5F412F), Color(0xFFA97150), Color(0xFFF2A274)],
+    body: [Color(0xFF403935), Color(0xFF75503A), Color(0xFFB47A57), Color(0xFFF2A274)],
+    bodyBase: Color(0xFF2D2825),
+    bodyLine: Color(0xFF0D0B0A),
+  );
+
+  /// Light mode: deep copper, dark enough to read as text on white.
+  static const light = TekColors(
+    bg: Color(0xFFF8F4EF),
+    group: Color(0xFFFFFFFF),
+    fill: Color(0xFFECE6DF),
+    sep: Color(0xFFE3DCD4),
+    text: Color(0xFF1B1613),
+    text2: Color(0xFF655A51),
+    tint: Color(0xFF94461C),
+    on: Color(0xFFFFFFFF),
+    good: Color(0xFF12694A),
+    bad: Color(0xFFB32D2D),
+    soft: Color(0xFFFBE3D3),
+    goodSoft: Color(0xFFDDF3EA),
+    bar: Color(0xE6FFFFFF),
+    warm: Color(0xFF7D612A),
+    plate: Color(0xFFE0D9D1),
+    slab: Color(0xFFECE6DF),
+    steel: Color(0xFF433C37),
+    steel2: Color(0xFF82786F),
+    track: Color(0xFFD2C9C0),
+    heat: [Color(0xFFF0C7AC), Color(0xFFCB804F), Color(0xFF863D16)],
+    body: [Color(0xFFD2C9C0), Color(0xFFE5B08D), Color(0xFFC0713F), Color(0xFF863D16)],
+    bodyBase: Color(0xFFE0D9D1),
+    bodyLine: Color(0xFFF8F4EF),
+  );
+
+  /// The dark hero cards and photo cards: the same in light and dark mode.
+  static const hero = TekColors(
+    bg: Color(0xFF1E1A18),
+    group: Color(0xFF1E1A18),
+    fill: Color(0xFF342E2A),
+    sep: Color(0x33FFFFFF),
+    text: Color(0xFFF9F4EE),
+    text2: Color(0xFFCAC1B9),
+    tint: Color(0xFFF2A274),
+    on: Color(0xFF21120A),
+    good: Color(0xFF8FDDB4),
+    bad: Color(0xFFFF9A8F),
+    soft: Color(0xFF402B1F),
+    goodSoft: Color(0xFF1A2B22),
+    bar: Color(0xD91E1A18),
+    warm: Color(0xFFE9D3A2),
+    plate: Color(0xFF3E3834),
+    slab: Color(0xFF2D2825),
+    steel: Color(0xFFE3DDD7),
+    steel2: Color(0xFFA0978F),
+    track: Color(0xFF49413C),
+    heat: [Color(0xFF75503A), Color(0xFFB47A57), Color(0xFFF2A274)],
+    body: [Color(0xFF49413C), Color(0xFF75503A), Color(0xFFB47A57), Color(0xFFF2A274)],
+    bodyBase: Color(0xFF342E2A),
+    bodyLine: Color(0xFF1E1A18),
+  );
+
+  /// Bronze plate for records, with its dark text (AA on bronze).
+  static const bronze = Color(0xFFE9D3A2);
+  static const onBronze = Color(0xFF1B1510);
+
+  @override
+  TekColors copyWith() => this;
+
+  @override
+  TekColors lerp(TekColors? other, double t) => t < 0.5 ? this : (other ?? this);
+}
+
+extension TekColorsContext on BuildContext {
+  /// The palette of the surface this widget sits on.
+  TekColors get c => Theme.of(this).extension<TekColors>() ?? TekColors.dark;
+  TextTheme get t => Theme.of(this).textTheme;
 }
 
 /// Font families bundled in assets/fonts (pubspec.yaml).
 abstract final class AppFonts {
-  static const display = 'BricolageGrotesque'; // titles; ExtraBold caps over photos
-  static const ui = 'Geist'; // interface text and numbers
-  static const mono = 'GeistMono'; // small uppercase labels
+  static const display = 'BricolageGrotesque'; // hero titles and big numbers only
+
+  /// The phone's own text face (San Francisco, Roboto), as the tour uses. The web has no such
+  /// guarantee, so web previews keep the bundled Geist.
+  static const String? ui = kIsWeb ? 'Geist' : null;
 }
 
 /// Spacing tokens (multiples of 4 dp).
@@ -49,81 +187,46 @@ abstract final class AppSpacing {
 /// Minimum tap target 48×48 dp (Constitution VI, WCAG 2.1 AA).
 abstract final class AppSizes {
   static const double minTapTarget = 48;
-  static const double buttonHeight = 56; // pill buttons
-  static const double borderRadius = 16;
-  static const double borderRadiusLg = 24;
+  static const double buttonHeight = 52; // pill buttons
+  static const double borderRadius = 14;
+  static const double borderRadiusLg = 20;
+  static const double heroRadius = 28;
   static const double cardElevation = 0;
 }
 
-/// Ready-made text styles for the few places that need the display face or
-/// the mono label directly (theme text styles cover the rest).
+/// The display face, for hero titles and big numbers. Everything else uses the text theme.
 abstract final class AppText {
-  /// Big uppercase title, e.g. "LOWER A" on a photo.
-  static const hero = TextStyle(
-    fontFamily: AppFonts.display,
-    fontWeight: FontWeight.w800,
-    fontSize: 44,
-    height: 0.95,
-    letterSpacing: -0.4,
-  );
+  static TextStyle hero(double size, {Color? color}) => TextStyle(
+        fontFamily: AppFonts.display,
+        fontWeight: FontWeight.w700,
+        fontSize: size,
+        height: 1.04,
+        letterSpacing: -0.015 * size,
+        color: color,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      );
 
-  /// Huge numbers in the live session (load, reps).
-  static const bigNumber = TextStyle(
-    fontFamily: AppFonts.display,
-    fontWeight: FontWeight.w800,
-    fontSize: 88,
-    height: 0.9,
-    fontFeatures: [FontFeature.tabularFigures()],
-  );
-
-  /// Small uppercase label, e.g. "SET 2 OF 4".
-  static const label = TextStyle(
-    fontFamily: AppFonts.mono,
-    fontWeight: FontWeight.w500,
-    fontSize: 11,
-    letterSpacing: 1.1,
-  );
+  /// Numbers in rows and tiles.
+  static TextStyle number(double size, {Color? color}) => TextStyle(
+        fontWeight: FontWeight.w700,
+        fontSize: size,
+        height: 1.15,
+        letterSpacing: -0.02 * size,
+        color: color,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      );
 }
 
 abstract final class AppTheme {
-  static final ThemeData dark = _build(
-    brightness: Brightness.dark,
-    background: AppColors.night,
-    surface: AppColors.mid,
-    raised: AppColors.deep,
-    border: AppColors.steel,
-    text: AppColors.frost,
-    textSecondary: AppColors.mist,
-    primary: AppColors.glacier,
-    onPrimary: AppColors.ink,
-    error: AppColors.danger,
-  );
+  static final ThemeData dark = _build(Brightness.dark, TekColors.dark);
+  static final ThemeData light = _build(Brightness.light, TekColors.light);
 
-  static final ThemeData light = _build(
-    brightness: Brightness.light,
-    background: AppColors.lightBackground,
-    surface: AppColors.lightSurface,
-    raised: AppColors.lightRaised,
-    border: const Color(0xFFDADDE6),
-    text: AppColors.onLight,
-    textSecondary: AppColors.onLightSecondary,
-    primary: AppColors.glacierDeep,
-    onPrimary: Colors.white,
-    error: AppColors.dangerDeep,
-  );
+  /// Theme of the dark hero cards ([HeroCard]), whatever the mode of the screen.
+  static final ThemeData hero = _build(Brightness.dark, TekColors.hero);
 
-  static ThemeData _build({
-    required Brightness brightness,
-    required Color background,
-    required Color surface,
-    required Color raised,
-    required Color border,
-    required Color text,
-    required Color textSecondary,
-    required Color primary,
-    required Color onPrimary,
-    required Color error,
-  }) {
+  static ThemeData _build(Brightness brightness, TekColors c) {
+    final background = c.bg, surface = c.group, raised = c.fill, border = c.sep;
+    final text = c.text, textSecondary = c.text2, primary = c.tint, onPrimary = c.on, error = c.bad;
     final pill = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(AppSizes.buttonHeight / 2),
     );
@@ -135,6 +238,7 @@ abstract final class AppTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
+      extensions: [c],
       fontFamily: AppFonts.ui,
       colorScheme: ColorScheme(
         brightness: brightness,
@@ -142,8 +246,8 @@ abstract final class AppTheme {
         onPrimary: onPrimary,
         secondary: raised,
         onSecondary: text,
-        tertiary: AppColors.mint,
-        onTertiary: AppColors.ink,
+        tertiary: c.good,
+        onTertiary: c.on,
         surface: surface,
         onSurface: text,
         onSurfaceVariant: textSecondary,
@@ -151,7 +255,7 @@ abstract final class AppTheme {
         outline: border,
         outlineVariant: border,
         error: error,
-        onError: brightness == Brightness.dark ? AppColors.ink : Colors.white,
+        onError: c.bg,
       ),
       scaffoldBackgroundColor: background,
       canvasColor: background,
@@ -161,7 +265,6 @@ abstract final class AppTheme {
         margin: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSizes.borderRadiusLg),
-          side: BorderSide(color: border),
         ),
       ),
       appBarTheme: AppBarTheme(
@@ -200,7 +303,8 @@ abstract final class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: text,
-          side: BorderSide(color: border),
+          backgroundColor: raised,
+          side: BorderSide.none,
           minimumSize: const Size.fromHeight(AppSizes.buttonHeight),
           shape: pill,
           textStyle: buttonText,
@@ -208,19 +312,20 @@ abstract final class AppTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: primary,
+          foregroundColor: text,
           minimumSize: const Size(AppSizes.minTapTarget, AppSizes.minTapTarget),
           textStyle: buttonText.copyWith(fontSize: 15),
         ),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: Colors.transparent,
-        selectedColor: primary,
-        labelStyle: TextStyle(fontFamily: AppFonts.ui, fontWeight: FontWeight.w500, fontSize: 14, color: text),
+        backgroundColor: surface,
+        selectedColor: text,
+        showCheckmark: false,
+        labelStyle: TextStyle(fontFamily: AppFonts.ui, fontWeight: FontWeight.w500, fontSize: 15, color: text),
         secondaryLabelStyle:
-            TextStyle(fontFamily: AppFonts.ui, fontWeight: FontWeight.w500, fontSize: 14, color: onPrimary),
-        checkmarkColor: onPrimary,
-        side: BorderSide(color: border),
+            TextStyle(fontFamily: AppFonts.ui, fontWeight: FontWeight.w600, fontSize: 15, color: background),
+        checkmarkColor: background,
+        side: BorderSide.none,
         shape: const StadiumBorder(),
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -228,15 +333,15 @@ abstract final class AppTheme {
         fillColor: raised,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSizes.borderRadius),
-          borderSide: BorderSide(color: border),
+          borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSizes.borderRadius),
-          borderSide: BorderSide(color: border),
+          borderSide: BorderSide.none,
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSizes.borderRadius),
-          borderSide: BorderSide(color: primary, width: 1.5),
+          borderSide: BorderSide(color: primary, width: 2),
         ),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.base,
@@ -245,23 +350,23 @@ abstract final class AppTheme {
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? onPrimary : text,
+          (s) => Colors.white,
         ),
         trackColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? primary : border,
+          (s) => s.contains(WidgetState.selected) ? primary : c.track,
         ),
         trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
         color: primary,
-        linearTrackColor: border,
-        circularTrackColor: border,
+        linearTrackColor: raised,
+        circularTrackColor: raised,
       ),
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: surface,
+        backgroundColor: background,
         surfaceTintColor: Colors.transparent,
         showDragHandle: true,
-        dragHandleColor: border,
+        dragHandleColor: c.track,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
         ),
@@ -279,39 +384,26 @@ abstract final class AppTheme {
     );
   }
 
+  /// Apple's default sizes for text; Bricolage only for the display styles.
   static TextTheme _buildTextTheme(Color primary, Color secondary) {
-    TextStyle display(double size) => TextStyle(
-          fontFamily: AppFonts.display,
-          fontWeight: FontWeight.w800,
-          fontSize: size,
-          height: 1.0,
-          color: primary,
-        );
-    TextStyle heading(double size) => TextStyle(
-          fontFamily: AppFonts.display,
-          fontWeight: FontWeight.w700,
-          fontSize: size,
-          height: 1.15,
-          color: primary,
-        );
-    TextStyle ui(double size, FontWeight w, Color c) =>
-        TextStyle(fontFamily: AppFonts.ui, fontSize: size, fontWeight: w, color: c);
+    TextStyle ui(double size, FontWeight w, Color c, {double height = 1.3, double tracking = 0}) => TextStyle(
+        fontFamily: AppFonts.ui, fontSize: size, fontWeight: w, height: height, letterSpacing: tracking, color: c);
     return TextTheme(
-      displayLarge: display(44),
-      displayMedium: display(36),
-      displaySmall: display(30),
-      headlineLarge: heading(28),
-      headlineMedium: heading(24),
-      headlineSmall: heading(20),
-      titleLarge: ui(18, FontWeight.w600, primary),
-      titleMedium: ui(16, FontWeight.w600, primary),
-      titleSmall: ui(14, FontWeight.w600, primary),
-      bodyLarge: ui(16, FontWeight.w400, primary),
-      bodyMedium: ui(14, FontWeight.w400, secondary),
-      bodySmall: ui(12.5, FontWeight.w400, secondary),
+      displayLarge: AppText.hero(54, color: primary),
+      displayMedium: AppText.hero(42, color: primary),
+      displaySmall: AppText.hero(32, color: primary),
+      headlineLarge: ui(34, FontWeight.w700, primary, height: 1.2, tracking: -0.6),
+      headlineMedium: ui(28, FontWeight.w700, primary, height: 1.2, tracking: -0.5),
+      headlineSmall: ui(22, FontWeight.w700, primary, height: 1.25, tracking: -0.3),
+      titleLarge: ui(20, FontWeight.w600, primary, height: 1.25, tracking: -0.2),
+      titleMedium: ui(17, FontWeight.w600, primary, tracking: -0.1),
+      titleSmall: ui(15, FontWeight.w600, primary),
+      bodyLarge: ui(17, FontWeight.w400, primary, tracking: -0.1),
+      bodyMedium: ui(15, FontWeight.w400, secondary),
+      bodySmall: ui(13, FontWeight.w400, secondary, height: 1.38),
       labelLarge: ui(15, FontWeight.w600, primary),
-      labelMedium: AppText.label.copyWith(color: secondary, fontSize: 12),
-      labelSmall: AppText.label.copyWith(color: secondary),
+      labelMedium: ui(13, FontWeight.w600, secondary),
+      labelSmall: ui(12, FontWeight.w600, secondary),
     );
   }
 }

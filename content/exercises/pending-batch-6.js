@@ -1,4 +1,7 @@
-// Batch 6 (2026-11-21): exercises for modern gym equipment, waiting for their demonstration clip.
+// Batch 6 (2026-11-21; reviewed 2026-11-22): exercises for modern gym equipment, waiting for their demonstration clip.
+// Removed as duplicates on 2026-11-22: smith-inverted-row (the library's inverted-row is already filmed on a
+// Smith bar) and frog-pump (a glute bridge with the soles together). The batch-4 T-bar row (#80) is merged
+// into landmine-row: the same movement, a barbell anchored at one end.
 // Each entry is complete except for the video and caption fields. Constitution IV (Video Gate): an
 // exercise enters exercises.json only after its clip passed review (see design/video-prompts-batch-6.md);
 // `node promote.js <slug>` moves it, once ingest.js has set the clip URL and length.
@@ -94,11 +97,6 @@ export const BATCH_6 = [
     ['Debout, barre tenue bras tendus, mains juste à l\'extérieur des hanches.', 'Montez les épaules droit vers les oreilles.', 'Tenez une seconde puis redescendez complètement.'],
     ['Rolling the shoulders', 'Bending the elbows'], ['Faire rouler les épaules', 'Plier les coudes'],
     'back-smith-shrug', 'front'],
-  ['smith-inverted-row', 'Smith Machine Inverted Row', 'Rowing inversé à la Smith', ['smith_machine', 'bodyweight'], ['rhomboids'], ['lats', 'biceps', 'core'], [], 'suspension-row', 'chin-up',
-    ['Bar locked at waist height, hang under it with the body straight, heels on the floor.', 'Pull your chest to the bar, elbows at 45 degrees.', 'Lower until the arms are straight; hips stay up.'],
-    ['Barre bloquée à hauteur de taille, suspendu dessous, corps gainé, talons au sol.', 'Tirez la poitrine vers la barre, coudes à 45 degrés.', 'Redescendez bras tendus ; le bassin reste haut.'],
-    ['Hips sagging', 'Half reps'], ['Bassin qui tombe', 'Demi-répétitions'],
-    'back-smith-inverted-row', 'side'],
   // ----------------------------------------------------------------- back
   ['chin-up', 'Chin-Up', 'Traction supination', ['bodyweight', 'pull_up_bar'], ['lats'], ['biceps', 'rhomboids'], ['shoulder', 'elbow'], 'assisted-pull-up', 'pull-up',
     ['Palms facing you, hands shoulder-width, arms long.', 'Pull your chest toward the bar until the chin is over it.', 'Lower all the way until the arms are straight.'],
@@ -120,7 +118,7 @@ export const BATCH_6 = [
     ['Poitrine contre le coussin, poignées bras tendus.', 'Tirez les poignées jusqu\'à ce que les coudes dépassent le corps.', 'Revenez lentement ; la poitrine reste au contact.'],
     ['Leaning back to finish the rep', 'Letting the weight stack slam'], ['Se pencher en arrière pour finir', 'Laisser la charge claquer'],
     'back-machine-row', 'side'],
-  ['landmine-row', 'Landmine Row', 'Rowing landmine', ['barbell'], ['lats'], ['rhomboids', 'biceps', 'erectors'], ['lower_back'], 'chest-supported-dumbbell-row', 'pendlay-row',
+  ['landmine-row', 'T-Bar / Landmine Row', 'Rowing T-bar / landmine', ['barbell'], ['lats'], ['rhomboids', 'biceps', 'erectors'], ['lower_back'], 'chest-supported-dumbbell-row', 'pendlay-row',
     ['One end of the bar in a landmine or a corner; straddle the bar, hinge forward.', 'Hold just under the plates with both hands, back flat.', 'Row the plates to your chest, then lower until the arms are straight.'],
     ['Une extrémité de la barre dans un landmine ou un coin ; barre entre les pieds, buste penché.', 'Mains juste sous les disques, dos plat.', 'Tirez les disques vers la poitrine puis redescendez bras tendus.'],
     ['Rounding the back', 'Standing up taller each rep'], ['Arrondir le dos', 'Se redresser un peu plus à chaque répétition'],
@@ -354,11 +352,6 @@ export const BATCH_6 = [
     ['Sangle à la cheville de la jambe éloignée, poulie basse, tenez le montant.', 'Montez la jambe sur le côté, pointe vers l\'avant.', 'Revenez lentement sans toucher l\'autre pied.'],
     ['Leaning the torso away', 'Turning the toes up'], ['Pencher le buste', 'Tourner la pointe vers le haut'],
     'glutes-cable-abduction', 'front'],
-  ['frog-pump', 'Frog Pump', 'Frog pump', ['bodyweight'], ['glutes'], [], ['hip'], 'glute-bridge', 'single-leg-hip-thrust',
-    ['Lie on your back, soles of the feet together, knees open.', 'Drive the hips up and squeeze the glutes.', 'Lower to just above the floor.'],
-    ['Allongé sur le dos, plantes des pieds jointes, genoux ouverts.', 'Montez les hanches en contractant les fessiers.', 'Redescendez juste au-dessus du sol.'],
-    ['Arching the lower back', 'Knees closing'], ['Cambrer le bas du dos', 'Genoux qui se referment'],
-    'glutes-frog-pump', 'side'],
   // ------------------------------------------------------------------ core
   ['hanging-knee-raise', 'Hanging Knee Raise', 'Relevé de genoux suspendu', ['bodyweight', 'pull_up_bar'], ['core'], ['hip_flexors'], ['shoulder'], 'reverse-crunch', 'hanging-leg-raise',
     ['Hang from the bar with straight arms.', 'Bring the knees up to the chest, curling the pelvis.', 'Lower slowly without swinging.'],

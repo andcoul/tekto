@@ -2,7 +2,10 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 
+import '../../../shared/models/muscle_groups.dart';
+import '../../../shared/models/plan_model.dart';
 import '../../../shared/services/local_db/database.dart';
+import '../../plan/domain/adaptation_provider.dart';
 import '../domain/live_session.dart';
 
 /// Reads everything a workout needs from the device database — never the network
@@ -20,12 +23,17 @@ class WorkoutSessionRepository {
           ..where((s) => s.planId.equals(planId) & s.weekNumber.equals(currentWeek) & s.dayOfWeek.equals(weekday)))
         .getSingleOrNull();
     if (row == null) return const RestDay();
+    final slots = await (_db.select(_db.planExercises)
+          ..where((p) => p.sessionId.equals(row.id))
+          ..orderBy([(p) => OrderingTerm.asc(p.sortOrder)]))
+        .get();
     return TrainingDay(
       sessionId: row.id,
       nameEn: row.nameEn,
       nameFr: row.nameFr,
       muscleGroups: _strings(row.muscleGroups),
       estimatedMin: row.estimatedMin,
+      exerciseSlugs: [for (final s in slots) s.exerciseSlug],
     );
   }
 
@@ -43,25 +51,28 @@ class WorkoutSessionRepository {
       for (final d in await (_db.select(_db.exerciseVideoDownloads)..where((d) => d.exerciseSlug.isIn(slugs))).get())
         d.exerciseSlug: d,
     };
-    final previous = await _lastWeights(session.planId, slugs);
+    final history = await _history(session.planId, slugs);
+    final lighterWeek = phaseAt(history.phases, session.weekNumber)?.key == 'deload';
 
     return LiveSession(
       sessionId: session.id,
       nameEn: session.nameEn,
       nameFr: session.nameFr,
+      estimatedMin: session.estimatedMin,
+      dayOfWeek: session.dayOfWeek,
       exercises: [
         for (final slot in slots)
           _liveExercise(slot, exercises[slot.exerciseSlug], downloads[slot.exerciseSlug],
-              startWeightKg: previous[slot.exerciseSlug] ?? slot.suggestedWeightKg),
+              last: history.last[slot.exerciseSlug], lighterWeek: lighterWeek, change: history.changes[slot.id]),
       ],
     );
   }
 
-  /// Per exercise slug, the weight of the last set logged in a finished workout (FR-009), or
-  /// nothing when the plan was adapted after that workout's week — then the plan's adapted
-  /// value is newer (FR-026). Free plans are never adapted, so they always follow history.
-  Future<Map<String, double>> _lastWeights(String planId, Set<String> slugs) async {
-    if (slugs.isEmpty) return const {};
+  /// Per exercise slug, the last set logged in a finished workout (FR-009, FR-060). `adapted` is
+  /// true when the plan was adapted after that workout's week: the plan's value is then newer
+  /// (FR-026). Free plans are never adapted, so they always follow history.
+  Future<_History> _history(String planId, Set<String> slugs) async {
+    if (slugs.isEmpty) return const _History();
     final rows = await (_db.select(_db.setLogs).join([
       innerJoin(_db.planExercises, _db.planExercises.id.equalsExp(_db.setLogs.planExerciseId)),
       innerJoin(_db.workoutLogs, _db.workoutLogs.id.equalsExp(_db.setLogs.workoutLogId)),
@@ -72,27 +83,45 @@ class WorkoutSessionRepository {
         .get();
 
     final plan = await (_db.select(_db.plans)..where((p) => p.id.equals(planId))).getSingleOrNull();
-    final adaptedWeeks = <int>{};
-    if (plan != null) {
-      try {
-        for (final e in jsonDecode(plan.adaptationLog) as List) {
-          if (e is Map && e['week'] is int) adaptedWeeks.add(e['week'] as int);
-        }
-      } on FormatException {
-        // An unreadable log only means we fall back to history.
-      }
-    }
+    final log = plan == null ? const [] : _list(plan.adaptationLog);
+    final adaptedWeeks = {
+      for (final e in log)
+        if (e is Map && e['week'] is int) e['week'] as int,
+    };
+    final phases = [
+      for (final p in plan == null ? const [] : _list(plan.phases))
+        if (p is Map) PlanPhase.fromJson(Map<String, dynamic>.from(p)),
+    ];
+    final changes = {
+      for (final e in log)
+        if (AdaptationSummary.tryParse(e) case final summary?)
+          for (final c in summary.changes)
+            if (c.isWeight) c.planExerciseId: c,
+    };
 
-    final out = <String, double>{};
-    final decided = <String>{};
+    final last = <String, ({LastSet set, bool adapted, bool lighter})>{};
     for (final r in rows) {
       final slug = r.readTable(_db.planExercises).exerciseSlug;
-      if (!decided.add(slug)) continue; // newest set per exercise only
-      final sameWeekOrLaterAdapted = r.readTable(_db.sessions).planId == planId &&
-          adaptedWeeks.any((w) => w >= r.readTable(_db.sessions).weekNumber);
-      if (!sameWeekOrLaterAdapted) out[slug] = r.readTable(_db.setLogs).weightKg;
+      if (last.containsKey(slug)) continue; // newest set per exercise only
+      final set = r.readTable(_db.setLogs);
+      final session = r.readTable(_db.sessions);
+      final samePlan = session.planId == planId;
+      last[slug] = (
+        set: LastSet(weightKg: set.weightKg, reps: set.reps, rpe: set.rpeActual),
+        adapted: samePlan && adaptedWeeks.any((w) => w >= session.weekNumber),
+        lighter: samePlan && phaseAt(phases, session.weekNumber)?.key == 'deload',
+      );
     }
-    return out;
+    return _History(last: last, phases: phases, changes: changes);
+  }
+
+  /// An unreadable list only means we fall back to history.
+  static List<dynamic> _list(String json) {
+    try {
+      return jsonDecode(json) as List;
+    } on Object {
+      return const [];
+    }
   }
 
   /// The unfinished workout for [sessionId], if the app closed mid-workout.
@@ -131,13 +160,58 @@ class WorkoutSessionRepository {
   Future<WorkoutSummary> summarize(String workoutLogId) async {
     final log = await (_db.select(_db.workoutLogs)..where((w) => w.id.equals(workoutLogId))).getSingle();
     final sets = await setsFor(workoutLogId);
+    final ids = sets.map((s) => s.planExerciseId).toSet();
+    final slots = {
+      for (final p in await (_db.select(_db.planExercises)..where((p) => p.id.isIn(ids))).get()) p.id: p.exerciseSlug,
+    };
+    final exercises = {
+      for (final e in await (_db.select(_db.exercises)..where((e) => e.slug.isIn(slots.values))).get()) e.slug: e,
+    };
+    ({String slug, String nameEn, String nameFr}) named(String slug) =>
+        (slug: slug, nameEn: exercises[slug]?.nameEn ?? slug, nameFr: exercises[slug]?.nameFr ?? slug);
+
+    final perExercise = <({String slug, String nameEn, String nameFr}), int>{};
+    final perMuscle = <String, int>{};
+    final best = <String, LoggedSet>{};
+    for (final s in sets) {
+      final slug = slots[s.planExerciseId];
+      if (slug == null) continue;
+      perExercise.update(named(slug), (n) => n + 1, ifAbsent: () => 1);
+      final e = exercises[slug];
+      final groups = {
+        for (final m in e == null ? const <String>[] : _strings(e.musclePrimary))
+          if (muscleGroupOf(m) case final g?) g,
+      };
+      for (final g in groups) {
+        perMuscle.update(g, (n) => n + 1, ifAbsent: () => 1);
+      }
+      if (s.isPr) best[slug] = s; // later records of a workout beat earlier ones
+    }
     return WorkoutSummary(
       workoutLogId: workoutLogId,
       startedAt: log.startedAt,
       totalVolumeKg: sets.fold(0.0, (sum, s) => sum + s.weightKg * s.reps),
-      exercisesCompleted: sets.map((s) => s.planExerciseId).toSet().length,
+      exercisesCompleted: ids.length,
       prCount: sets.where((s) => s.isPr).length,
+      setCount: sets.length,
+      records: [
+        for (final MapEntry(key: slug, value: s) in best.entries)
+          (nameEn: named(slug).nameEn, nameFr: named(slug).nameFr, weightKg: s.weightKg, reps: s.reps),
+      ],
+      setsPerExercise: perExercise,
+      setsPerMuscle: perMuscle,
     );
+  }
+
+  /// Ids of the sessions of [week] with a finished workout, live.
+  Stream<Set<String>> watchDoneSessions({required String planId, required int week}) {
+    final q = _db.select(_db.sessions).join([
+      innerJoin(_db.workoutLogs, _db.workoutLogs.sessionId.equalsExp(_db.sessions.id)),
+    ])
+      ..where(_db.sessions.planId.equals(planId) &
+          _db.sessions.weekNumber.equals(week) &
+          _db.workoutLogs.finishedAt.isNotNull());
+    return q.watch().map((rows) => {for (final r in rows) r.readTable(_db.sessions).id});
   }
 
   Future<UserPrefs> userPrefs(String? userId) async {
@@ -153,33 +227,57 @@ class WorkoutSessionRepository {
   }
 
   static LiveExercise _liveExercise(PlanExercise slot, Exercise? e, ExerciseVideoDownload? d,
-          {double? startWeightKg}) =>
-      LiveExercise(
-        planExerciseId: slot.id,
-        slug: slot.exerciseSlug,
-        // Text is cached for every plan exercise; the slug is a last-resort label.
-        nameEn: e?.nameEn ?? slot.exerciseSlug,
-        nameFr: e?.nameFr ?? slot.exerciseSlug,
-        cuesEn: e == null ? const [] : _strings(e.cuesEn),
-        cuesFr: e == null ? const [] : _strings(e.cuesFr),
-        sets: slot.sets,
-        repsMin: slot.repsMin,
-        repsMax: slot.repsMax,
-        restSec: slot.restSec,
-        rpeTarget: slot.rpeTarget,
-        rirTarget: slot.rirTarget,
-        suggestedWeightKg: slot.suggestedWeightKg,
-        startWeightKg: startWeightKg,
-        videoUrl: e?.videoFrontUrl,
-        captions: {
-          if (e?.captionsEnUrl != null) 'en': e!.captionsEnUrl!,
-          if (e?.captionsFrUrl != null) 'fr': e!.captionsFrUrl!,
-        },
-        localVideoPath: d?.localPath,
-        localCaptions: d == null ? const {} : (jsonDecode(d.captionsLocalPaths) as Map).cast<String, String>(),
-        formCheckSupported: e?.formCheckSupported ?? false,
-        equipment: e == null ? const [] : _strings(e.equipment),
-      );
+      {({LastSet set, bool adapted, bool lighter})? last, required bool lighterWeek, AdaptationChange? change}) {
+    final start = startWeight(
+      last: last?.set,
+      suggestedKg: slot.suggestedWeightKg,
+      adapted: last?.adapted ?? false,
+      lighterWeek: lighterWeek,
+      lastWasLighter: last?.lighter ?? false,
+      stepKg: e != null && _strings(e.equipment).contains('dumbbell') ? 1 : 2.5,
+    );
+    return LiveExercise(
+      planExerciseId: slot.id,
+      slug: slot.exerciseSlug,
+      // Text is cached for every plan exercise; the slug is a last-resort label.
+      nameEn: e?.nameEn ?? slot.exerciseSlug,
+      nameFr: e?.nameFr ?? slot.exerciseSlug,
+      cuesEn: e == null ? const [] : _strings(e.cuesEn),
+      cuesFr: e == null ? const [] : _strings(e.cuesFr),
+      sets: slot.sets,
+      repsMin: slot.repsMin,
+      repsMax: slot.repsMax,
+      restSec: slot.restSec,
+      rpeTarget: slot.rpeTarget,
+      rirTarget: slot.rirTarget,
+      suggestedWeightKg: slot.suggestedWeightKg,
+      startWeightKg: start.startKg,
+      last: last?.set,
+      weightReason: start.reason,
+      adaptReasonEn: change?.reasonEn,
+      adaptReasonFr: change?.reasonFr,
+      reasonEn: slot.reasonEn,
+      reasonFr: slot.reasonFr,
+      videoUrl: e?.videoFrontUrl,
+      captions: {
+        if (e?.captionsEnUrl != null) 'en': e!.captionsEnUrl!,
+        if (e?.captionsFrUrl != null) 'fr': e!.captionsFrUrl!,
+      },
+      localVideoPath: d?.localPath,
+      localCaptions: d == null ? const {} : (jsonDecode(d.captionsLocalPaths) as Map).cast<String, String>(),
+      formCheckSupported: e?.formCheckSupported ?? false,
+      equipment: e == null ? const [] : _strings(e.equipment),
+    );
+  }
 
   static List<String> _strings(String json) => (jsonDecode(json) as List).cast<String>();
+}
+
+class _History {
+  const _History({this.last = const {}, this.phases = const [], this.changes = const {}});
+  final Map<String, ({LastSet set, bool adapted, bool lighter})> last;
+  final List<PlanPhase> phases;
+
+  /// Weight changes of the weekly adaptations, by the plan exercise they changed.
+  final Map<String, AdaptationChange> changes;
 }

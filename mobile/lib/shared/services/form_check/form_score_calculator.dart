@@ -45,8 +45,7 @@ class FormSetSummary {
 ///
 /// Principle V: unit tested.
 class FormScoreCalculator {
-  const FormScoreCalculator({required CueEngine cueEngine})
-      : _cueEngine = cueEngine;
+  const FormScoreCalculator({required CueEngine cueEngine}) : _cueEngine = cueEngine;
 
   final CueEngine _cueEngine;
 
@@ -105,10 +104,8 @@ class FormScoreCalculator {
       ),
     );
 
-    final topTipEn =
-        topCue.isNotEmpty ? topCue.first.textEn : 'Great form! Keep it up.';
-    final topTipFr =
-        topCue.isNotEmpty ? topCue.first.textFr : 'Excellent! Continuez comme ça.';
+    final topTipEn = topCue.isNotEmpty ? topCue.first.textEn : 'Great form! Keep it up.';
+    final topTipFr = topCue.isNotEmpty ? topCue.first.textFr : 'Excellent! Continuez comme ça.';
 
     return FormSetSummary(
       score: score,

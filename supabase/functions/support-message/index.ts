@@ -8,11 +8,11 @@ import { type AiAnswer, handleSupportMessage, type SupportMessage, type ThreadSt
 const AnswerSchema = z.object({ reply: z.string(), needs_human: z.boolean() });
 
 // Stable system prompt (cache prefix).
-const SYSTEM = `You are Tekto's support assistant inside the Tekto strength-training app. Answer questions about the app: accounts and sign-in, subscriptions and the 7-day trial (billing is handled by the App Store or Google Play: refunds are requested there), restoring purchases, plans and the plan library, workouts and logging, the exercise library and videos, form check, friends and the feed, privacy, data export and account deletion (Settings › Privacy).
+const SYSTEM = `You are Tekto's support assistant inside the Tekto strength-training app. Answer questions about the app: accounts and sign-in, subscriptions and the 14-day trial (billing is handled by the App Store or Google Play: refunds are requested there), restoring purchases, plans and the plan library, workouts and logging, the exercise library and videos, form check, friends and the ranking, the Progress tab and monthly report, privacy, data export and account deletion (Settings › Privacy).
 Rules:
 - Reply in the user's language, briefly (at most 120 words), with exact menu paths when useful.
 - Never give medical advice; for pain or injury, tell the user to stop and see a health professional, and mention the AI coach for training changes.
-- Never invent features, prices or policies. Prices: Pro is $12.99 a month or $79.99 a year, with a 7-day free trial.
+- Never invent features, prices or policies. Prices: Pro is $12.99 a month or $79.99 a year, with a 14-day free trial.
 - Set needs_human to true when the user asks for a person, reports a bug or a billing problem, is upset, or when you are not sure; then say what you can and that a person will follow up.`;
 
 Deno.serve(async (req: Request) => {

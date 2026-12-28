@@ -39,6 +39,8 @@ export interface AdaptPlan {
   weeks_total: number;
   last_adapted_week: number;
   adaptation_log: AdaptationLogEntry[];
+  /** Last, lighter week of the plan (FR-057), or null for plans without phases. */
+  deload_week?: number | null;
   /** users.timezone (IANA). */
   timezone: string;
   /** The owner's server-side entitlement (subscriptions), never the client's claim. */
@@ -206,7 +208,8 @@ async function reviewWeek(plan: AdaptPlan, week: number, snapshot: WeekSnapshot,
   }));
   const events = computeAdaptation(weekData);
 
-  const next = events.length && week < plan.weeks_total ? await deps.loadWeek(plan.id, week + 1) : null;
+  // The lighter last week keeps its planned weights: the review never makes it heavier.
+  const next = events.length && week < plan.weeks_total && week + 1 !== plan.deload_week ? await deps.loadWeek(plan.id, week + 1) : null;
   const targets = next ? matchNextWeek(snapshot, next) : new Map<string, WeekExercise>();
   const records: AdaptationRecord[] = [];
   for (const e of events) {

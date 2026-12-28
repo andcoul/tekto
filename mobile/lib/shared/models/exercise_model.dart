@@ -21,6 +21,7 @@ abstract class ExerciseModel with _$ExerciseModel {
     @Default(10) int videoDurationSec,
     String? captionsEnUrl,
     String? captionsFrUrl,
+
     /// Limitation tags that exclude this exercise from plans and swaps.
     @Default([]) List<String> contraindications,
     String? variationEasierSlug,
@@ -29,6 +30,5 @@ abstract class ExerciseModel with _$ExerciseModel {
     String? formCheckLiftKey,
   }) = _ExerciseModel;
 
-  factory ExerciseModel.fromJson(Map<String, dynamic> json) =>
-      _$ExerciseModelFromJson(json);
+  factory ExerciseModel.fromJson(Map<String, dynamic> json) => _$ExerciseModelFromJson(json);
 }

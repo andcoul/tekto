@@ -6,7 +6,8 @@ All design work for the Tekto app: brand, screens, photos and the prompts used t
 
 | What | Where |
 |---|---|
-| App tour and clickable prototype (v15, 2026-11-22) | https://claude.ai/artifact/2TPDSPzsfgC9Y99e8qf7mn. Tabs Home · Feed · Library · Profile; stages include the plan library (5.05–5.06), Feed and Friends (7.01, 3.05, 7.02), Recovery and Focus muscles (7.03–7.04) and Help & support (7.05). Add `#try` to open the prototype, or `#try-201` to start on a given screen (here 2.01). (private; share it from its Share menu). A local copy is in `app-tour/`. |
+| App tour and clickable prototype (v16, 2026-12-26) | https://claude.ai/artifact/2TPDSPzsfgC9Y99e8qf7mn. Tabs Home · Feed · Library · Profile; stages include the plan library (5.05–5.06), Feed and Friends (7.06, 7.01, 3.05, 7.02), Recovery and Focus muscles (7.03–7.04) and Help & support (7.05). Add `#try` to open the prototype, or `#try-201` to start on a given screen (here 2.01). (private; share it from its Share menu). A local copy is in `app-tour/`. |
+| MVP tour, proposal 5 (**confirmed 2026-12-26: the design to build from**) | https://claude.ai/artifact/SJKgN9RigMsvjt1noyjZTq. 63 screens and states with native controls, roadmap, reasons, Progress tab, monthly report, 14-day trial proposal, calm steel and navy palette, dark, light and larger text; add `#s-live` to open a screen. Private. Local copy: `app-tour/mvp.html` with `mvp.css`, `mvp-data.js`, `mvp-fun.js`, `mvp-screens.js`, `mvp-tour.js` and `font/`; it needs a local web server or a browser that opens local scripts. |
 | Figma file: mood board, research, onboarding screens, components, photos | https://www.figma.com/design/HVh5cpvoaxvWq1287kA6vC |
 
 ## Folders
@@ -19,13 +20,16 @@ All design work for the Tekto app: brand, screens, photos and the prompts used t
 | `components/` | The components sheet exported from Figma: status bar, buttons and tab bar. |
 | `images/` | The 24 photos: `hero/` (6 screen photos), `avatar/` (profile photo), `ex/<category>/` (17 exercises), and `Imagery.png` showing them all on one sheet. |
 | `Onboarding to first plan/` | Figma export of stage 1, screens 1.01–1.16, as one image. |
+| `video-work.md` | **Start here for video work**: where things stand, folders, and what is no longer needed. |
+| `videos-to-generate.md` | Every clip still to generate (5 redos, 51 new, 31 second angles) with its latest prompt, settings and the methods that fixed hard clips. |
+| `videos-to-fix.md` | Every clip in the app that needs a redo after the human review (51), with its previous prompt and a line for what to fix. |
 | `video-prompts.md` | Batch 1, done and frozen: the prompts that made the 23 clips in use, plus the photo-recast prompts. |
 | `video-prompts-batch-2.md` | Batch 2, done 2026-11-18: 22 new exercise clips, the bench press redo, and redos of its own (Part C). Frozen; the dropped dead bug is replaced in batch 3. Its rules say what may be changed and what must stay; its tracker shows each clip's status. |
 | `video-prompts-batch-3.md` | Batch 3, delivered 2026-11-19 (31 of 32 in the library; the diamond push-up needs a redo): 32 clips covering bands, barbell, dumbbell, kettlebell, cable and machines, and bodyweight, including the dead bug's replacement. It has the same rules and tracker, plus lessons from batches 1 and 2. |
 | `video-prompts-batch-5.md` | Batch 5: the 31 second-angle clips (102–132) for the form-check lifts and their variants. |
-| `video-prompts-batch-6.md` | Batch 6 (2026-11-21): 75 clips (133–207) for modern gym equipment — 13 Smith machine, plate-loaded and selectorized machines, trap bar, landmine, suspension, cable and 6 adductor moves. Generated from `content/exercises/pending-batch-6.js` by `make-batch6-brief.js`; each exercise enters the library with `promote.js` after its clip passes review. |
+| `video-prompts-batch-6.md` | Batch 6 (2026-11-21; 2 duplicates removed 2026-11-22): 73 clips (133–205) for modern gym equipment — 12 Smith machine, plate-loaded and selectorized machines, trap bar, landmine, suspension, cable and 6 adductor moves. Generated from `content/exercises/pending-batch-6.js` by `make-batch6-brief.js`; each exercise enters the library with `promote.js` after its clip passes review. |
 | `video-prompts-batch-4.md` | Batch 4, 14 of 23 delivered; the triceps pushdown (89) was merged into the rope pushdown as a duplicate on 2026-11-21. Originally: 23 of the exercises gym members use most that Tekto lacks (decline bench, T-bar row, barbell and preacher curls, hack squat, crunch and others). It has the same rules and tracker. |
-| `videos/` | The 77 generated clips (71 exercises, 6 screens). `cd content/videos && node ingest.js` checks and converts them and bundles the welcome and paywall clips with the app. The review and the clip-to-screen mapping are in `videos/README.md`. |
+| `videos/` | The 114 generated clips (108 exercises, 6 screens), sorted by the human review (T141) into `Passed/` (58 exercises, 5 screens) and `Need Fix/` (50 exercises, the form-check screen, and the removed triceps pushdown). `cd content/videos && node ingest.js` checks and converts them from both folders; `cd content/exercises && node record-review.js` records the review in `exercises.json`. |
 | `tools/` | `render-icon.swift` draws the app icon at any size. `crop-screens.swift` cuts a Figma stage export into single screens. |
 
 ## Design rules

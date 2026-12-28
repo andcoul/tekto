@@ -17,16 +17,20 @@ import 'package:tekto/features/subscription/domain/entitlement_provider.dart';
 import 'package:tekto/shared/models/exercise_model.dart';
 import 'package:tekto/features/workout/domain/workout_controller.dart';
 import 'package:tekto/features/workout/ui/live_workout_screen.dart';
+import 'package:tekto/features/workout/ui/plate_calculator_sheet.dart';
 import 'package:tekto/shared/services/api/supabase_client.dart';
 import 'package:tekto/shared/services/local_db/database.dart';
 import 'package:tekto/shared/services/sync/sync_queue.dart';
+
+import 'package:tekto/shared/widgets/tek.dart' show SmallButton;
 
 import '../helpers/workout_fixtures.dart';
 
 /// Offline transport: every request fails, so nothing leaves the queue.
 class _OfflineApi implements TektoDioClient {
   @override
-  dynamic noSuchMethod(Invocation invocation) => throw StateError('network used while offline: ${invocation.memberName}');
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw StateError('network used while offline: ${invocation.memberName}');
 }
 
 void main() {
@@ -44,7 +48,7 @@ void main() {
 
   tearDown(() async {
     queue.dispose();
-    await db.close();
+    await db.close().timeout(const Duration(seconds: 5), onTimeout: () {});
   });
 
   Future<void> pumpWorkout(WidgetTester tester, {bool online = false}) async {
@@ -71,9 +75,18 @@ void main() {
         exercisesProvider.overrideWith((ref) async => [
               for (final slug in ['goblet-squat', 'dumbbell-lunge'])
                 ExerciseModel(
-                  slug: slug, nameEn: slug, nameFr: slug, equipment: const ['dumbbell'],
-                  musclePrimary: const ['quadriceps'], muscleSecondary: const [], cuesEn: const [], cuesFr: const [],
-                  commonMistakesEn: const [], commonMistakesFr: const [], videoFrontUrl: 'v.m3u8', formCheckSupported: false,
+                  slug: slug,
+                  nameEn: slug,
+                  nameFr: slug,
+                  equipment: const ['dumbbell'],
+                  musclePrimary: const ['quadriceps'],
+                  muscleSecondary: const [],
+                  cuesEn: const [],
+                  cuesFr: const [],
+                  commonMistakesEn: const [],
+                  commonMistakesFr: const [],
+                  videoFrontUrl: 'v.m3u8',
+                  formCheckSupported: false,
                 ),
             ]),
         entitlementProvider.overrideWith((ref) => Stream.value(EntitlementState.free)),
@@ -105,7 +118,7 @@ void main() {
   /// Scrolls the exercise list until [finder] is built (the list builds lazily; the logged rows
   /// sit below the rest timer on a 360×780 dp phone).
   Future<void> scrollTo(WidgetTester tester, Finder finder) async {
-    await tester.scrollUntilVisible(finder, 120, scrollable: find.byType(Scrollable).last);
+    await tester.scrollUntilVisible(finder, 120, scrollable: find.byType(Scrollable).first);
     await tester.pump();
   }
 
@@ -118,7 +131,7 @@ void main() {
           .map((r) => jsonDecode(r.payload) as Map<String, dynamic>)
           .toList();
 
-  Future<void> logCurrentSet(WidgetTester tester, {String? weight, int moreReps = 0, String? rpe}) async {
+  Future<void> logCurrentSet(WidgetTester tester, {String? weight, int moreReps = 0}) async {
     if (weight != null) {
       await tester.enterText(find.byKey(const Key('weight-input')), weight);
     }
@@ -126,16 +139,8 @@ void main() {
       await tester.tap(find.byTooltip('More reps'));
       await tester.pump();
     }
-    if (rpe != null) {
-      await tester.tap(find.byKey(const Key('rpe-select')));
-      await tester.pumpAndSettle();
-      await tester.dragUntilVisible(find.text(rpe), find.byType(Scrollable).last, const Offset(0, -48));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(rpe).last);
-      await tester.pumpAndSettle();
-    }
     final before = _loggedCount(tester);
-    await tester.tap(find.widgetWithText(ElevatedButton, 'Done'));
+    await tester.tap(find.byKey(const Key('log-set')));
     await tester.pump();
     // The local writes finish on the real event loop. Wait until the controller has recorded
     // the set (no fixed sleep — a busy machine can take far longer than any constant, T140),
@@ -150,36 +155,63 @@ void main() {
     }
   }
 
-  testWidgets('loads today\'s first exercise from the local cache with 3 cues and the suggested weight', (tester) async {
+  testWidgets('loads today\'s first exercise from the local cache with 3 cues and the suggested weight',
+      (tester) async {
     await setUpDb();
     await pumpWorkout(tester);
 
     expect(find.text('Goblet Squat'), findsOneWidget);
+    expect(find.textContaining('Set 1 of 2. Aim for 8–10'), findsOneWidget);
+    expect(tester.widget<TextField>(find.byKey(const Key('weight-input'))).controller!.text, '16');
+    await scrollTo(tester, find.text('Sit between your heels'));
     expect(find.text('Hold the bell at your chest'), findsOneWidget);
     expect(find.text('Knees track over toes'), findsOneWidget);
-    expect(find.text('Sit between your heels'), findsOneWidget);
     expect(find.text('Fourth cue never shown'), findsNothing);
-    expect(find.text('Set 1 of 2'), findsOneWidget);
-    expect(tester.widget<TextField>(find.byKey(const Key('weight-input'))).controller!.text, '16');
     await unmount(tester);
   });
 
   /// An earlier finished workout of the same exercise (goblet squat) on another session.
   Future<void> seedEarlierSquat({required double kg, int week = 1}) async {
     await db.batch((b) {
-      b.insert(db.sessions, SessionsCompanion.insert(
-          id: 's-mon', planId: kPlanId, weekNumber: week, dayOfWeek: DateTime.monday,
-          nameEn: 'Mon', nameFr: 'Lun', muscleGroups: '[]'));
-      b.insert(db.planExercises, PlanExercisesCompanion.insert(
-          id: 'pe-squat-mon', sessionId: 's-mon', exerciseSlug: 'goblet-squat', sets: 2, repsMin: 8, repsMax: 10,
-          suggestedWeightKg: const Value(16)));
-      b.insert(db.workoutLogs, WorkoutLogsCompanion.insert(
-          id: 'wl-mon', userId: kUserId, sessionId: 's-mon',
-          startedAt: Value(DateTime(2026, 11, 9, 18)), finishedAt: Value(DateTime(2026, 11, 9, 19))));
+      b.insert(
+          db.sessions,
+          SessionsCompanion.insert(
+              id: 's-mon',
+              planId: kPlanId,
+              weekNumber: week,
+              dayOfWeek: DateTime.monday,
+              nameEn: 'Mon',
+              nameFr: 'Lun',
+              muscleGroups: '[]'));
+      b.insert(
+          db.planExercises,
+          PlanExercisesCompanion.insert(
+              id: 'pe-squat-mon',
+              sessionId: 's-mon',
+              exerciseSlug: 'goblet-squat',
+              sets: 2,
+              repsMin: 8,
+              repsMax: 10,
+              suggestedWeightKg: const Value(16)));
+      b.insert(
+          db.workoutLogs,
+          WorkoutLogsCompanion.insert(
+              id: 'wl-mon',
+              userId: kUserId,
+              sessionId: 's-mon',
+              startedAt: Value(DateTime(2026, 11, 9, 18)),
+              finishedAt: Value(DateTime(2026, 11, 9, 19))));
       for (final (i, w) in [(1, kg - 2), (2, kg)]) {
-        b.insert(db.setLogs, SetLogsCompanion.insert(
-            id: 'sl-mon-$i', workoutLogId: 'wl-mon', planExerciseId: 'pe-squat-mon', setNumber: i, weightKg: w,
-            reps: 10, loggedAt: Value(DateTime(2026, 11, 9, 18, 10 * i))));
+        b.insert(
+            db.setLogs,
+            SetLogsCompanion.insert(
+                id: 'sl-mon-$i',
+                workoutLogId: 'wl-mon',
+                planExerciseId: 'pe-squat-mon',
+                setNumber: i,
+                weightKg: w,
+                reps: 10,
+                loggedAt: Value(DateTime(2026, 11, 9, 18, 10 * i))));
       }
     });
   }
@@ -191,6 +223,8 @@ void main() {
     await pumpWorkout(tester);
     expect(tester.widget<TextField>(find.byKey(const Key('weight-input'))).controller!.text, '20',
         reason: 'last set of the earlier workout, not the plan\'s 16 kg');
+    // FR-060: what was lifted last time and why today is what it is, values in reading order.
+    expect(find.textContaining('Last time 20 kg × 10.', findRichText: true), findsOneWidget);
     await unmount(tester);
   });
 
@@ -199,7 +233,14 @@ void main() {
     await seedEarlierSquat(kg: 20);
     await (db.update(db.plans)..where((p) => p.id.equals(kPlanId))).write(PlansCompanion(
         adaptationLog: Value(jsonEncode([
-      {'week': 1, 'adaptations': [], 'sessions_scheduled': 1, 'sessions_completed': 1, 'summary_en': '', 'summary_fr': ''},
+      {
+        'week': 1,
+        'adaptations': [],
+        'sessions_scheduled': 1,
+        'sessions_completed': 1,
+        'summary_en': '',
+        'summary_fr': ''
+      },
     ]))));
     await pumpWorkout(tester);
     expect(tester.widget<TextField>(find.byKey(const Key('weight-input'))).controller!.text, '16');
@@ -221,7 +262,18 @@ void main() {
     await setUpDb();
     await pumpWorkout(tester);
 
-    await logCurrentSet(tester, weight: '18', moreReps: 1, rpe: '8.5');
+    await logCurrentSet(tester, weight: '18', moreReps: 1);
+    // Effort is asked during the rest, after the set is safe (FR-007).
+    await scrollTo(tester, find.byKey(const Key('rpe-select')));
+    await tester.tap(find.byKey(const Key('rpe-select')));
+    await tester.pumpAndSettle();
+    tester.widget<Slider>(find.byType(Slider)).onChanged!(8.5);
+    await tester.pump();
+    expect(find.text('1 more rep was possible'), findsOneWidget);
+    await tester.tap(find.descendant(of: find.byType(EffortSheet), matching: find.byType(ElevatedButton)));
+    await tester.pumpAndSettle();
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await tester.pump();
 
     final sets = await setLogs();
     expect(sets, hasLength(1));
@@ -232,8 +284,8 @@ void main() {
     expect(sets.single.rpeActual, 8.5);
 
     final q = await queued('set_logs');
-    expect(q.single['weight_kg'], 18);
-    expect(q.single['rpe_actual'], 8.5);
+    expect(q.first['weight_kg'], 18);
+    expect(q.last['rpe_actual'], 8.5);
     expect(await queued('workout_logs'), hasLength(1), reason: 'the workout itself was created offline');
     await unmount(tester);
   });
@@ -251,12 +303,16 @@ void main() {
   testWidgets('the RPE picker offers 1–10 in 0.5 steps', (tester) async {
     await setUpDb();
     await pumpWorkout(tester);
+    await logCurrentSet(tester);
+    await scrollTo(tester, find.byKey(const Key('rpe-select')));
 
-    final picker = tester.widget<DropdownButton<double?>>(find.byKey(const Key('rpe-select')));
-    final values = picker.items!.map((i) => i.value).toList();
+    expect((await setLogs()).single.rpeActual, isNull, reason: 'blank until chosen: RPE is optional');
+    await tester.tap(find.byKey(const Key('rpe-select')));
+    await tester.pumpAndSettle();
 
-    expect(values.first, isNull, reason: 'blank first: RPE is optional');
-    expect(values.skip(1), [for (var i = 2; i <= 20; i++) i / 2]);
+    final slider = tester.widget<Slider>(find.byType(Slider));
+    expect((slider.min, slider.max), (1, 10));
+    expect((slider.max - slider.min) / slider.divisions!, 0.5);
     await unmount(tester);
   });
 
@@ -315,14 +371,14 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('a PR shows an inline "New PR" badge on its row at once, without a dialog', (tester) async {
+  testWidgets('a PR shows an inline "New record" badge on its row at once, without a dialog', (tester) async {
     await setUpDb();
     await pumpWorkout(tester);
 
     await logCurrentSet(tester, weight: '18'); // no record yet → PR
-    await scrollTo(tester, find.text('New PR! 🎉'));
+    await scrollTo(tester, find.text('New record'));
 
-    expect(find.text('New PR! 🎉'), findsOneWidget);
+    expect(find.text('New record'), findsOneWidget);
     expect(find.byType(Dialog), findsNothing);
     expect((await setLogs()).single.isPr, isTrue);
     await unmount(tester);
@@ -336,9 +392,9 @@ void main() {
     await tester.pump();
 
     await logCurrentSet(tester, weight: '14');
-    await scrollTo(tester, find.text('New PR! 🎉'));
+    await scrollTo(tester, find.text('New record'));
 
-    expect(find.text('New PR! 🎉'), findsOneWidget, reason: 'only set 1 keeps its badge');
+    expect(find.text('New record'), findsOneWidget, reason: 'only set 1 keeps its badge');
     expect((await setLogs()).map((s) => s.isPr), [true, false]);
     await unmount(tester);
   });
@@ -347,9 +403,9 @@ void main() {
     await setUpDb();
     await pumpWorkout(tester);
 
-    // Logging: only the current set's Done.
+    // Logging: only the current set's Log set.
     expect(primaryActions(), findsOneWidget);
-    expect(find.widgetWithText(ElevatedButton, 'Done'), findsOneWidget);
+    expect(find.byKey(const Key('log-set')), findsOneWidget);
 
     // Resting: only Skip rest.
     await logCurrentSet(tester);
@@ -379,15 +435,15 @@ void main() {
   testWidgets('barbell exercises offer the plate calculator; others do not (FR-042)', (tester) async {
     await setUpDb();
     await pumpWorkout(tester);
-    expect(find.byTooltip('Plate calculator'), findsNothing, reason: 'goblet squat is a dumbbell exercise');
+    expect(find.byTooltip('Plates per side'), findsNothing, reason: 'goblet squat is a dumbbell exercise');
     await unmount(tester);
 
     await (db.update(db.exercises)..where((e) => e.slug.equals('goblet-squat')))
         .write(ExercisesCompanion(equipment: Value(jsonEncode(['barbell']))));
     await pumpWorkout(tester);
-    await tester.tap(find.byTooltip('Plate calculator'));
+    await tester.tap(find.byTooltip('Plates per side'));
     await tester.pumpAndSettle();
-    expect(find.text('Per side'), findsOneWidget);
+    expect(find.byType(PlateCalculatorSheet), findsOneWidget);
     expect(find.byType(Dialog), findsNothing, reason: 'a bottom sheet, never a dialog over the set');
     await unmount(tester);
   });
@@ -405,6 +461,8 @@ void main() {
         .write(const PlanExercisesCompanion(rpeTarget: Value(null), rirTarget: Value(2)));
     await pumpWorkout(tester);
     expect(find.text('RIR 2 (≈ RPE 8)'), findsOneWidget);
+    await logCurrentSet(tester);
+    await scrollTo(tester, find.byKey(const Key('rpe-select')));
     expect(find.byKey(const Key('rpe-select')), findsOneWidget);
     await unmount(tester);
   });
@@ -412,7 +470,8 @@ void main() {
   testWidgets('a free user can swap the current exercise before logging it (FR-028)', (tester) async {
     await setUpDb();
     await pumpWorkout(tester, online: true);
-    await tester.tap(find.byTooltip('Swap exercise'));
+    await scrollTo(tester, find.byKey(const Key('swap')));
+    await tester.tap(find.byKey(const Key('swap')));
     await tester.pumpAndSettle();
     expect(find.byType(ExerciseSwapSheet), findsOneWidget);
     expect(find.text('dumbbell-lunge'), findsOneWidget, reason: 'alternative with the same muscle and equipment');
@@ -423,10 +482,11 @@ void main() {
   testWidgets('swap is disabled offline and hidden once a set of the exercise is logged', (tester) async {
     await setUpDb();
     await pumpWorkout(tester);
-    final offline = tester.widget<IconButton>(find.widgetWithIcon(IconButton, Icons.swap_horiz));
+    await scrollTo(tester, find.byKey(const Key('swap')));
+    final offline = tester.widget<SmallButton>(find.byKey(const Key('swap')));
     expect(offline.onPressed, isNull, reason: 'the swap needs the server');
     await logCurrentSet(tester);
-    expect(find.byTooltip('Swap exercise'), findsNothing);
+    expect(find.byKey(const Key('swap')), findsNothing);
     await unmount(tester);
   });
 
@@ -443,7 +503,7 @@ void main() {
     final sets = await setLogs();
     expect(sets.single.weightKg, 0);
     expect(sets.single.isPr, isFalse);
-    expect(find.text('New PR! 🎉'), findsNothing);
+    expect(find.text('New record'), findsNothing);
     await unmount(tester);
   });
 
@@ -454,8 +514,10 @@ void main() {
     await tester.tap(find.byTooltip('Next exercise'));
     await tester.pumpAndSettle();
     expect(find.text('Push-up'), findsOneWidget);
-    expect(find.text('Hands under shoulders'), findsOneWidget);
+    await scrollTo(tester, find.text('Hands under shoulders'));
 
+    await tester.scrollUntilVisible(find.byTooltip('Previous exercise'), -120,
+        scrollable: find.byType(Scrollable).first);
     await tester.tap(find.byTooltip('Previous exercise'));
     await tester.pumpAndSettle();
     expect(find.text('Goblet Squat'), findsOneWidget);
@@ -488,13 +550,15 @@ void main() {
 
   testWidgets('reopening an unfinished workout resumes it instead of starting a new one', (tester) async {
     await setUpDb();
-    await db.into(db.workoutLogs).insert(WorkoutLogsCompanion.insert(id: 'wl-open', userId: kUserId, sessionId: kSessionId));
+    await db
+        .into(db.workoutLogs)
+        .insert(WorkoutLogsCompanion.insert(id: 'wl-open', userId: kUserId, sessionId: kSessionId));
     await db.into(db.setLogs).insert(SetLogsCompanion.insert(
         id: 'set-1', workoutLogId: 'wl-open', planExerciseId: 'pe-squat', setNumber: 1, weightKg: 16, reps: 8));
 
     await pumpWorkout(tester);
 
-    expect(find.text('Set 2 of 2'), findsOneWidget);
+    expect(find.textContaining('Set 2 of 2'), findsOneWidget);
     expect(await db.select(db.workoutLogs).get(), hasLength(1));
     await logCurrentSet(tester);
     expect((await setLogs()).map((s) => s.workoutLogId).toSet(), {'wl-open'});

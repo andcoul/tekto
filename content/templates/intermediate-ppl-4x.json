@@ -18,8 +18,8 @@
     {
       "ref": "push",
       "day_of_week": 1,
-      "name_en": "Push — Chest / Shoulders / Triceps",
-      "name_fr": "Push — Poitrine / Épaules / Triceps",
+      "name_en": "Upper body push",
+      "name_fr": "Haut du corps, poussée",
       "exercises": [
         {
           "exercise_slug": "bench-press",
@@ -50,8 +50,8 @@
     {
       "ref": "pull",
       "day_of_week": 2,
-      "name_en": "Pull — Back / Biceps",
-      "name_fr": "Pull — Dos / Biceps",
+      "name_en": "Upper body pull",
+      "name_fr": "Haut du corps, tirage",
       "exercises": [
         {
           "exercise_slug": "barbell-row",
@@ -82,8 +82,8 @@
     {
       "ref": "legs",
       "day_of_week": 4,
-      "name_en": "Legs — Quads / Glutes / Hamstrings",
-      "name_fr": "Jambes — Quadriceps / Fessiers / Ischio-jambiers",
+      "name_en": "Lower body strength",
+      "name_fr": "Force du bas du corps",
       "exercises": [
         {
           "exercise_slug": "barbell-squat",
@@ -114,8 +114,8 @@
     {
       "ref": "upper",
       "day_of_week": 5,
-      "name_en": "Upper Body — Full Upper",
-      "name_fr": "Haut du Corps — Complet",
+      "name_en": "Full upper body",
+      "name_fr": "Haut du corps complet",
       "exercises": [
         {
           "exercise_slug": "dumbbell-bench-press",

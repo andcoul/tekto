@@ -10,6 +10,18 @@ import 'package:tekto/shared/services/local_db/daos/form_check_dao.dart';
 import 'package:tekto/shared/services/local_db/daos/subscription_dao.dart';
 import 'package:tekto/shared/services/local_db/database.dart';
 
+import '../helpers/workout_fixtures.dart';
+
+/// A real file older than v6 has none of these columns (FR-055–FR-057).
+Future<void> dropV6(AppDatabase db) async {
+  for (final (table, column) in [
+    ('users', 'training_days'), ('plans', 'phases'), ('plans', 'targets'), //
+    ('plan_exercises', 'reason_en'), ('plan_exercises', 'reason_fr'),
+  ]) {
+    await db.customStatement('ALTER TABLE $table DROP COLUMN $column');
+  }
+}
+
 void main() {
   late AppDatabase db;
 
@@ -31,6 +43,7 @@ void main() {
     for (final c in ['focus_muscles', 'share_workouts', 'display_name', 'username']) {
       await v2.customStatement('ALTER TABLE users DROP COLUMN $c');
     }
+    await dropV6(v2);
     await v2.customStatement('PRAGMA user_version = 1');
     await v2.close();
 
@@ -56,6 +69,7 @@ void main() {
     for (final c in ['focus_muscles', 'share_workouts', 'display_name', 'username']) {
       await v2.customStatement('ALTER TABLE users DROP COLUMN $c');
     }
+    await dropV6(v2);
     await v2.customStatement('PRAGMA user_version = 2');
     await v2.close();
 
@@ -163,7 +177,7 @@ void main() {
   });
 
   // T159 — v3 → v4 remaps saved equipment to the 2026-11-20 vocabulary (T150, migration 014).
-  test('schema v3 → v5 remaps users.equipment, adds the social columns and keeps the rest', () async {
+  test('schema v3 → v6 remaps users.equipment, adds the social columns and keeps the rest', () async {
     final dir = await Directory.systemTemp.createTemp('tekto_migration_v4');
     addTearDown(() => dir.delete(recursive: true));
     final file = File('${dir.path}/db.sqlite');
@@ -178,6 +192,7 @@ void main() {
     for (final c in ['focus_muscles', 'share_workouts', 'display_name', 'username']) {
       await v3.customStatement('ALTER TABLE users DROP COLUMN $c');
     }
+    await dropV6(v3);
     await v3.customStatement('PRAGMA user_version = 3');
     await v3.close();
 
@@ -192,6 +207,24 @@ void main() {
     expect([users['u1']!.goal, users['u1']!.language, users['u1']!.sessionLengthMin], ['muscle', 'fr', 45]);
     // v5 columns arrive with their defaults.
     expect([users['u1']!.focusMuscles, users['u1']!.shareWorkouts, users['u1']!.displayName], ['[]', false, null]);
-    expect(await v4.customSelect('PRAGMA user_version').map((r) => r.read<int>('user_version')).getSingle(), 5);
+    expect(await v4.customSelect('PRAGMA user_version').map((r) => r.read<int>('user_version')).getSingle(), 6);
+  });
+
+  test('schema v5 → v6 adds training days, roadmap and reasons, keeping the plan and profile', () async {
+    final dir = await Directory.systemTemp.createTemp('tekto_migration_v6');
+    addTearDown(() => dir.delete(recursive: true));
+    final file = File('${dir.path}/db.sqlite');
+    final v5 = AppDatabase.forTesting(NativeDatabase(file));
+    await seedWorkoutFixture(v5);
+    await dropV6(v5);
+    await v5.customStatement('PRAGMA user_version = 5');
+    await v5.close();
+
+    final v6 = AppDatabase.forTesting(NativeDatabase(file));
+    addTearDown(v6.close);
+    expect((await v6.select(v6.plans).getSingle()).name, 'Starter plan');
+    expect((await v6.select(v6.users).getSingle()).goal, 'muscle');
+    expect((await v6.select(v6.planExercises).get()).map((e) => e.reasonEn), [null, null]);
+    expect(await v6.customSelect('PRAGMA user_version').map((r) => r.read<int>('user_version')).getSingle(), 6);
   });
 }

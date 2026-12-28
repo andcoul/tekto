@@ -38,7 +38,7 @@ String? muscleGroupOf(String libraryMuscle) {
   return null;
 }
 
-const maxFocusMuscles = 2;
+const maxFocusMuscles = 3;
 
 /// Localized label for a group.
 String muscleGroupLabel(String group, String languageCode) {

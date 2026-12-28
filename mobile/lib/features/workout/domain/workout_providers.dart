@@ -52,6 +52,10 @@ final todayStatusProvider = FutureProvider.autoDispose<TodayStatus>((ref) async 
       );
 });
 
+/// Sessions of a plan week that are done, live from the device.
+final doneSessionsProvider = StreamProvider.autoDispose.family<Set<String>, ({String planId, int week})>(
+    (ref, key) => ref.watch(workoutSessionRepositoryProvider).watchDoneSessions(planId: key.planId, week: key.week));
+
 final liveSessionProvider = FutureProvider.autoDispose.family<LiveSession, String>(
     (ref, sessionId) => ref.watch(workoutSessionRepositoryProvider).loadSession(sessionId));
 

@@ -11,7 +11,9 @@ import '../../../core/theme/app_theme.dart';
 import '../../../shared/services/form_check/cue_engine.dart';
 import '../../../shared/services/form_check/form_check_pipeline.dart';
 import '../../../shared/services/form_check/form_check_service.dart';
+import '../../../shared/widgets/muscle_figure.dart';
 import '../../../shared/widgets/pro_gate_widget.dart';
+import '../../../shared/widgets/tek.dart';
 import '../../subscription/ui/paywall_screen.dart';
 import '../../workout/domain/workout_controller.dart';
 import '../data/form_check_repository.dart';
@@ -52,68 +54,56 @@ class FormCheckScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final gate = ref.watch(formCheckGateProvider(exerciseSlug));
-    return Scaffold(
-      backgroundColor: Colors.black,
-      appBar: AppBar(
-        backgroundColor: Colors.black,
-        foregroundColor: Colors.white,
-        title: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [Text(l.formCheckTitle), const SizedBox(width: 8), const BetaBadge()]),
-      ),
-      body: SafeArea(
-        child: gate.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (_, __) => _Message(text: l.formCheckNotSupported),
+    return ref.watch(formCheckGateProvider(exerciseSlug)).when(
+          loading: () => const _Frame(child: Center(child: CircularProgressIndicator())),
+          error: (_, __) => _Notice(text: l.formCheckNotSupported),
           data: (g) {
-            if (!g.supported) return _Message(text: l.formCheckNotSupported);
-            if (!g.access.allowed) return _BlockedView(l: l);
+            if (!g.supported) return _Notice(text: l.formCheckNotSupported);
+            if (!g.access.allowed) {
+              return _Notice(
+                icon: CupertinoIcons.lock,
+                text: l.formCheckFreeTryUsed,
+                // Free users only reach this view; the gate opens the paywall on tap.
+                action: ProGateWidget(
+                  feature: PaywallFeature.formCheck,
+                  child: ElevatedButton(onPressed: () {}, child: Text(l.formCheckUnlock)),
+                ),
+              );
+            }
             return _LiveFormCheck(exerciseSlug: exerciseSlug, liftKey: g.liftKey!, access: g.access);
           },
-        ),
-      ),
-    );
+        );
   }
 }
 
-class _Message extends StatelessWidget {
-  const _Message({required this.text});
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Text(text, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white)),
-        ),
-      );
+AppBar _bar(BuildContext context) {
+  final l = AppLocalizations.of(context);
+  return AppBar(
+    title: Row(mainAxisSize: MainAxisSize.min, children: [
+      Flexible(child: Text(l.formCheckTitle)),
+      const SizedBox(width: 8),
+      const BetaBadge(),
+    ]),
+  );
 }
 
-class _BlockedView extends StatelessWidget {
-  const _BlockedView({required this.l});
-  final AppLocalizations l;
+class _Frame extends StatelessWidget {
+  const _Frame({required this.child});
+  final Widget child;
 
   @override
-  Widget build(BuildContext context) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.lock_outline, size: 64, color: Colors.white54),
-              const SizedBox(height: AppSpacing.base),
-              Text(l.formCheckFreeTryUsed,
-                  textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 16)),
-              const SizedBox(height: AppSpacing.lg),
-              // Free users only reach this view; the gate opens the paywall on tap.
-              ProGateWidget(
-                feature: PaywallFeature.formCheck,
-                child: ElevatedButton(onPressed: () {}, child: Text(l.formCheckUnlock)),
-              ),
-            ],
-          ),
-        ),
+  Widget build(BuildContext context) => Scaffold(appBar: _bar(context), body: SafeArea(child: child));
+}
+
+class _Notice extends StatelessWidget {
+  const _Notice({required this.text, this.icon = CupertinoIcons.videocam, this.action});
+  final String text;
+  final IconData icon;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) => _Frame(
+        child: EmptyState(icon: icon, title: AppLocalizations.of(context).formCheckTitle, text: text, action: action),
       );
 }
 
@@ -202,124 +192,154 @@ class _LiveFormCheckState extends ConsumerState<_LiveFormCheck> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final controller = _service?.cameraController;
-    if (_cameraFailed) return _Message(text: l.formCheckNoCamera);
+    if (_cameraFailed) return _Notice(text: l.formCheckNoCamera);
     if (_service == null) {
-      return _PlacementGuide(l: l, freeTry: widget.access.wasFreeTry, onStart: _starting ? null : _start);
+      return _PlacementGuide(freeTry: widget.access.wasFreeTry, onStart: _starting ? null : _start);
     }
-    final lang = Localizations.localeOf(context).languageCode;
-    return Stack(
-      fit: StackFit.expand,
-      children: [
+    final fr = Localizations.localeOf(context).languageCode == 'fr';
+    const white = Colors.white;
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: Stack(fit: StackFit.expand, children: [
         if (controller != null && controller.value.isInitialized) CameraPreview(controller),
-        if (_starting) const Center(child: CircularProgressIndicator()),
-        Positioned(
-          top: AppSpacing.base,
-          left: AppSpacing.base,
-          right: 96,
-          child: _CueChips(cues: _cues, language: lang, adjustLighting: l.formCheckAdjustLighting),
-        ),
-        Positioned(top: AppSpacing.base, right: AppSpacing.base, child: _RepBadge(text: l.formCheckReps(_repCount))),
-        Positioned(
-          bottom: AppSpacing.xl,
-          left: 0,
-          right: 0,
-          child: Center(
-            child: SizedBox(
-              height: AppSizes.minTapTarget,
-              child: ElevatedButton.icon(
-                onPressed: _starting || _stopping ? null : _stop,
-                icon: const Icon(Icons.stop_circle),
-                label: Text(l.formCheckStop),
-                style: ElevatedButton.styleFrom(backgroundColor: AppColors.frost, foregroundColor: AppColors.ink),
+        if (_starting) const Center(child: CircularProgressIndicator(color: white)),
+        SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Row(children: [
+                RoundButton(
+                    icon: CupertinoIcons.xmark,
+                    label: l.formCheckStop,
+                    onPhoto: true,
+                    onPressed: _stopping ? null : () => context.pop()),
+                const Spacer(),
+                const BetaBadge(),
+              ]),
+              // Read from two metres away: the number is as large as it can be.
+              Semantics(
+                label: l.formCheckReps(_repCount),
+                excludeSemantics: true,
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('$_repCount',
+                      style: AppText.hero(112, color: white)
+                          .copyWith(shadows: const [Shadow(blurRadius: 14, color: Colors.black)])),
+                  Text(l.formCheckRepsShort(_repCount),
+                      style: context.t.headlineSmall!
+                          .copyWith(color: white, shadows: const [Shadow(blurRadius: 14, color: Colors.black)])),
+                ]),
               ),
-            ),
+              const Spacer(),
+              for (final cue in _cues.take(3))
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                      decoration:
+                          BoxDecoration(color: const Color(0xDB0D0B0A), borderRadius: BorderRadius.circular(22)),
+                      child: Text(
+                          cue.key == 'adjust_lighting' ? l.formCheckAdjustLighting : (fr ? cue.textFr : cue.textEn),
+                          style: context.t.headlineSmall!.copyWith(color: white)),
+                    ),
+                  ),
+                ),
+              const SizedBox(height: 8),
+              ElevatedButton(
+                  key: const ValueKey('finish-form-set'),
+                  onPressed: _starting || _stopping ? null : _stop,
+                  child: Text(l.formCheckFinishSet)),
+            ]),
           ),
         ),
-      ],
+      ]),
     );
   }
 }
 
 class _PlacementGuide extends StatelessWidget {
-  const _PlacementGuide({required this.l, required this.freeTry, required this.onStart});
-  final AppLocalizations l;
+  const _PlacementGuide({required this.freeTry, required this.onStart});
   final bool freeTry;
   final VoidCallback? onStart;
 
   @override
   Widget build(BuildContext context) {
-    const body = TextStyle(color: Colors.white70, fontSize: 14);
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Column(
-        children: [
-          const Icon(Icons.accessibility_new, size: 96, color: Colors.white54),
-          const SizedBox(height: AppSpacing.base),
-          Text(l.formCheckPlacementTitle,
-              textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 18)),
-          const SizedBox(height: AppSpacing.sm),
-          Text(l.formCheckPlacementInstructions, textAlign: TextAlign.center, style: body),
-          const SizedBox(height: AppSpacing.base),
-          Text(l.formCheckPrivacy, textAlign: TextAlign.center, style: body),
-          const SizedBox(height: AppSpacing.sm),
-          Text(l.formCheckBetaNote, textAlign: TextAlign.center, style: body),
-          if (freeTry) ...[
-            const SizedBox(height: AppSpacing.sm),
-            Text(l.formCheckFreeTryNote, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.glacier)),
-          ],
-          const SizedBox(height: AppSpacing.lg),
-          SizedBox(
-            height: AppSizes.minTapTarget,
-            child: ElevatedButton(onPressed: onStart, child: Text(l.formCheckStartButton)),
+    final l = AppLocalizations.of(context);
+    return DockedPage(
+      appBar: _bar(context),
+      gap: 12,
+      dock: [ElevatedButton(onPressed: onStart, child: Text(l.formCheckStartButton))],
+      children: [
+        Semantics(
+          label: l.formCheckPlacementLabel,
+          image: true,
+          excludeSemantics: true,
+          child: Container(
+            height: 320,
+            decoration: BoxDecoration(color: context.c.group, borderRadius: BorderRadius.circular(24)),
+            padding: const EdgeInsets.all(20),
+            child: Stack(children: [
+              const Positioned(right: 24, top: 0, child: MuscleFigure(view: FigureView.front, height: 230)),
+              Positioned.fill(child: CustomPaint(painter: _DistancePainter(context.c))),
+              Align(
+                alignment: Alignment.bottomCenter,
+                child: Text(l.formCheckTwoMetres, style: context.t.titleMedium),
+              ),
+            ]),
           ),
-        ],
-      ),
+        ),
+        const SizedBox(height: 4),
+        Semantics(header: true, child: Text(l.formCheckPlacementTitle, style: context.t.headlineMedium)),
+        Text(l.formCheckPlacementInstructions, style: context.t.bodyLarge),
+        if (freeTry) Text(l.formCheckFreeTryNote, style: context.t.titleMedium),
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Icon(CupertinoIcons.lock, size: 16, color: context.c.text2),
+          const SizedBox(width: 8),
+          Expanded(child: Text(l.formCheckPrivacy, style: context.t.bodyMedium)),
+        ]),
+        Text(l.formCheckBetaNote, style: context.t.bodySmall),
+      ],
     );
   }
 }
 
-class _CueChips extends StatelessWidget {
-  const _CueChips({required this.cues, required this.language, required this.adjustLighting});
-  final List<FormCue> cues;
-  final String language;
-  final String adjustLighting;
+/// The phone on the floor, its view of the body and the distance between them.
+class _DistancePainter extends CustomPainter {
+  const _DistancePainter(this.c);
+  final TekColors c;
 
   @override
-  Widget build(BuildContext context) => Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          for (final cue in cues)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color: cue.key == 'adjust_lighting'
-                    ? AppColors.steel.withValues(alpha: 0.92)
-                    : (cue.severity == CueSeverity.error ? AppColors.frost : AppColors.glacier).withValues(alpha: 0.94),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Text(
-                cue.key == 'adjust_lighting' ? adjustLighting : (language == 'fr' ? cue.textFr : cue.textEn),
-                style: TextStyle(
-                  color: cue.key == 'adjust_lighting' ? AppColors.frost : AppColors.ink,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-        ],
-      );
-}
-
-class _RepBadge extends StatelessWidget {
-  const _RepBadge({required this.text});
-  final String text;
+  void paint(Canvas canvas, Size size) {
+    const floor = 236.0;
+    final line = Paint()
+      ..color = c.text2
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
+    final bodyX = size.width - 24 - 230 * 200 / 440 / 2;
+    canvas.drawLine(const Offset(0, floor), Offset(size.width, floor), line);
+    final view = Paint()
+      ..color = c.tint
+      ..strokeWidth = 2;
+    for (final end in [Offset(bodyX, 6), Offset(bodyX, floor - 6)]) {
+      const from = Offset(46, floor - 42);
+      final delta = end - from, steps = (delta.distance / 11).floor();
+      for (var i = 0; i < steps; i++) {
+        canvas.drawLine(from + delta * (i / steps), from + delta * ((i + 0.5) / steps), view);
+      }
+    }
+    canvas
+      ..save()
+      ..translate(30, floor)
+      ..rotate(-0.17)
+      ..drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(-15, -60, 30, 60), const Radius.circular(6)),
+          Paint()..color = c.tint)
+      ..restore()
+      ..drawLine(const Offset(30, floor + 18), Offset(bodyX, floor + 18), line)
+      ..drawLine(const Offset(30, floor + 12), const Offset(30, floor + 24), line)
+      ..drawLine(Offset(bodyX, floor + 12), Offset(bodyX, floor + 24), line);
+  }
 
   @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration:
-            BoxDecoration(color: AppColors.glacier.withValues(alpha: 0.9), borderRadius: BorderRadius.circular(24)),
-        child: Text(text, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
-      );
+  bool shouldRepaint(_DistancePainter old) => old.c != c;
 }

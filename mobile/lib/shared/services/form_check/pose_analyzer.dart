@@ -84,8 +84,8 @@ class PoseAnalyzer {
   static TopOfRepCheck? topOfRepCheck(String liftKey) => switch (liftKey) {
         'overhead_press' =>
           const TopOfRepCheck(angleKey: 'elbow_angle', minDegrees: lockoutElbowDegrees, cueKey: 'incomplete_lockout'),
-        'hip_thrust' =>
-          const TopOfRepCheck(angleKey: 'hip_angle', minDegrees: hipExtensionDegrees, cueKey: 'incomplete_hip_extension'),
+        'hip_thrust' => const TopOfRepCheck(
+            angleKey: 'hip_angle', minDegrees: hipExtensionDegrees, cueKey: 'incomplete_hip_extension'),
         _ => null,
       };
 

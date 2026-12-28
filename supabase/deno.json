@@ -1,6 +1,7 @@
 {
   "tasks": {
     "test": "deno test --allow-env --allow-read functions evals",
-    "eval:guardrails": "deno run --allow-net --allow-env --allow-read --allow-write evals/coach-guardrails/run.ts"
+    "eval:guardrails": "deno run --allow-net --allow-env --allow-read --allow-write evals/coach-guardrails/run.ts",
+    "eval:support": "deno run --allow-net --allow-env --allow-read --allow-write evals/support-guardrails/run.ts"
   }
 }

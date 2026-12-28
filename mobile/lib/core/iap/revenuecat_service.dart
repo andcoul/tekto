@@ -19,6 +19,7 @@ class RevenueCatService {
       final apiKey = Platform.isIOS
           ? const String.fromEnvironment('REVENUECAT_API_KEY_IOS')
           : const String.fromEnvironment('REVENUECAT_API_KEY_ANDROID');
+      if (apiKey.isEmpty) return; // no store in this build: Pro is simply not on sale
       await Purchases.setLogLevel(kDebugMode ? LogLevel.debug : LogLevel.error);
       await Purchases.configure(PurchasesConfiguration(apiKey)..appUserID = userId);
       Purchases.addCustomerInfoUpdateListener(_customerInfo.add);

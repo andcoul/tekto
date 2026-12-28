@@ -1,6 +1,6 @@
 # Tekto video prompt pack: batch 3
 
-Status: **32 of 32 in the library** (2026-11-20; the diamond push-up was redone on 2026-11-19); coach checks are noted in the tracker. Written 2026-11-18. [Batch 4](video-prompts-batch-4.md) (the most-used gym exercises) goes first. Batches 1 and 2 are in [`video-prompts.md`](video-prompts.md) and [`video-prompts-batch-2.md`](video-prompts-batch-2.md); both are done and frozen.
+> **Current work (2026-11-23):** clips still to make are in [`videos-to-generate.md`](videos-to-generate.md); clips to redo after the human review are in [`videos-to-fix.md`](videos-to-fix.md). This file is the history of batch 3: the prompts and what happened to each take. The **Now** column shows each clip's state after the human review of 2026-11-23.
 
 Batch 3 has 32 clips, numbered 46–77:
 - **46** replaces the dead bug (batch 2, clip 42), which failed 8 tries; see [Why the dead bug was dropped](#why-the-dead-bug-was-dropped).
@@ -47,40 +47,40 @@ Batch 3 has 32 clips, numbered 46–77:
 
 ## Tracker
 
-| # | File | Equipment | Lead | In library | Status |
+| # | File | Equipment | Lead | Now (11-23) | Status |
 |---|---|---|---|---|---|
-| 46 | `core-reverse-crunch.mp4` | bodyweight | Black woman | yes | Delivered |
-| 47 | `back-band-pull-apart.mp4` | bands | Black man | yes | Delivered on redo 2 (takes 1–2: one arm moved or arms barely moved; fixed by a T-pose start frame) |
-| 48 | `glutes-band-lateral-walk.mp4` | bands | East Asian woman | yes | Delivered (band slides a little on the thighs) |
-| 49 | `arms-band-curl.mp4` | bands | Black woman | yes | Delivered |
-| 50 | `arms-band-triceps-pushdown.mp4` | bands | white man | yes | Delivered (athlete small in frame) |
-| 51 | `chest-band-chest-press.mp4` | bands | Black man | yes | Delivered |
-| 52 | `back-band-row.mp4` | bands | South Asian woman | yes | Delivered |
-| 53 | `shoulders-band-overhead-press.mp4` | bands | Black woman | yes | Delivered on redo 1 (take 1: hands opened, handles vanished) |
-| 54 | `legs-sumo-deadlift.mp4` | barbell | Black woman | yes | Review 3 (2026-11-19, user remarks): redone from a lockout start frame; full lockout, hips through, bar to the floor |
-| 55 | `chest-incline-bench-press.mp4` | barbell | Latino man | yes | Delivered |
-| 56 | `back-pendlay-row.mp4` | barbell | Black man | yes | Delivered |
-| 57 | `chest-close-grip-bench-press.mp4` | barbell | white woman | yes | Delivered |
-| 58 | `shoulders-push-press.mp4` | barbell | Black man | yes | Review 3 (2026-11-19, user remarks): redone from a locked-out start frame (side view); dip, drive and full lockout |
-| 59 | `legs-dumbbell-rdl.mp4` | dumbbell | Middle Eastern man | yes | Review 3 (2026-11-19, user remarks): redone from a bottom start frame; torso within about 15–20° of parallel, dumbbells at mid-shin. Review 4 (2026-11-19): redone with Veo 3.1 Fast; stands fully upright and hinges to about parallel; sped to 6.8 s |
-| 60 | `legs-dumbbell-step-up.mp4` | dumbbell | Black woman | yes | Review 3 (2026-11-19, user remarks): redone on a lower box; box leg straightens and the trailing foot returns flat to the floor each rep. Review 4 (2026-11-19): alternating legs requested but failed 3 times (Omni side view, Veo side view, Veo front view): kept the single-leg clip; cues say do all reps on one leg, then switch. Needs real footage for an alternating version. Review 5 (2026-11-19): now ALTERNATES legs: one front-view right-leg rep from Veo, then the same rep mirrored (left leg), joined with 0.4 s crossfades and sped to 6.7 s. Review 6 (2026-11-19): knee-height box, brisk natural single rep, mirrored to alternate legs, 6.9 s. Review 7 (2026-11-19): mirror seams changed from crossfades (ghosting) to hard cuts while she stands still; 7.0 s |
-| 61 | `shoulders-front-raise.mp4` | dumbbell | East Asian man | yes | Delivered |
-| 62 | `arms-db-skull-crusher.mp4` | dumbbell | Black man | yes | Delivered on redo 3 (takes 1–3: elbows barely bent or it turned into a press; fixed by a new start frame with the dumbbells beside his head) |
-| 63 | `chest-db-fly.mp4` | dumbbell | Latina woman | yes | Delivered |
-| 64 | `legs-kettlebell-sumo-squat.mp4` | kettlebell | Black woman | yes | Review 3 (2026-11-19, user remarks): redone with Veo 3.1 Fast (Omni failed 4 more times: it either stood fully or squatted deep, never both); one full rep (deep squat, full stand) trimmed at the loop point and slowed to 4.9 s |
-| 65 | `legs-leg-extension.mp4` | machine | white man | yes | Delivered on redo 3 (start frame with legs straight) — coach check: lowers only to about 45°, not to vertical shins. Review 4 (2026-11-19): redone with Veo 3.1 Fast; knees bend to about 90° at the bottom and legs lock straight; sped to 6.8 s |
-| 66 | `back-straight-arm-pulldown.mp4` | cable | Black man | yes | Delivered |
-| 67 | `arms-cable-curl.mp4` | cable | South Asian man | yes | Delivered |
-| 68 | `core-cable-crunch.mp4` | cable | Black woman | yes | Review 3 (2026-11-19, user remarks): redone kneeling an arm's length back; cable runs in front of her head; elbows reach the thighs. Review 4 (2026-11-19): redone with Veo 3.1 Fast from a deeper start frame; head curls down close to the mat; sped to 6.8 s |
-| 69 | `glutes-cable-kickback.mp4` | cable | Latina woman | yes | Delivered on redo 2 (take 3); cable faint but visible |
-| 70 | `chest-pec-deck.mp4` | machine | Black man | yes | Review 3 (2026-11-19, user remarks): redone as a true chest fly from an arms-wide start frame; the old clip became shoulders-reverse-pec-deck.mp4 (batch 4 #82). Review 4 (2026-11-19): redone with Veo 3.1 Fast; hands meet in front of the chest; sped to 6.8 s. Review 5 (2026-11-19): redone with Veo 3.1 Fast from an arms-stretched-wide start frame; full stretch out and hands meet; sped to 6.8 s. Review 6 (2026-11-19): three-quarter high view; arms stay nearly straight and meet at arm's length in front |
-| 71 | `shoulders-cable-lateral-raise.mp4` | cable | white woman | yes | Delivered |
-| 72 | `legs-bodyweight-lunge.mp4` | bodyweight | Black man | yes | Delivered on redo 1 (take 1: feet cropped, too bright) |
-| 73 | `chest-diamond-push-up.mp4` | bodyweight | East Asian woman | yes | Delivered on redo (2026-11-19) with Veo 3.1 Fast from the hands-close start frame: hands stay together in a diamond under the chest, two full reps; sped to 6.8 s. Wide-hands take archived as first-takes/chest-diamond-push-up-wide-hands.mp4 |
-| 74 | `core-side-plank.mp4` | bodyweight | Black woman | yes | Delivered on redo 1 (take 1: never rendered; animated the wrong image). Straight-arm side plank |
-| 75 | `back-inverted-row.mp4` | bodyweight | Middle Eastern woman | yes | Review 3 (2026-11-19, user remarks): redone on an empty Smith bar locked in its hooks (safer than a loose barbell in a rack). Review 4 (2026-11-19): redone with Veo 3.1 Fast on a fixed welded bar station; the bar stays still; sped to 6.8 s. Review 5 (2026-11-19): redone with Veo 3.1 Fast on a barbell resting on power rack safety arms; full pulls, body straight; sped to 6.8 s. Review 6 (2026-11-19): switched to a suspension-strap row (no bar, so nothing can pass through the head); realistic pull, body straight. Review 7 (2026-11-19): back to a bar (user preference): barbell in two separate squat stands, side view; chest to the bar, head clear. Review 8: the bar lifted ~16 px in the first rep; kept only the steady second rep, played twice with a hard cut (bar now within 2 px), 7.0 s |
-| 76 | `glutes-single-leg-hip-thrust.mp4` | bodyweight | Black woman | yes | Delivered on redo 2 (start frame hips up) — coach check: top is a little short of full hip extension |
-| 77 | `core-ab-wheel-rollout.mp4` | bodyweight | Black man | yes | Delivered on redo 3 (start frame fully rolled out; lead recast from a white man to a Black man in the redo prompt) |
+| 46 | `core-reverse-crunch.mp4` | bodyweight | Black woman | Needs fix → [to fix](videos-to-fix.md) | Delivered |
+| 47 | `back-band-pull-apart.mp4` | bands | Black man | Needs fix → [to fix](videos-to-fix.md) | Delivered on redo 2 (takes 1–2: one arm moved or arms barely moved; fixed by a T-pose start frame) |
+| 48 | `glutes-band-lateral-walk.mp4` | bands | East Asian woman | Passed | Delivered (band slides a little on the thighs) |
+| 49 | `arms-band-curl.mp4` | bands | Black woman | Passed | Delivered |
+| 50 | `arms-band-triceps-pushdown.mp4` | bands | white man | Passed | Delivered (athlete small in frame) |
+| 51 | `chest-band-chest-press.mp4` | bands | Black man | Passed | Delivered |
+| 52 | `back-band-row.mp4` | bands | South Asian woman | Passed | Delivered |
+| 53 | `shoulders-band-overhead-press.mp4` | bands | Black woman | Passed | Delivered on redo 1 (take 1: hands opened, handles vanished) |
+| 54 | `legs-sumo-deadlift.mp4` | barbell | Black woman | Needs fix → [to fix](videos-to-fix.md) | Review 3 (2026-11-19, user remarks): redone from a lockout start frame; full lockout, hips through, bar to the floor |
+| 55 | `chest-incline-bench-press.mp4` | barbell | Latino man | Needs fix → [to fix](videos-to-fix.md) | Delivered |
+| 56 | `back-pendlay-row.mp4` | barbell | Black man | Passed | Delivered |
+| 57 | `chest-close-grip-bench-press.mp4` | barbell | white woman | Needs fix → [to fix](videos-to-fix.md) | Delivered |
+| 58 | `shoulders-push-press.mp4` | barbell | Black man | Needs fix → [to fix](videos-to-fix.md) | Review 3 (2026-11-19, user remarks): redone from a locked-out start frame (side view); dip, drive and full lockout |
+| 59 | `legs-dumbbell-rdl.mp4` | dumbbell | Middle Eastern man | Passed | Review 3 (2026-11-19, user remarks): redone from a bottom start frame; torso within about 15–20° of parallel, dumbbells at mid-shin. Review 4 (2026-11-19): redone with Veo 3.1 Fast; stands fully upright and hinges to about parallel; sped to 6.8 s |
+| 60 | `legs-dumbbell-step-up.mp4` | dumbbell | Black woman | Needs fix → [to fix](videos-to-fix.md) | Review 3 (2026-11-19, user remarks): redone on a lower box; box leg straightens and the trailing foot returns flat to the floor each rep. Review 4 (2026-11-19): alternating legs requested but failed 3 times (Omni side view, Veo side view, Veo front view): kept the single-leg clip; cues say do all reps on one leg, then switch. Needs real footage for an alternating version. Review 5 (2026-11-19): now ALTERNATES legs: one front-view right-leg rep from Veo, then the same rep mirrored (left leg), joined with 0.4 s crossfades and sped to 6.7 s. Review 6 (2026-11-19): knee-height box, brisk natural single rep, mirrored to alternate legs, 6.9 s. Review 7 (2026-11-19): mirror seams changed from crossfades (ghosting) to hard cuts while she stands still; 7.0 s |
+| 61 | `shoulders-front-raise.mp4` | dumbbell | East Asian man | Passed | Delivered |
+| 62 | `arms-db-skull-crusher.mp4` | dumbbell | Black man | Needs fix → [to fix](videos-to-fix.md) | Delivered on redo 3 (takes 1–3: elbows barely bent or it turned into a press; fixed by a new start frame with the dumbbells beside his head) |
+| 63 | `chest-db-fly.mp4` | dumbbell | Latina woman | Needs fix → [to fix](videos-to-fix.md) | Delivered |
+| 64 | `legs-kettlebell-sumo-squat.mp4` | kettlebell | Black woman | Passed | Review 3 (2026-11-19, user remarks): redone with Veo 3.1 Fast (Omni failed 4 more times: it either stood fully or squatted deep, never both); one full rep (deep squat, full stand) trimmed at the loop point and slowed to 4.9 s |
+| 65 | `legs-leg-extension.mp4` | machine | white man | Needs fix → [to fix](videos-to-fix.md) | Delivered on redo 3 (start frame with legs straight) — coach check: lowers only to about 45°, not to vertical shins. Review 4 (2026-11-19): redone with Veo 3.1 Fast; knees bend to about 90° at the bottom and legs lock straight; sped to 6.8 s |
+| 66 | `back-straight-arm-pulldown.mp4` | cable | Black man | Needs fix → [to fix](videos-to-fix.md) | Delivered |
+| 67 | `arms-cable-curl.mp4` | cable | South Asian man | Needs fix → [to fix](videos-to-fix.md) | Delivered |
+| 68 | `core-cable-crunch.mp4` | cable | Black woman | Needs fix → [to fix](videos-to-fix.md) | Review 3 (2026-11-19, user remarks): redone kneeling an arm's length back; cable runs in front of her head; elbows reach the thighs. Review 4 (2026-11-19): redone with Veo 3.1 Fast from a deeper start frame; head curls down close to the mat; sped to 6.8 s |
+| 69 | `glutes-cable-kickback.mp4` | cable | Latina woman | Passed | Delivered on redo 2 (take 3); cable faint but visible |
+| 70 | `chest-pec-deck.mp4` | machine | Black man | Needs fix → [to fix](videos-to-fix.md) | Review 3 (2026-11-19, user remarks): redone as a true chest fly from an arms-wide start frame; the old clip became shoulders-reverse-pec-deck.mp4 (batch 4 #82). Review 4 (2026-11-19): redone with Veo 3.1 Fast; hands meet in front of the chest; sped to 6.8 s. Review 5 (2026-11-19): redone with Veo 3.1 Fast from an arms-stretched-wide start frame; full stretch out and hands meet; sped to 6.8 s. Review 6 (2026-11-19): three-quarter high view; arms stay nearly straight and meet at arm's length in front |
+| 71 | `shoulders-cable-lateral-raise.mp4` | cable | white woman | Needs fix → [to fix](videos-to-fix.md) | Delivered |
+| 72 | `legs-bodyweight-lunge.mp4` | bodyweight | Black man | Needs fix → [to fix](videos-to-fix.md) | Delivered on redo 1 (take 1: feet cropped, too bright) |
+| 73 | `chest-diamond-push-up.mp4` | bodyweight | East Asian woman | Passed | Delivered on redo (2026-11-19) with Veo 3.1 Fast from the hands-close start frame: hands stay together in a diamond under the chest, two full reps; sped to 6.8 s. Wide-hands take archived as first-takes/chest-diamond-push-up-wide-hands.mp4 |
+| 74 | `core-side-plank.mp4` | bodyweight | Black woman | Passed | Delivered on redo 1 (take 1: never rendered; animated the wrong image). Straight-arm side plank |
+| 75 | `back-inverted-row.mp4` | bodyweight | Middle Eastern woman | Passed | Review 3 (2026-11-19, user remarks): redone on an empty Smith bar locked in its hooks (safer than a loose barbell in a rack). Review 4 (2026-11-19): redone with Veo 3.1 Fast on a fixed welded bar station; the bar stays still; sped to 6.8 s. Review 5 (2026-11-19): redone with Veo 3.1 Fast on a barbell resting on power rack safety arms; full pulls, body straight; sped to 6.8 s. Review 6 (2026-11-19): switched to a suspension-strap row (no bar, so nothing can pass through the head); realistic pull, body straight. Review 7 (2026-11-19): back to a bar (user preference): barbell in two separate squat stands, side view; chest to the bar, head clear. Review 8: the bar lifted ~16 px in the first rep; kept only the steady second rep, played twice with a hard cut (bar now within 2 px), 7.0 s |
+| 76 | `glutes-single-leg-hip-thrust.mp4` | bodyweight | Black woman | Passed | Delivered on redo 2 (start frame hips up) — coach check: top is a little short of full hip extension |
+| 77 | `core-ab-wheel-rollout.mp4` | bodyweight | Black man | Needs fix → [to fix](videos-to-fix.md) | Delivered on redo 3 (start frame fully rolled out; lead recast from a white man to a Black man in the redo prompt) |
 
 Several of these fill links the library already points to but doesn't have yet:
 - `bodyweight-lunge` and `dumbbell-rdl` are listed as easier versions;

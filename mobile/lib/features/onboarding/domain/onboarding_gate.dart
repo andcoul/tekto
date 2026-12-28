@@ -13,9 +13,9 @@ String? onboardingRedirect({
   required bool consentGiven,
   bool planGenerated = false,
 }) {
-  // The trial offer follows plan generation in this session only; it is never shown again on
+  // The plan reveal and the trial offer follow plan generation in this session only; they are never shown again on
   // a later app open (FR-004).
-  if (location == '/onboarding/trial' && !planGenerated) return '/home';
+  if ((location == '/onboarding/trial' || location == '/onboarding/ready') && !planGenerated) return '/home';
 
   final needsDisclaimer = location == '/onboarding/consent' ||
       location.startsWith('/onboarding/quiz') ||

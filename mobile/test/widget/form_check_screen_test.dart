@@ -40,14 +40,24 @@ class _FreeTry implements FormCheckFreeTryService {
 }
 
 ExerciseModel _exercise(String slug, {String? liftKey}) => ExerciseModel(
-      slug: slug, nameEn: slug, nameFr: slug, equipment: const ['barbell'], musclePrimary: const ['quadriceps'],
-      muscleSecondary: const [], cuesEn: const [], cuesFr: const [], commonMistakesEn: const [], commonMistakesFr: const [],
-      formCheckSupported: liftKey != null, formCheckLiftKey: liftKey,
+      slug: slug,
+      nameEn: slug,
+      nameFr: slug,
+      equipment: const ['barbell'],
+      musclePrimary: const ['quadriceps'],
+      muscleSecondary: const [],
+      cuesEn: const [],
+      cuesFr: const [],
+      commonMistakesEn: const [],
+      commonMistakesFr: const [],
+      formCheckSupported: liftKey != null,
+      formCheckLiftKey: liftKey,
     );
 
 final _library = [_exercise('barbell-back-squat', liftKey: 'squat'), _exercise('cable-fly')];
 
-List<Override> _overrides({required bool pro, required bool usedTry, bool workoutActive = false, _FreeTry? freeTry}) => [
+List<Override> _overrides({required bool pro, required bool usedTry, bool workoutActive = false, _FreeTry? freeTry}) =>
+    [
       currentUserIdProvider.overrideWithValue('u1'),
       exercisesProvider.overrideWith((ref) async => _library),
       entitlementProvider.overrideWith(
@@ -56,7 +66,8 @@ List<Override> _overrides({required bool pro, required bool usedTry, bool workou
       // The camera must not open before "Start" is pressed.
       formCheckCamerasProvider.overrideWith((ref) async => throw StateError('camera opened')),
       workoutControllerProvider.overrideWith(() => _Workout(workoutActive)),
-      proOffersProvider.overrideWith((ref) async => const [ProOffer(isAnnual: true, priceString: '79,99 €', price: 79.99)]),
+      proOffersProvider
+          .overrideWith((ref) async => const [ProOffer(isAnnual: true, priceString: '79,99 €', price: 79.99)]),
       isOnlineProvider.overrideWith((ref) => Stream.value(true)),
       proPurchaseProvider.overrideWithValue((_) async {}),
       proRestoreProvider.overrideWithValue(() async {}),
@@ -72,27 +83,37 @@ Widget _app(Widget home, List<Override> overrides, {Locale locale = const Locale
       ),
     );
 
+void _phone(WidgetTester tester) {
+  tester.view.physicalSize = const Size(1170, 3000);
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+}
+
 void main() {
   group('FormCheckScreen gate', () {
     testWidgets('free user, first try on the lift: placement guide, Beta label, free-try note', (tester) async {
+      _phone(tester);
       final freeTry = _FreeTry(used: false);
-      await tester.pumpWidget(_app(const FormCheckScreen(exerciseSlug: 'barbell-back-squat'), _overrides(pro: false, usedTry: false, freeTry: freeTry)));
+      await tester.pumpWidget(_app(const FormCheckScreen(exerciseSlug: 'barbell-back-squat'),
+          _overrides(pro: false, usedTry: false, freeTry: freeTry)));
       await tester.pumpAndSettle();
 
       expect(freeTry.checked, ['squat']); // gated on the lift key, not the slug
       expect(find.byType(BetaBadge), findsOneWidget);
       expect(find.text('Beta'), findsOneWidget);
-      expect(find.text('Position your phone'), findsOneWidget);
+      expect(find.text('Put your phone on the floor'), findsOneWidget);
       expect(find.text('Free try: one form check per lift.'), findsOneWidget);
       expect(find.text('The camera image stays on your phone and is never saved or sent.'), findsOneWidget);
       expect(find.widgetWithText(ElevatedButton, 'Start form check'), findsOneWidget);
     });
 
     testWidgets('Pro: placement guide without the free-try note', (tester) async {
-      await tester.pumpWidget(_app(const FormCheckScreen(exerciseSlug: 'barbell-back-squat'), _overrides(pro: true, usedTry: true)));
+      _phone(tester);
+      await tester.pumpWidget(
+          _app(const FormCheckScreen(exerciseSlug: 'barbell-back-squat'), _overrides(pro: true, usedTry: true)));
       await tester.pumpAndSettle();
 
-      expect(find.text('Position your phone'), findsOneWidget);
+      expect(find.text('Put your phone on the floor'), findsOneWidget);
       expect(find.text('Free try: one form check per lift.'), findsNothing);
     });
 
@@ -111,13 +132,15 @@ void main() {
     });
 
     testWidgets('exercise without form check shows a message', (tester) async {
-      await tester.pumpWidget(_app(const FormCheckScreen(exerciseSlug: 'cable-fly'), _overrides(pro: true, usedTry: false)));
+      await tester
+          .pumpWidget(_app(const FormCheckScreen(exerciseSlug: 'cable-fly'), _overrides(pro: true, usedTry: false)));
       await tester.pumpAndSettle();
       expect(find.text("Form check isn't available for this exercise."), findsOneWidget);
     });
 
     testWidgets('French labels', (tester) async {
-      await tester.pumpWidget(_app(const FormCheckScreen(exerciseSlug: 'barbell-back-squat'), _overrides(pro: false, usedTry: false),
+      await tester.pumpWidget(_app(
+          const FormCheckScreen(exerciseSlug: 'barbell-back-squat'), _overrides(pro: false, usedTry: false),
           locale: const Locale('fr')));
       await tester.pumpAndSettle();
       expect(find.text('Bêta'), findsOneWidget);
@@ -132,7 +155,8 @@ void main() {
           builder: (context, ref, _) => Scaffold(
             body: Column(children: [
               const Text('WORKOUT SCREEN'),
-              TextButton(onPressed: () => openFormCheck(context, ref, 'barbell-back-squat'), child: const Text('Form check')),
+              TextButton(
+                  onPressed: () => openFormCheck(context, ref, 'barbell-back-squat'), child: const Text('Form check')),
             ]),
           ),
         ),
@@ -158,7 +182,9 @@ void main() {
     );
 
     testWidgets('lists flagged reps, reps counted, the tip and the Beta label', (tester) async {
-      await tester.pumpWidget(_app(const FormSummaryScreen(summary: summary, exerciseSlug: 'barbell-back-squat'), const []));
+      _phone(tester);
+      await tester
+          .pumpWidget(_app(const FormSummaryScreen(summary: summary, exerciseSlug: 'barbell-back-squat'), const []));
       await tester.pumpAndSettle();
 
       expect(find.text('Reps to review: 2, 4'), findsOneWidget);
@@ -166,20 +192,26 @@ void main() {
       expect(find.text('64'), findsOneWidget);
       expect(find.text('Beta'), findsOneWidget);
       // Cue in the technique notes and as the top tip.
-      expect(find.text('Push your knees out — keep them tracking over your toes.'), findsNWidgets(2));
+      expect(find.textContaining('Push your knees out — keep them tracking over your toes.', findRichText: true),
+          findsNWidgets(2));
     });
 
     testWidgets('clean set says no reps flagged; French tip in French', (tester) async {
+      _phone(tester);
       const clean = FormSetSummary(score: 100, cuesShown: [], topTipEn: '', topTipFr: '', repCount: 3);
       await tester.pumpWidget(_app(const FormSummaryScreen(summary: clean, exerciseSlug: 'x'), const []));
       await tester.pumpAndSettle();
       expect(find.text('No reps flagged'), findsOneWidget);
-      expect(find.text('Great form! Keep it up.'), findsOneWidget);
+      expect(find.textContaining('Great form! Keep it up.', findRichText: true), findsOneWidget);
 
-      await tester.pumpWidget(_app(const FormSummaryScreen(summary: summary, exerciseSlug: 'x'), const [], locale: const Locale('fr')));
+      await tester.pumpWidget(
+          _app(const FormSummaryScreen(summary: summary, exerciseSlug: 'x'), const [], locale: const Locale('fr')));
       await tester.pumpAndSettle();
       expect(find.text('Répétitions à revoir : 2, 4'), findsOneWidget);
-      expect(find.text("Poussez vos genoux vers l'extérieur — alignez-les avec vos orteils."), findsNWidgets(2));
+      expect(
+          find.textContaining("Poussez vos genoux vers l'extérieur — alignez-les avec vos orteils.",
+              findRichText: true),
+          findsNWidgets(2));
     });
   });
 }

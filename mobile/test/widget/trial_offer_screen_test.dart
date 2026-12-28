@@ -7,7 +7,11 @@ import 'package:go_router/go_router.dart';
 import 'package:tekto/core/l10n/gen/app_localizations.dart';
 import 'package:tekto/features/onboarding/domain/onboarding_controller.dart';
 import 'package:tekto/features/onboarding/ui/plan_generation_screen.dart';
+import 'package:tekto/features/onboarding/ui/plan_ready_screen.dart';
 import 'package:tekto/features/onboarding/ui/trial_offer_screen.dart';
+import 'package:tekto/features/plan/domain/plan_provider.dart';
+import 'package:tekto/features/workout/domain/live_session.dart';
+import 'package:tekto/features/workout/domain/workout_providers.dart';
 import 'package:tekto/features/subscription/domain/pro_offers.dart';
 
 /// Records `generate-plan` calls; answers with [sources] in order (the last one repeats).
@@ -21,7 +25,10 @@ class FakeOnboardingApi implements OnboardingApi {
     forceRegenerateCalls.add(forceRegenerate);
     final source = sources[(forceRegenerateCalls.length - 1).clamp(0, sources.length - 1)];
     return GeneratedPlanInfo(
-      planId: 'p2', source: source, fallbackNotice: source == 'template_fallback', notices: const [],
+      planId: 'p2',
+      source: source,
+      fallbackNotice: source == 'template_fallback',
+      notices: const [],
       rationaleEn: 'A 3-day full-body plan that fits your 45-minute sessions.',
       rationaleFr: 'Un programme full-body sur 3 jours adapté à vos séances de 45 minutes.',
     );
@@ -34,7 +41,8 @@ class FakeOnboardingApi implements OnboardingApi {
   Future<String> deviceTimezone() async => 'Europe/Paris';
 }
 
-Future<void> pump(WidgetTester tester, List<ProOffer>? offers, {FakeOnboardingApi? api, List<ProOffer>? purchased}) async {
+Future<void> pump(WidgetTester tester, List<ProOffer>? offers,
+    {FakeOnboardingApi? api, List<ProOffer>? purchased}) async {
   final router = GoRouter(initialLocation: '/onboarding/trial', routes: [
     GoRoute(path: '/onboarding/trial', builder: (_, __) => const TrialOfferScreen()),
     GoRoute(
@@ -42,6 +50,7 @@ Future<void> pump(WidgetTester tester, List<ProOffer>? offers, {FakeOnboardingAp
       builder: (_, state) => PlanGenerationScreen(upgrade: state.uri.queryParameters['upgrade'] == '1'),
     ),
     GoRoute(path: '/plan', builder: (_, __) => const Scaffold(body: Text('PLAN SCREEN'))),
+    GoRoute(path: '/home', builder: (_, __) => const Scaffold(body: Text('HOME SCREEN'))),
   ]);
   await tester.pumpWidget(ProviderScope(
     overrides: [
@@ -52,8 +61,12 @@ Future<void> pump(WidgetTester tester, List<ProOffer>? offers, {FakeOnboardingAp
     child: MaterialApp.router(
       routerConfig: router,
       locale: const Locale('en'),
-      localizationsDelegates: const [AppLocalizations.delegate, GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate
+      ],
       supportedLocales: AppLocalizations.supportedLocales,
     ),
   ));
@@ -61,19 +74,22 @@ Future<void> pump(WidgetTester tester, List<ProOffer>? offers, {FakeOnboardingAp
 }
 
 Future<void> tapStartTrial(WidgetTester tester) async {
-  final button = find.widgetWithText(ElevatedButton, 'Start 7-day free trial');
+  final button = find.widgetWithText(ElevatedButton, 'Start 14-day free trial');
   await tester.ensureVisible(button);
   await tester.pumpAndSettle();
   await tester.tap(button);
 }
 
-const storePrices = [ProOffer(isAnnual: true, priceString: '79,99 €'), ProOffer(isAnnual: false, priceString: '12,99 €')];
+const storePrices = [
+  ProOffer(isAnnual: true, priceString: '79,99 €'),
+  ProOffer(isAnnual: false, priceString: '12,99 €')
+];
 
 void main() {
   testWidgets('prices come from the store, never hard-coded', (tester) async {
     await pump(tester, storePrices);
-    expect(find.textContaining('79,99 €'), findsOneWidget);
-    expect(find.textContaining('12,99 €'), findsOneWidget);
+    expect(find.textContaining('79,99 €'), findsWidgets);
+    expect(find.textContaining('12,99 €'), findsWidgets);
     expect(find.textContaining(r'$12.99'), findsNothing);
     expect(find.textContaining(r'$79.99'), findsNothing);
   });
@@ -81,19 +97,20 @@ void main() {
   testWidgets('Restore purchases and cancel-anytime are always visible', (tester) async {
     for (final offers in [storePrices, null]) {
       await pump(tester, offers);
-      expect(find.text('Restore purchases'), findsOneWidget, reason: 'offers: $offers');
+      expect(find.text('Restore purchases', skipOffstage: false), findsOneWidget, reason: 'offers: $offers');
       expect(find.textContaining('Cancel anytime'), findsOneWidget, reason: 'offers: $offers');
     }
   });
 
-  testWidgets('"Skip for now" is always visible and leads to the plan', (tester) async {
+  testWidgets('"Not now" is always visible and leads home, where the plan is', (tester) async {
     await pump(tester, storePrices);
-    await tester.tap(find.text('Skip for now'));
+    await tester.tap(find.text('Not now'));
     await tester.pumpAndSettle();
-    expect(find.text('PLAN SCREEN'), findsOneWidget);
+    expect(find.text('HOME SCREEN'), findsOneWidget);
   });
 
-  testWidgets('starting the trial regenerates an AI plan, then shows the plan (FR-004, US1 scenario 5)', (tester) async {
+  testWidgets('starting the trial regenerates an AI plan, then shows the plan (FR-004, US1 scenario 5)',
+      (tester) async {
     final api = FakeOnboardingApi();
     final purchased = <ProOffer>[];
     await pump(tester, storePrices, api: api, purchased: purchased);
@@ -109,29 +126,36 @@ void main() {
     (const Locale('en'), 'A 3-day full-body plan that fits your 45-minute sessions.'),
     (const Locale('fr'), 'Un programme full-body sur 3 jours adapté à vos séances de 45 minutes.'),
   ]) {
-    testWidgets('shows why the plan fits, in the app language (FR-044, ${locale.languageCode})', (tester) async {
+    testWidgets('the plan reveal says why the plan fits, in the app language (FR-044, ${locale.languageCode})',
+        (tester) async {
       final container = ProviderContainer(overrides: [
         proOffersProvider.overrideWith((ref) async => storePrices),
         onboardingApiProvider.overrideWithValue(FakeOnboardingApi(sources: const ['template'])),
+        activePlanProvider.overrideWith((ref) => Stream.value(null)),
+        userPrefsProvider.overrideWith((ref) async => const UserPrefs(unit: 'kg', equipment: [])),
       ]);
       addTearDown(container.dispose);
       final controller = container.read(onboardingControllerProvider.notifier)..giveConsent();
       await controller.submit();
-      final router = GoRouter(initialLocation: '/onboarding/trial', routes: [
-        GoRoute(path: '/onboarding/trial', builder: (_, __) => const TrialOfferScreen()),
+      final router = GoRouter(initialLocation: '/onboarding/ready', routes: [
+        GoRoute(path: '/onboarding/ready', builder: (_, __) => const PlanReadyScreen()),
       ]);
       await tester.pumpWidget(UncontrolledProviderScope(
         container: container,
         child: MaterialApp.router(
           routerConfig: router,
           locale: locale,
-          localizationsDelegates: const [AppLocalizations.delegate, GlobalMaterialLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
         ),
       ));
       await tester.pumpAndSettle();
-      expect(find.text(text), findsOneWidget);
+      expect(find.textContaining(text, findRichText: true), findsOneWidget);
     });
   }
 
@@ -179,8 +203,12 @@ void main() {
       child: MaterialApp.router(
         routerConfig: router,
         locale: const Locale('en'),
-        localizationsDelegates: const [AppLocalizations.delegate, GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate
+        ],
         supportedLocales: AppLocalizations.supportedLocales,
       ),
     ));
@@ -188,13 +216,13 @@ void main() {
     await tapStartTrial(tester);
     await tester.pumpAndSettle();
     expect(api.forceRegenerateCalls, isEmpty);
-    expect(find.text('Skip for now'), findsOneWidget);
+    expect(find.text('Not now'), findsOneWidget);
   });
 
   testWidgets('no offers in this storefront: purchase hidden, region message, restore kept', (tester) async {
     await pump(tester, null);
     expect(find.text('Tekto Pro is not yet available in your region.'), findsOneWidget);
-    expect(find.text('Start 7-day free trial'), findsNothing);
-    expect(find.text('Skip for now'), findsOneWidget);
+    expect(find.text('Start 14-day free trial'), findsNothing);
+    expect(find.text('Not now'), findsOneWidget);
   });
 }

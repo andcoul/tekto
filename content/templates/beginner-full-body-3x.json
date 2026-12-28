@@ -25,8 +25,8 @@
     {
       "ref": "A",
       "day_of_week": 1,
-      "name_en": "Full Body A",
-      "name_fr": "Corps Complet A",
+      "name_en": "Full body, squat first",
+      "name_fr": "Corps entier, squat en premier",
       "exercises": [
         {
           "exercise_slug": "goblet-squat",
@@ -65,8 +65,8 @@
     {
       "ref": "B",
       "day_of_week": 3,
-      "name_en": "Full Body B",
-      "name_fr": "Corps Complet B",
+      "name_en": "Full body, back of the legs first",
+      "name_fr": "Corps entier, arrière des jambes en premier",
       "exercises": [
         {
           "exercise_slug": "romanian-deadlift",
@@ -105,8 +105,8 @@
     {
       "ref": "C",
       "day_of_week": 5,
-      "name_en": "Full Body C",
-      "name_fr": "Corps Complet C",
+      "name_en": "Full body, shoulders and glutes",
+      "name_fr": "Corps entier, épaules et fessiers",
       "exercises": [
         {
           "exercise_slug": "goblet-squat",

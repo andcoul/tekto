@@ -24,7 +24,7 @@ const ExplanationSchema = z.object({
   summary_fr: z.string(),
 });
 
-const PLAN_COLUMNS = 'id, user_id, start_date, current_week, weeks_total, last_adapted_week, adaptation_log, ' +
+const PLAN_COLUMNS = 'id, user_id, start_date, current_week, weeks_total, last_adapted_week, adaptation_log, phases, ' +
   'users!inner(timezone, subscriptions(tier, is_trial, trial_ends_at, current_period_ends_at))';
 
 // deno-lint-ignore no-explicit-any -- nested select shape
@@ -39,14 +39,25 @@ function toPlan(row: any, now: Date): AdaptPlan {
     weeks_total: row.weeks_total,
     last_adapted_week: row.last_adapted_week,
     adaptation_log: Array.isArray(row.adaptation_log) ? row.adaptation_log : [],
+    deload_week: Array.isArray(row.phases) ? row.phases.find((p: { key: string }) => p.key === 'deload')?.from_week ?? null : null,
     timezone: row.users?.timezone ?? 'UTC',
     pro: isPro(sub ?? null, now),
   };
 }
 
-function isServiceRole(req: Request): boolean {
-  const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-  return !!key && req.headers.get('Authorization') === `Bearer ${key}`;
+/**
+ * The hourly job sends the project's service-role JWT. Hosted functions may hold the newer secret key
+ * instead, so a different key is proven by an admin call that only a valid service key can make.
+ */
+async function isServiceRole(req: Request): Promise<boolean> {
+  const sent = req.headers.get('Authorization')?.replace(/^Bearer /, '');
+  if (!sent) return false;
+  if (sent === Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')) return true;
+  const res = await fetch(`${Deno.env.get('SUPABASE_URL')}/auth/v1/admin/users?per_page=1`, {
+    headers: { apikey: sent, Authorization: `Bearer ${sent}` },
+  });
+  await res.body?.cancel();
+  return res.ok;
 }
 
 serve(async (req: Request) => {
@@ -189,7 +200,7 @@ serve(async (req: Request) => {
 
   try {
     if (body.mode === 'batch') {
-      if (!isServiceRole(req)) return errorResponse('Batch mode requires the service role', 403, 'FORBIDDEN');
+      if (!(await isServiceRole(req))) return errorResponse('Batch mode requires the service role', 403, 'FORBIDDEN');
       const result = await handleBatch(deps);
       console.log(JSON.stringify({ event: 'adapt_batch', ...result.body }));
       return jsonResponse(result.body, result.status);

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/l10n/gen/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/utils/weight_units.dart';
+import '../../../shared/widgets/tek.dart';
 import '../domain/plate_calculator.dart';
 
 /// Bottom sheet showing the plates per side for a barbell weight (FR-042, T122). Works offline;
@@ -36,42 +37,82 @@ class _PlateCalculatorSheetState extends State<PlateCalculatorSheet> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    final load = plateLoad(_weight, unit: widget.unit);
-    final unit = widget.unit;
-    final plates = load.perSide.isEmpty ? l.platesEmptyBar : load.perSide.map((p) => '${_format(p)} $unit').join(' · ');
+    final c = context.c, unit = widget.unit;
+    final load = plateLoad(_weight, unit: unit);
+    final step = unit == 'lb' ? 5.0 : 2.5;
+    final counts = <double, int>{};
+    for (final p in load.perSide) {
+      counts.update(p, (n) => n + 1, ifAbsent: () => 1);
+    }
+    void nudge(double by) => setState(() {
+          _weight = (_weight + by).clamp(0, 999).toDouble();
+          _controller.text = formatWeight(_weight);
+        });
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-          AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.lg + MediaQuery.viewInsetsOf(context).bottom),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(l.platesTitle, style: text.titleLarge),
-          const SizedBox(height: AppSpacing.base),
-          TextField(
-            controller: _controller,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(labelText: l.platesWeightLabel, suffixText: unit),
-            onChanged: (v) => setState(() => _weight = parseWeight(v) ?? 0),
+    return SheetFrame(
+      title: l.platesTitle,
+      subtitle: l.platesBarWeight('${_format(load.bar)} $unit'),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          RoundButton(
+              icon: CupertinoIcons.minus,
+              size: 56,
+              iconSize: 22,
+              label: l.workoutLessWeight(_format(step), unit),
+              onPressed: () => nudge(-step)),
+          Expanded(
+            child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Flexible(
+                    child: IntrinsicWidth(
+                      child: Semantics(
+                        label: l.platesWeightLabel,
+                        child: TextField(
+                          controller: _controller,
+                          textAlign: TextAlign.center,
+                          style: AppText.hero(64, color: c.text),
+                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          decoration: const InputDecoration(
+                              filled: false,
+                              isCollapsed: true,
+                              border: InputBorder.none,
+                              enabledBorder: InputBorder.none,
+                              focusedBorder: InputBorder.none),
+                          onChanged: (v) => setState(() => _weight = parseWeight(v) ?? 0),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(unit, style: context.t.headlineSmall!.copyWith(color: c.text2)),
+                ]),
           ),
-          const SizedBox(height: AppSpacing.lg),
-          Text(l.platesPerSide, style: text.labelLarge?.copyWith(color: AppColors.mist)),
-          const SizedBox(height: AppSpacing.xs),
-          Text(plates, style: text.headlineSmall),
-          const SizedBox(height: AppSpacing.sm),
-          Text(l.platesBar('${_format(load.bar)} $unit'), style: text.bodyMedium),
-          if (!load.exact && _weight > load.bar)
-            Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.sm),
-              child: Text(
-                l.platesNotExact('${_format(_weight)} $unit', '${_format(load.loadable)} $unit'),
-                style: text.bodyMedium?.copyWith(color: AppColors.glacier),
-              ),
-            ),
+          RoundButton(
+              icon: CupertinoIcons.plus,
+              size: 56,
+              iconSize: 22,
+              label: l.workoutMoreWeight(_format(step), unit),
+              onPressed: () => nudge(step)),
+        ]),
+        const SizedBox(height: 8),
+        BarbellDrawing(weight: load.loadable, unit: unit, height: 90),
+        const SizedBox(height: 12),
+        TekGroup(children: [
+          if (counts.isEmpty) TekRow(title: l.platesEmptyBar),
+          for (final MapEntry(key: plate, value: n) in counts.entries)
+            TekRow(title: '${_format(plate)} $unit', value: l.platesEach(n)),
+        ]),
+        if (!load.exact && _weight > load.bar) ...[
+          const SizedBox(height: 12),
+          Text(l.platesNotExact('${_format(_weight)} $unit', '${_format(load.loadable)} $unit'),
+              style: context.t.bodyMedium!.copyWith(color: c.text)),
         ],
-      ),
+        const SizedBox(height: 16),
+        ElevatedButton(onPressed: () => Navigator.pop(context, unitToKg(_weight, unit)), child: Text(l.doneButton)),
+      ]),
     );
   }
 }

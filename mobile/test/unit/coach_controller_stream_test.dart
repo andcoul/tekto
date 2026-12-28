@@ -58,7 +58,7 @@ void main() {
 
   tearDown(() async {
     c.dispose();
-    await db.close();
+    await db.close().timeout(const Duration(seconds: 5), onTimeout: () {});
   });
 
   CoachState state() => c.read(coachControllerProvider);
@@ -92,7 +92,8 @@ void main() {
     expect(api.sent!['context'], {'screen': 'home'});
 
     final stored = await CoachDao(db).watchMessages(state().conversationId!).first;
-    expect(stored.map((m) => (m.role, m.content)), [('user', 'How long should I rest?'), ('assistant', 'Rest 2 minutes.')]);
+    expect(stored.map((m) => (m.role, m.content)),
+        [('user', 'How long should I rest?'), ('assistant', 'Rest 2 minutes.')]);
   });
 
   test('an error event drops the partial reply and consumes no quota', () async {

@@ -1,6 +1,5 @@
 import 'package:tekto/features/profile/ui/profile_screen.dart';
 import 'package:tekto/features/recovery/ui/recovery_screen.dart';
-import 'package:tekto/features/social/ui/feed_screen.dart';
 import 'package:tekto/features/social/ui/friends_screen.dart';
 import 'package:tekto/features/social/ui/invite_screen.dart';
 import 'package:tekto/features/support/ui/support_chat_screen.dart';
@@ -26,18 +25,23 @@ import '../../features/onboarding/ui/consent_screen.dart';
 import '../../features/onboarding/ui/health_disclaimer_screen.dart';
 import '../../features/onboarding/ui/onboarding_quiz_screen.dart';
 import '../../features/onboarding/ui/plan_generation_screen.dart';
+import '../../features/onboarding/ui/plan_ready_screen.dart';
+import '../../features/plan/ui/plan_why_screen.dart';
 import '../../features/onboarding/ui/trial_offer_screen.dart';
 import '../../features/onboarding/ui/welcome_screen.dart';
 import '../../features/plan/domain/adaptation_provider.dart';
 import '../../features/plan/ui/adaptation_summary_screen.dart';
 import '../../features/plan/ui/plan_overview_screen.dart';
+import '../../features/progress/ui/monthly_report_screen.dart';
 import '../../features/progress/ui/progress_screen.dart';
 import '../../features/settings/ui/settings_screen.dart';
 import '../../features/subscription/ui/paywall_screen.dart';
 import '../../features/subscription/ui/subscription_settings_screen.dart';
 import '../../features/workout/ui/home_screen.dart';
 import '../../features/workout/ui/live_workout_screen.dart';
+import '../../features/workout/ui/session_preview_screen.dart';
 import '../../features/workout/ui/workout_summary_screen.dart';
+import '../../shared/models/muscle_groups.dart';
 import '../../shared/services/form_check/form_score_calculator.dart';
 
 part 'app_router.g.dart';
@@ -52,7 +56,9 @@ GoRouter appRouter(Ref ref) {
     ..listen(userProfileProvider, (_, __) => refresh.value++)
     ..onDispose(refresh.dispose);
 
+  final root = GlobalKey<NavigatorState>();
   return GoRouter(
+    navigatorKey: root,
     initialLocation: '/home',
     debugLogDiagnostics: false,
     refreshListenable: refresh,
@@ -118,14 +124,16 @@ GoRouter appRouter(Ref ref) {
         // `?upgrade=1`: a trial was just started → regenerate as an AI plan (FR-004).
         builder: (context, state) => PlanGenerationScreen(upgrade: state.uri.queryParameters['upgrade'] == '1'),
       ),
+      GoRoute(path: '/onboarding/ready', builder: (context, state) => const PlanReadyScreen()),
       GoRoute(
         path: '/onboarding/trial',
         builder: (context, state) => const TrialOfferScreen(),
       ),
 
       // ── Main shell ──────────────────────────────────────────────────────
-      // Home, Plan, Library and Progress share the floating tab bar (TabShell);
-      // deeper screens such as an exercise detail hide it.
+      // Home, Progress, Library and Profile share the floating tab bar (TabShell);
+      // every deeper screen opens above it. (Pushing a shell screen from a screen outside the shell, such
+      // as the session preview, would build the shell twice and crash.)
       ShellRoute(
         builder: (context, state, child) => TabShell(location: state.uri.path, child: child),
         routes: [
@@ -133,11 +141,6 @@ GoRouter appRouter(Ref ref) {
             path: '/home',
             builder: (context, state) => const HomeScreen(),
           ),
-          GoRoute(
-            path: '/plan',
-            builder: (context, state) => const PlanOverviewScreen(),
-          ),
-          GoRoute(path: '/feed', builder: (context, state) => const FeedScreen()),
           GoRoute(path: '/profile', builder: (context, state) => const ProfileScreen()),
 
           // ── Library ─────────────────────────────────────────────────────────
@@ -146,7 +149,14 @@ GoRouter appRouter(Ref ref) {
             builder: (context, state) => const ExerciseListScreen(),
             routes: [
               GoRoute(
+                path: 'muscle/:group',
+                parentNavigatorKey: root,
+                redirect: (_, state) => kMuscleGroups.contains(state.pathParameters['group']) ? null : '/library',
+                builder: (context, state) => ExerciseListScreen(group: state.pathParameters['group']),
+              ),
+              GoRoute(
                 path: ':exerciseSlug',
+                parentNavigatorKey: root,
                 builder: (context, state) {
                   final slug = state.pathParameters['exerciseSlug']!;
                   return ExerciseDetailScreen(exerciseSlug: slug);
@@ -159,9 +169,17 @@ GoRouter appRouter(Ref ref) {
           GoRoute(
             path: '/progress',
             builder: (context, state) => const ProgressScreen(),
+            routes: [
+              GoRoute(
+                  path: 'report', parentNavigatorKey: root, builder: (context, state) => const MonthlyReportScreen()),
+              GoRoute(path: 'history', parentNavigatorKey: root, builder: (context, state) => const HistoryScreen()),
+              GoRoute(path: 'records', parentNavigatorKey: root, builder: (context, state) => const RecordsScreen()),
+            ],
           ),
         ],
       ),
+
+      GoRoute(path: '/plan', builder: (context, state) => const PlanOverviewScreen()),
 
       // ── Workout ─────────────────────────────────────────────────────────
       GoRoute(
@@ -170,6 +188,10 @@ GoRouter appRouter(Ref ref) {
           final sessionId = state.pathParameters['sessionId']!;
           return LiveWorkoutScreen(sessionId: sessionId);
         },
+      ),
+      GoRoute(
+        path: '/workout/:sessionId/preview',
+        builder: (context, state) => SessionPreviewScreen(sessionId: state.pathParameters['sessionId']!),
       ),
       GoRoute(
         path: '/workout/:sessionId/summary',
@@ -182,7 +204,7 @@ GoRouter appRouter(Ref ref) {
       // ── Coach ───────────────────────────────────────────────────────────
       GoRoute(
         path: '/coach',
-        builder: (context, state) => const CoachScreen(),
+        builder: (context, state) => const CoachScreen(page: true),
       ),
 
       // ── Form Check ──────────────────────────────────────────────────────
@@ -216,6 +238,7 @@ GoRouter appRouter(Ref ref) {
             path: 'subscription',
             builder: (context, state) => const SubscriptionSettingsScreen(),
           ),
+          GoRoute(path: 'delete', builder: (context, state) => const DeleteAccountScreen()),
           // Edit onboarding answers (FR-046, T131): the quiz without its language step.
           GoRoute(
             path: 'profile',
@@ -233,7 +256,13 @@ GoRouter appRouter(Ref ref) {
       ),
 
       // ── Friends, recovery, support (FR-049–FR-054) ──────────────────────
-      GoRoute(path: '/friends', builder: (context, state) => const FriendsScreen()),
+      GoRoute(
+        path: '/friends',
+        builder: (context, state) => FriendsScreen(ranking: state.uri.queryParameters['view'] == 'ranking'),
+      ),
+      // The Feed tab is gone (FR-048): old links open the friends' workouts.
+      GoRoute(path: '/feed', redirect: (_, __) => '/friends'),
+      GoRoute(path: '/milestones', builder: (context, state) => const MilestonesScreen()),
       GoRoute(path: '/recovery', builder: (context, state) => const RecoveryScreen()),
       GoRoute(path: '/support', builder: (context, state) => const SupportChatScreen()),
       // Invite links: https://tekto.app/invite/<code> (FR-049).
@@ -250,6 +279,8 @@ GoRouter appRouter(Ref ref) {
           ),
         ],
       ),
+
+      GoRoute(path: '/plan/why', builder: (context, state) => const PlanWhyScreen()),
 
       // ── Plan adaptation ─────────────────────────────────────────────────
       GoRoute(

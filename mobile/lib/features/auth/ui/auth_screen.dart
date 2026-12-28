@@ -4,7 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../shared/widgets/tek.dart';
 import '../data/auth_service.dart';
+
+/// Shown unless the build turns them off (`--dart-define=APPLE_SIGN_IN=false`), for a server where
+/// the provider has no keys: a button that can only fail is never offered.
+const kAppleSignIn = bool.fromEnvironment('APPLE_SIGN_IN', defaultValue: true);
+const kGoogleSignIn = bool.fromEnvironment('GOOGLE_SIGN_IN', defaultValue: true);
 
 class AuthScreen extends ConsumerStatefulWidget {
   const AuthScreen({super.key});
@@ -19,7 +25,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   bool _loading = false;
   bool _showEmail = false;
   bool _creatingAccount = false;
-  String? _error;
+  String? _error, _notice;
 
   @override
   void dispose() {
@@ -36,7 +42,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     try {
       await ref.read(authServiceProvider).signInWithApple();
     } catch (e) {
-      setState(() => _error = 'Apple Sign-In failed. Try again.');
+      if (mounted) setState(() => _error = AppLocalizations.of(context).authAppleFailed);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -50,13 +56,19 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     try {
       await ref.read(authServiceProvider).signInWithGoogle();
     } catch (e) {
-      setState(() => _error = 'Google Sign-In failed. Try again.');
+      if (mounted) setState(() => _error = AppLocalizations.of(context).authGoogleFailed);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
   }
 
+  static const _minPassword = 8;
+
   Future<void> _signInEmail() async {
+    if (_creatingAccount && _passwordController.text.length < _minPassword) {
+      setState(() => _error = AppLocalizations.of(context).authPasswordShort(_passwordController.text.length));
+      return;
+    }
     setState(() {
       _loading = true;
       _error = null;
@@ -65,141 +77,198 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       final auth = ref.read(authServiceProvider);
       final email = _emailController.text.trim();
       if (_creatingAccount) {
-        await auth.signUp(email, _passwordController.text);
+        final response = await auth.signUp(email, _passwordController.text);
+        if (response.session == null) {
+          // The server wants the address confirmed first: say so and offer the sign-in form.
+          if (mounted) {
+            setState(() {
+              _creatingAccount = false;
+              _error = null;
+              _notice = AppLocalizations.of(context).authCheckEmail(email);
+            });
+          }
+          return;
+        }
       } else {
         await auth.signInWithEmail(email, _passwordController.text);
       }
       if (mounted) context.go('/home');
     } catch (e) {
-      setState(() => _error = _creatingAccount
-          ? 'Could not create the account. Check the email and use at least 8 characters.'
-          : 'Invalid email or password.');
+      if (mounted) {
+        final l = AppLocalizations.of(context);
+        setState(() => _error = _creatingAccount ? l.authCreateFailed : l.authInvalid);
+      }
     } finally {
       if (mounted) setState(() => _loading = false);
     }
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Spacer(),
-              // Logo / wordmark
-              const Text(
-                'Tekto',
-                style: TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 48,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.glacier,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Build your strength.',
-                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      color: AppColors.mist,
-                    ),
-                textAlign: TextAlign.center,
-              ),
-              const Spacer(),
+  Widget build(BuildContext context) => _showEmail ? _email(context) : _choices(context);
 
-              if (_error != null)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 16),
-                  child: Text(
-                    _error!,
-                    style: const TextStyle(color: AppColors.danger),
-                    textAlign: TextAlign.center,
+  Widget _errorText(BuildContext context) => Semantics(
+        liveRegion: true,
+        child: Text(_error!, textAlign: TextAlign.center, style: context.t.bodyMedium!.copyWith(color: context.c.bad)),
+      );
+
+  Widget _choices(BuildContext context) => Theme(
+        data: AppTheme.dark, // white text over the photo in both modes
+        child: Builder(builder: (context) {
+          final l = AppLocalizations.of(context);
+          return LightStatusBar(
+              child: Scaffold(
+            body: Stack(fit: StackFit.expand, children: [
+              Image.asset('assets/images/hero-signin.jpg',
+                  fit: BoxFit.cover,
+                  alignment: const Alignment(0, -0.6),
+                  errorBuilder: (_, __, ___) => const SizedBox()),
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: [0.25, 0.72],
+                    colors: [Color(0x000D0B0A), Color(0xF20D0B0A)],
                   ),
                 ),
+              ),
+              SafeArea(
+                child: LayoutBuilder(
+                  builder: (context, box) => SingleChildScrollView(
+                    reverse: true,
+                    padding: const EdgeInsets.fromLTRB(20, 60, 20, 16),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: box.maxHeight - 76),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Semantics(header: true, child: Text(l.authTitle, style: context.t.displayMedium)),
+                          const SizedBox(height: 10),
+                          Text(l.authBody, style: context.t.bodyLarge),
+                          const SizedBox(height: 20),
+                          if (_error != null) ...[_errorText(context), const SizedBox(height: 12)],
+                          if (kAppleSignIn) ...[
+                            ElevatedButton.icon(
+                              onPressed: _loading ? null : _signInApple,
+                              style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.white, foregroundColor: Colors.black),
+                              icon: const Icon(Icons.apple, size: 22),
+                              label: Text(l.authApple),
+                            ),
+                            const SizedBox(height: 10)
+                          ],
+                          if (kGoogleSignIn) ...[
+                            OutlinedButton(onPressed: _loading ? null : _signInGoogle, child: Text(l.authGoogle)),
+                            const SizedBox(height: 4),
+                          ],
+                          if (kAppleSignIn || kGoogleSignIn)
+                            TextButton(
+                              onPressed: _loading ? null : () => setState(() => _showEmail = true),
+                              child: Text(l.authEmail),
+                            )
+                          else
+                            ElevatedButton(
+                                onPressed: () => setState(() => _showEmail = true), child: Text(l.authEmail)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              SafeArea(
+                child: Align(
+                  alignment: Alignment.topLeft,
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: RoundButton(
+                      icon: CupertinoIcons.back,
+                      label: MaterialLocalizations.of(context).backButtonTooltip,
+                      onPhoto: true,
+                      onPressed: () => context.go('/onboarding/welcome'),
+                    ),
+                  ),
+                ),
+              ),
+            ]),
+          ));
+        }),
+      );
 
-              if (!_showEmail) ...[
-                _SocialButton(
-                  icon: Icons.apple,
-                  label: AppLocalizations.of(context).authApple,
-                  onPressed: _loading ? null : _signInApple,
-                ),
-                const SizedBox(height: 12),
-                _SocialButton(
-                  icon: Icons.g_mobiledata_rounded,
-                  label: AppLocalizations.of(context).authGoogle,
-                  onPressed: _loading ? null : _signInGoogle,
-                ),
-                const SizedBox(height: 12),
-                TextButton(
-                  onPressed: _loading ? null : () => setState(() => _showEmail = true),
-                  child: Text(AppLocalizations.of(context).authEmail),
-                ),
-              ] else ...[
-                TextField(
-                  controller: _emailController,
-                  decoration: const InputDecoration(hintText: 'Email'),
-                  keyboardType: TextInputType.emailAddress,
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: _passwordController,
-                  decoration: const InputDecoration(hintText: 'Password'),
-                  obscureText: true,
-                ),
-                const SizedBox(height: 12),
-                ElevatedButton(
-                  onPressed: _loading ? null : _signInEmail,
-                  child: _loading
-                      ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: AppColors.ink,
-                          ),
-                        )
-                      : Text(_creatingAccount ? 'Create account' : 'Sign in'),
-                ),
-                TextButton(
-                  onPressed: () => setState(() => _creatingAccount = !_creatingAccount),
-                  child: Text(_creatingAccount ? 'I already have an account' : 'New to Tekto? Create an account'),
-                ),
-                TextButton(
-                  onPressed: () => setState(() => _showEmail = false),
-                  child: const Text('← Back'),
-                ),
-              ],
-              const SizedBox(height: 32),
+  Widget _email(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final typed = _passwordController.text.length;
+    final short = _creatingAccount && typed > 0 && typed < _minPassword;
+    return Scaffold(
+      appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(CupertinoIcons.back),
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+          onPressed: () => setState(() {
+            _showEmail = false;
+            _error = null;
+          }),
+        ),
+      ),
+      body: SafeArea(
+        top: false,
+        child: AutofillGroup(
+          child: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 24), children: [
+            Semantics(
+              header: true,
+              child: Text(_creatingAccount ? l.authCreateTitle : l.authSignInTitle, style: context.t.headlineLarge),
+            ),
+            const SizedBox(height: 24),
+            Text(l.authEmailLabel, style: context.t.labelLarge),
+            const SizedBox(height: 6),
+            TextField(
+              controller: _emailController,
+              decoration: const InputDecoration(hintText: 'name@example.com'),
+              keyboardType: TextInputType.emailAddress,
+              autofillHints: const [AutofillHints.email],
+              textInputAction: TextInputAction.next,
+              autocorrect: false,
+            ),
+            const SizedBox(height: 16),
+            Text(l.authPasswordLabel, style: context.t.labelLarge),
+            const SizedBox(height: 6),
+            TextField(
+              controller: _passwordController,
+              obscureText: true,
+              autofillHints: [_creatingAccount ? AutofillHints.newPassword : AutofillHints.password],
+              onChanged: (_) => setState(() {}),
+              onSubmitted: (_) => _loading ? null : _signInEmail(),
+            ),
+            if (_creatingAccount) ...[
+              const SizedBox(height: 6),
+              Text(short ? l.authPasswordShort(typed) : l.authPasswordRule,
+                  style: context.t.bodySmall!.copyWith(color: short ? context.c.bad : null)),
             ],
-          ),
+            const SizedBox(height: 20),
+            if (_notice case final notice?) ...[
+              Semantics(
+                  liveRegion: true, child: Text(notice, textAlign: TextAlign.center, style: context.t.bodyMedium)),
+              const SizedBox(height: 12),
+            ],
+            if (_error != null) ...[_errorText(context), const SizedBox(height: 12)],
+            ElevatedButton(
+              onPressed: _loading ? null : _signInEmail,
+              child: _loading
+                  ? SizedBox.square(
+                      dimension: 20, child: CircularProgressIndicator(strokeWidth: 2, color: context.c.text2))
+                  : Text(_creatingAccount ? l.authCreate : l.authSignIn),
+            ),
+            const SizedBox(height: 6),
+            TextButton(
+              onPressed: () => setState(() {
+                _creatingAccount = !_creatingAccount;
+                _error = null;
+              }),
+              child: Text(_creatingAccount ? l.authHaveAccount : l.authNew),
+            ),
+          ]),
         ),
       ),
     );
   }
-}
-
-class _SocialButton extends StatelessWidget {
-  const _SocialButton({
-    required this.icon,
-    required this.label,
-    required this.onPressed,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) => ElevatedButton.icon(
-        icon: Icon(icon),
-        label: Text(label),
-        onPressed: onPressed,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.deep,
-          foregroundColor: AppColors.frost,
-        ),
-      );
 }

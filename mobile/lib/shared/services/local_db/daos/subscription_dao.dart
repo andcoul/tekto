@@ -14,8 +14,7 @@ class SubscriptionDao extends DatabaseAccessor<AppDatabase> with _$SubscriptionD
   Stream<Subscription?> watchForUser(String userId) =>
       (select(subscriptions)..where((s) => s.userId.equals(userId))).watchSingleOrNull();
 
-  Future<void> upsert(SubscriptionsCompanion sub) =>
-      into(subscriptions).insertOnConflictUpdate(sub);
+  Future<void> upsert(SubscriptionsCompanion sub) => into(subscriptions).insertOnConflictUpdate(sub);
 
   /// data-model rule: `tier == 'pro' AND (current_period_ends_at > now() OR
   /// (is_trial AND trial_ends_at > now()))`.

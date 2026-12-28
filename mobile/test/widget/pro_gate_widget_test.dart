@@ -26,7 +26,8 @@ Future<List<PaywallFeature>> pump(WidgetTester tester, {required bool pro, requi
       entitlementProvider.overrideWith(
           (ref) => Stream.value(pro ? const EntitlementState(isPro: true, isTrial: false) : EntitlementState.free)),
       workoutControllerProvider.overrideWith(() => _Workout(workoutActive)),
-      proOffersProvider.overrideWith((ref) async => const [ProOffer(isAnnual: true, priceString: '79,99 €', price: 79.99)]),
+      proOffersProvider
+          .overrideWith((ref) async => const [ProOffer(isAnnual: true, priceString: '79,99 €', price: 79.99)]),
       isOnlineProvider.overrideWith((ref) => Stream.value(true)),
       proPurchaseProvider.overrideWithValue((_) async {}),
       proRestoreProvider.overrideWithValue(() async {}),
@@ -60,7 +61,8 @@ void main() {
     expect(fullScreen, isEmpty);
   });
 
-  testWidgets('free during a workout: bottom-sheet paywall, workout still visible, no full-screen paywall', (tester) async {
+  testWidgets('free during a workout: bottom-sheet paywall, workout still visible, no full-screen paywall',
+      (tester) async {
     final fullScreen = await pump(tester, pro: false, workoutActive: true);
     await tester.tap(find.text('Form check'));
     await tester.pumpAndSettle();

@@ -54,7 +54,7 @@ Deno.test('PPL: 4 days uses all 4 sessions, 3 days push/pull/legs, 1–2 days sw
   const ppl = (days: number) => buildTemplatePlan(TEMPLATES, profile({ goal: 'strength', days_per_week: days }), LIBRARY);
   assertEquals(ppl(4).template_slug, 'intermediate-ppl-4x');
   assertEquals(week1(ppl(4)).length, 4);
-  assertEquals(week1(ppl(3)).map((s) => s.name_en.split(' ')[0]), ['Push', 'Pull', 'Legs']);
+  assertEquals(week1(ppl(3)).map((s) => s.name_en), ['Upper body push', 'Upper body pull', 'Lower body strength']);
   assertEquals(ppl(2).template_slug, 'beginner-full-body-3x');
 });
 

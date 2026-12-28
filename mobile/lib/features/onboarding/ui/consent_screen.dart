@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/l10n/gen/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../shared/widgets/tek.dart';
 import '../domain/onboarding_controller.dart';
 import '../domain/onboarding_gate.dart';
 
@@ -23,46 +24,38 @@ class ConsentScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     return PopScope(
       canPop: false,
-      child: Scaffold(
-        body: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const SizedBox(height: AppSpacing.xl),
-                const Icon(Icons.lock_outline, size: 56, color: AppColors.glacier),
-                const SizedBox(height: AppSpacing.lg),
-                Text(l10n.consentTitle, style: Theme.of(context).textTheme.displayMedium, textAlign: TextAlign.center),
-                const SizedBox(height: AppSpacing.base),
-                Expanded(child: SingleChildScrollView(child: Text(l10n.consentBody))),
-                // FR-038: the privacy policy is linked from onboarding.
-                TextButton(
-                  onPressed: () => launchUrl(Uri.parse(kPrivacyPolicyUrl), mode: LaunchMode.externalApplication),
-                  child: Text(l10n.settingsPrivacyPolicy),
-                ),
-                const SizedBox(height: AppSpacing.base),
-                ElevatedButton(
-                  onPressed: () async {
-                    final now = DateTime.now().toUtc();
-                    ref.read(onboardingControllerProvider.notifier).giveConsent(now);
-                    if (reconsent) {
-                      final client = Supabase.instance.client;
-                      await client.from('users').update({
-                        'consent_at': now.toIso8601String(),
-                        'consent_version': kConsentVersion,
-                      }).eq('id', client.auth.currentUser!.id);
-                      if (context.mounted) context.go('/home');
-                      return;
-                    }
-                    if (context.mounted) context.go('/onboarding/quiz');
-                  },
-                  child: Text(l10n.consentAgree),
-                ),
-              ],
-            ),
+      child: DockedPage(
+        dock: [
+          ElevatedButton(
+            onPressed: () async {
+              final now = DateTime.now().toUtc();
+              ref.read(onboardingControllerProvider.notifier).giveConsent(now);
+              if (reconsent) {
+                final client = Supabase.instance.client;
+                await client.from('users').update({
+                  'consent_at': now.toIso8601String(),
+                  'consent_version': kConsentVersion,
+                }).eq('id', client.auth.currentUser!.id);
+                if (context.mounted) context.go('/home');
+                return;
+              }
+              if (context.mounted) context.go('/onboarding/quiz');
+            },
+            child: Text(l10n.consentAgree),
           ),
-        ),
+          // FR-038: the privacy policy is linked from onboarding.
+          TextButton(
+            onPressed: () => launchUrl(Uri.parse(kPrivacyPolicyUrl), mode: LaunchMode.externalApplication),
+            child: Text(l10n.settingsPrivacyPolicy),
+          ),
+        ],
+        padding: const EdgeInsets.fromLTRB(20, 48, 20, 24),
+        gap: 16,
+        children: [
+          Align(alignment: Alignment.centerLeft, child: Icon(CupertinoIcons.lock, size: 44, color: context.c.text)),
+          Semantics(header: true, child: Text(l10n.consentTitle, style: context.t.headlineLarge)),
+          Text(l10n.consentBody, style: context.t.bodyLarge),
+        ],
       ),
     );
   }

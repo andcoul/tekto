@@ -35,7 +35,8 @@ Extends Supabase Auth `auth.users`. Stores application-level profile data.
 | `equipment` | text[] | NOT NULL, CHECK vocabulary (014, 015) | Subset of `barbell \| dumbbell \| cable \| machine \| bands \| pull_up_bar \| dip_station \| bench \| smith_machine \| trap_bar \| suspension \| bodyweight`; always contains `bodyweight`; "Gym" in the quiz selects all (FR-001, 2026-11-20) |
 | `limitations` | text[] | nullable | Tags from a fixed vocabulary: `knee \| lower_back \| shoulder \| wrist \| elbow \| hip \| ankle \| neck` |
 | `limitations_note` | text | nullable | Optional free text; shown to the coach, not used for filtering |
-| `strength_estimates` | jsonb | nullable | Optional strength check: `{ "squat": {"weight_kg", "reps"}, "bench_press": {…}, "deadlift": {…} }`; null when skipped (conservative defaults apply) |
+| `strength_estimates` | jsonb | nullable | Optional strength check: `{ "<lift or exercise slug>": {"weight_kg", "reps"} }`; the keys `squat`, `bench_press`, `deadlift` stay valid (FR-056); null when skipped (conservative defaults apply) |
+| `training_days` | smallint[] | nullable, 1–6 distinct values of 1–7 | Exact weekdays, 1 = Monday (FR-055; migration 017). `days_per_week` stays equal to its length; null for accounts created before 017 |
 | `language` | enum | NOT NULL, default `en` | `en \| fr`; chosen at onboarding (defaults to device locale) |
 | `unit` | enum | NOT NULL, default `kg` | `kg \| lb` |
 | `timezone` | text | NOT NULL, default `'UTC'` | IANA zone from the device at onboarding; updated on change. Drives the training-week boundary. |
@@ -72,7 +73,7 @@ Master library of all filmed exercises. Read-only for users; managed by content 
 | `common_mistakes_en` | text[] | NOT NULL | |
 | `common_mistakes_fr` | text[] | NOT NULL | |
 | `video_front_url` | text | NOT NULL | Cloudflare Stream URL (front angle) |
-| `video_side_url` | text | nullable | Second-angle video; required (validator, production) for the 8 form-check lifts and their variants (FR-014, `SECOND_ANGLE_FAMILIES` in `validate.js`) |
+| `video_side_url` | text | nullable | Second-angle video; required in production when `form_check_lift_key` is set, optional otherwise (FR-014; enforced by `validate.js`, T216) |
 | `video_duration_sec` | int | NOT NULL, CHECK 4–15 (014) | The clip's real length, written by `content/videos/ingest.js`; each clip shows at least one complete rep (FR-014) |
 | `captions_en_url` | text | NOT NULL | WebVTT caption track (English) |
 | `captions_fr_url` | text | NOT NULL | WebVTT caption track (French) |
@@ -111,6 +112,8 @@ A complete 4–12 week training program belonging to a user. A user may have mul
 | `source` | enum | NOT NULL | `ai \| template \| template_fallback` |
 | `template_slug` | text | nullable | Set when `source` is `template` or `template_fallback` |
 | `rationale_en` | text | nullable | Why the plan fits (FR-044): from the model for `ai`, from the template for `template` / `template_fallback` |
+| `phases` | jsonb | NOT NULL, default `[]` | `[{ "key": "find"\|"build"\|"push"\|"deload", "from_week", "to_week" }]` (FR-057; migration 017) |
+| `targets` | jsonb | NOT NULL, default `[]` | `[{ "exercise_slug", "now_kg", "low_kg", "high_kg" }]`, estimated one-rep max (FR-057) |
 | `rationale_fr` | text | nullable | |
 | `generation_prompt_hash` | text | nullable | For dedup / debugging |
 | `adaptation_log` | jsonb | nullable | Array of adaptation events `[{week, sessions_scheduled, sessions_completed, changes, summary_en, summary_fr}]` |
@@ -171,6 +174,7 @@ An ordered exercise slot within a session, with prescribed sets/reps/rest/RPE.
 | `suggested_weight_kg` | numeric(5,2) | nullable | Pre-filled from history or estimate |
 | `notes_en` | text | nullable | Technique reminder for this slot |
 | `notes_fr` | text | nullable | |
+| `reason_en` / `reason_fr` | text | nullable | Why the exercise is in the plan (FR-058; migration 017); null for older plans |
 
 **Validation rules**:
 - `reps_min ≤ reps_max`.
@@ -333,7 +337,7 @@ Tracks the user's current subscription state, synced from RevenueCat webhooks.
 | `store` | enum | nullable | `app_store \| google_play` |
 | `revenuecat_customer_id` | text | nullable | RevenueCat customer ID |
 | `product_id` | text | nullable | Store product identifier |
-| `is_trial` | bool | NOT NULL, default false | Currently in 7-day trial |
+| `is_trial` | bool | NOT NULL, default false | Currently in 14-day trial |
 | `trial_started_at` | timestamptz | nullable | First trial start; set once by the webhook and kept after the trial ends (Gate 2 trial start rate; migration 007) |
 | `trial_converted_at` | timestamptz | nullable | First trial conversion to paid; kept (trial-to-paid; migration 007) |
 | `trial_ends_at` | timestamptz | nullable | |
@@ -490,7 +494,7 @@ coach_response_cache ── standalone system table (no user FK)
 
 | Table | Key fields | Rules |
 |---|---|---|
-| `users` (new columns) | `username` text UNIQUE (3–20, `[a-z0-9_.]`), `invite_code` text UNIQUE, `share_workouts` bool DEFAULT false (opt-in, Constitution II), `focus_muscles` text[] (≤ 2, FR-052 vocabulary) | username set on first visit to Friends |
+| `users` (new columns) | `username` text UNIQUE (3–20, `[a-z0-9_.]`), `invite_code` text UNIQUE, `share_workouts` bool DEFAULT false (opt-in, Constitution II), `focus_muscles` text[] (≤ 3 since migration 017, FR-052 vocabulary) | username set on first visit to Friends |
 | `friendships` | `id`, `requester_id`, `addressee_id`, `status` (`pending` \| `accepted` \| `blocked`), `created_at` | one row per pair; RLS: either party reads; addressee accepts; either deletes |
 | `workout_logs` (new column) | `hidden_from_feed` bool DEFAULT false | |
 | `workout_reactions` | PK (`workout_log_id`, `user_id`), `emoji` CHECK in (💪, 🔥, 👏) | only friends of the owner may react (RLS via `are_friends()`) |

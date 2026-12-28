@@ -38,7 +38,8 @@ CoachMessageModel _message(Map<String, dynamic> change, {bool applied = false}) 
       createdAt: DateTime(2026, 11, 16),
     );
 
-Future<void> _pump(WidgetTester tester, CoachMessageModel message, {String unit = 'kg', Locale locale = const Locale('en')}) async {
+Future<void> _pump(WidgetTester tester, CoachMessageModel message,
+    {String unit = 'kg', Locale locale = const Locale('en')}) async {
   final db = AppDatabase.forTesting(NativeDatabase.memory());
   addTearDown(db.close);
   for (final (slug, en, fr) in [
@@ -76,11 +77,13 @@ Future<void> _pump(WidgetTester tester, CoachMessageModel message, {String unit 
 
 void main() {
   testWidgets('exercise swap: old → new by name, with the reason', (tester) async {
-    await _pump(tester, _message(_change('exercise_swap', {
-      'plan_exercise_id': 'pe-1',
-      'old_exercise_slug': 'barbell-back-squat',
-      'new_exercise_slug': 'leg-press',
-    })));
+    await _pump(
+        tester,
+        _message(_change('exercise_swap', {
+          'plan_exercise_id': 'pe-1',
+          'old_exercise_slug': 'barbell-back-squat',
+          'new_exercise_slug': 'leg-press',
+        })));
     expect(find.text('Swap Barbell back squat → Leg press'), findsOneWidget);
     expect(find.text('Easier on the knees.'), findsOneWidget);
     expect(find.text('Apply change'), findsOneWidget);
@@ -116,12 +119,16 @@ void main() {
   });
 
   testWidgets('weight only', (tester) async {
-    await _pump(tester, _message(_change('weight_adjustment', {'old_exercise_slug': 'leg-press', 'new_weight_kg': 60})));
+    await _pump(
+        tester, _message(_change('weight_adjustment', {'old_exercise_slug': 'leg-press', 'new_weight_kg': 60})));
     expect(find.text('Leg press: 60 kg'), findsOneWidget);
   });
 
   testWidgets('reps only', (tester) async {
-    await _pump(tester, _message(_change('weight_adjustment', {'old_exercise_slug': 'leg-press', 'new_reps_min': 12, 'new_reps_max': 15})));
+    await _pump(
+        tester,
+        _message(
+            _change('weight_adjustment', {'old_exercise_slug': 'leg-press', 'new_reps_min': 12, 'new_reps_max': 15})));
     expect(find.text('Leg press: 12–15 reps'), findsOneWidget);
   });
 
@@ -143,7 +150,8 @@ void main() {
   });
 
   testWidgets('an unknown slug falls back to the slug itself', (tester) async {
-    await _pump(tester, _message(_change('exercise_swap', {'old_exercise_slug': 'mystery-move', 'new_exercise_slug': 'leg-press'})));
+    await _pump(tester,
+        _message(_change('exercise_swap', {'old_exercise_slug': 'mystery-move', 'new_exercise_slug': 'leg-press'})));
     expect(find.text('Swap mystery-move → Leg press'), findsOneWidget);
   });
 }

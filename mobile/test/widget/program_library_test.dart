@@ -89,9 +89,9 @@ void main() {
 
   testWidgets('the library lists the programs and a filter narrows them', (tester) async {
     await _pump(tester, _FakeApi(_catalog()));
-    expect(find.text('Pick a classic'), findsOneWidget);
+    expect(find.text('Find your next plan'), findsOneWidget);
     expect(find.text('Bro split'), findsOneWidget);
-    await tester.tap(find.widgetWithText(ChoiceChip, '3 days'));
+    await tester.tap(find.byKey(const ValueKey('program-filter-three')));
     await tester.pumpAndSettle();
     expect(find.text('Bro split'), findsNothing);
     expect(find.text('Strength 5 × 5'), findsOneWidget);

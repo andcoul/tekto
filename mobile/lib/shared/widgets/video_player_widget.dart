@@ -1,12 +1,14 @@
-import 'dart:convert';
 import 'dart:io';
 
-import 'package:chewie/chewie.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../core/l10n/gen/app_localizations.dart';
 import '../../core/theme/app_theme.dart';
+import 'bundled_clip.dart';
+import 'photo_focus.dart';
+import 'tek.dart';
 
 enum VideoSourceKind { local, remote, proRequired, unavailable }
 
@@ -51,10 +53,12 @@ String? captionSourceFor(
   return tracks[language] ?? tracks['en'];
 }
 
-/// Looping exercise video with WebVTT captions (FR-014, FR-035).
+/// Looping exercise video with WebVTT captions (FR-014, FR-035), as wide as the screen and melting
+/// into it at the bottom. It fills its parent unless [height] is set.
 ///
-/// Captions are shown by default (Flutter exposes no OS caption preference); the player's
-/// CC control turns them off.
+/// The exercise photo ([posterSlug]) shows until the video plays, and behind any notice, so the
+/// area is never blank. A tap pauses and resumes. Captions are on by default (Flutter exposes no
+/// OS caption preference); the CC button turns them off.
 class VideoPlayerWidget extends StatefulWidget {
   const VideoPlayerWidget({
     super.key,
@@ -64,9 +68,13 @@ class VideoPlayerWidget extends StatefulWidget {
     this.remoteUrl,
     this.remoteCaptions = const {},
     this.localCaptions = const {},
-    this.aspectRatio = 16 / 9,
-    this.autoPlay = true,
-    this.looping = true,
+    this.posterSlug,
+    this.height,
+    this.showCaptions = true,
+    this.topInset = 0,
+    this.bottomInset = 0,
+    this.whole = false,
+    this.onExpand,
   });
 
   final bool isPro;
@@ -79,18 +87,32 @@ class VideoPlayerWidget extends StatefulWidget {
 
   /// Downloaded caption file paths keyed by language code.
   final Map<String, String> localCaptions;
-  final double aspectRatio;
-  final bool autoPlay;
-  final bool looping;
+  final String? posterSlug;
+  final double? height;
+
+  /// False while other controls cover the clip.
+  final bool showCaptions;
+
+  /// Space kept clear for bars drawn over the top and controls over the bottom.
+  final double topInset, bottomInset;
+
+  /// Always shows the complete movement, for a short player. No captions: the page lists the same
+  /// cues below, and the full-screen clip has them.
+  final bool whole;
+
+  /// Opens the clip full screen; adds the button for it.
+  final VoidCallback? onExpand;
 
   @override
-  State<VideoPlayerWidget> createState() => _VideoPlayerWidgetState();
+  State<VideoPlayerWidget> createState() => VideoPlayerWidgetState();
 }
 
-class _VideoPlayerWidgetState extends State<VideoPlayerWidget> {
+class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
   VideoPlayerController? _controller;
-  ChewieController? _chewieController;
+  bool _ready = false;
   bool _error = false;
+  bool _captions = true;
+  bool _hasCaptions = false;
   String? _initializedFor;
 
   VideoSource get _source => resolveVideoSource(
@@ -125,36 +147,27 @@ class _VideoPlayerWidgetState extends State<VideoPlayerWidget> {
   }
 
   Future<void> _initialize(VideoSource source, String language) async {
+    // Reduce Motion: the first frame shows and a tap plays it.
+    final still = MediaQuery.disableAnimationsOf(context);
     try {
       final controller = source.kind == VideoSourceKind.local
           ? VideoPlayerController.file(File(source.location!))
           : VideoPlayerController.networkUrl(Uri.parse(source.location!));
       _controller = controller;
       await controller.initialize();
-
-      final captionLocation = captionSourceFor(
-        source.kind,
-        language,
-        remote: widget.remoteCaptions,
-        local: widget.localCaptions,
-      );
-      final subtitles = captionLocation == null ? null : await _loadSubtitles(source.kind, captionLocation);
-
+      await controller.setVolume(0);
+      await controller.setLooping(true);
+      if (!still) await controller.play();
       if (!mounted || _controller != controller) return;
-      setState(() {
-        _chewieController = ChewieController(
-          videoPlayerController: controller,
-          autoPlay: widget.autoPlay,
-          looping: widget.looping,
-          aspectRatio: widget.aspectRatio,
-          showControls: true,
-          allowMuting: true,
-          allowFullScreen: true,
-          showOptions: false,
-          subtitle: subtitles,
-          showSubtitles: subtitles != null,
-        );
-      });
+      setState(() => _ready = true);
+
+      final location =
+          captionSourceFor(source.kind, language, remote: widget.remoteCaptions, local: widget.localCaptions);
+      if (location == null) return;
+      final captions = await _loadCaptions(source.kind, location);
+      if (captions == null || !mounted || _controller != controller) return;
+      await controller.setClosedCaptionFile(Future.value(captions));
+      if (mounted) setState(() => _hasCaptions = true);
     } on Object {
       // Any player failure (including platform Errors) shows the error state; it never
       // breaks the workout (Constitution I).
@@ -163,37 +176,23 @@ class _VideoPlayerWidgetState extends State<VideoPlayerWidget> {
   }
 
   /// Loads a WebVTT track; a missing or unreadable track never blocks the video.
-  static Future<Subtitles?> _loadSubtitles(VideoSourceKind kind, String location) async {
+  static Future<ClosedCaptionFile?> _loadCaptions(VideoSourceKind kind, String location) async {
     try {
       final contents = kind == VideoSourceKind.local
           ? await File(location).readAsString()
-          : await _httpGetString(Uri.parse(location));
-      final captions = WebVTTCaptionFile(contents).captions;
-      return Subtitles([
-        for (final c in captions) Subtitle(index: c.number, start: c.start, end: c.end, text: c.text),
-      ]);
-    } on Exception {
+          : (await Dio().get<String>(location, options: Options(responseType: ResponseType.plain))).data ?? '';
+      return WebVTTCaptionFile(contents);
+    } on Object {
       return null;
     }
   }
 
-  static Future<String> _httpGetString(Uri uri) async {
-    final client = HttpClient();
-    try {
-      final response = await (await client.getUrl(uri)).close();
-      if (response.statusCode != 200) throw HttpException('HTTP ${response.statusCode}', uri: uri);
-      return await response.transform(utf8.decoder).join();
-    } finally {
-      client.close();
-    }
-  }
-
   void _disposePlayer() {
-    _chewieController?.dispose();
     _controller?.dispose();
-    _chewieController = null;
     _controller = null;
+    _ready = false;
     _error = false;
+    _hasCaptions = false;
   }
 
   @override
@@ -202,55 +201,115 @@ class _VideoPlayerWidgetState extends State<VideoPlayerWidget> {
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    switch (_source.kind) {
-      case VideoSourceKind.proRequired:
-        return _Placeholder(
-            aspectRatio: widget.aspectRatio, icon: Icons.lock_outline, text: l10n.libraryOfflineProRequired);
-      case VideoSourceKind.unavailable:
-        return _Placeholder(
-            aspectRatio: widget.aspectRatio, icon: Icons.play_circle_outline, text: l10n.libraryVideoUnavailable);
-      case VideoSourceKind.local:
-      case VideoSourceKind.remote:
-        break;
-    }
-
-    if (_error) {
-      return _Placeholder(
-          aspectRatio: widget.aspectRatio, icon: Icons.play_circle_outline, text: l10n.libraryVideoUnavailable);
-    }
-    if (_chewieController == null) {
-      return AspectRatio(
-        aspectRatio: widget.aspectRatio,
-        child: const Center(child: CircularProgressIndicator(color: AppColors.glacier)),
-      );
-    }
-    return AspectRatio(aspectRatio: widget.aspectRatio, child: Chewie(controller: _chewieController!));
+  /// Pauses or resumes.
+  void toggle() {
+    final v = _controller;
+    if (v == null) return;
+    setState(() => v.value.isPlaying ? v.pause() : v.play());
   }
-}
-
-/// Inline placeholder — never a modal, so the workout around it stays usable.
-class _Placeholder extends StatelessWidget {
-  const _Placeholder({required this.aspectRatio, required this.icon, required this.text});
-  final double aspectRatio;
-  final IconData icon;
-  final String text;
 
   @override
   Widget build(BuildContext context) {
-    return AspectRatio(
-      aspectRatio: aspectRatio,
-      child: Container(
-        color: AppColors.deep,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, color: AppColors.mist, size: 32),
-            const SizedBox(height: 8),
-            Text(text, style: const TextStyle(color: AppColors.mist, fontSize: 14), textAlign: TextAlign.center),
-          ],
+    final l = AppLocalizations.of(context);
+    final notice = switch (_source.kind) {
+      VideoSourceKind.proRequired => l.libraryOfflineProRequired,
+      VideoSourceKind.unavailable => l.libraryVideoUnavailable,
+      _ when _error => l.libraryVideoUnavailable,
+      _ => null,
+    };
+    final v = _controller;
+    final playing = _ready && v != null && notice == null;
+
+    final captions = widget.showCaptions && _captions && !widget.whole;
+    return ClipRect(
+      child: SizedBox(
+        height: widget.height,
+        width: double.infinity,
+        child: DecoratedBox(
+          // The gym's dark blue, so a narrow clip has no visible edge.
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              stops: [0.8, 1],
+              colors: [Color(0xFF060C13), heroDark],
+            ),
+          ),
+          child: Stack(fit: StackFit.expand, children: [
+            if (playing)
+              Semantics(
+                button: true,
+                label: v.value.isPlaying ? l.videoPause : l.videoPlay,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: toggle,
+                  child: ClipFrame(
+                    slug: widget.posterSlug,
+                    aspect: v.value.aspectRatio,
+                    whole: widget.whole,
+                    top: widget.topInset,
+                    // The caption gets its own strip, so it does not cover the movement.
+                    bottom: widget.bottomInset + (_hasCaptions && captions ? 58 : 0),
+                    child: VideoPlayer(v),
+                  ),
+                ),
+              )
+            else if (widget.posterSlug case final slug?)
+              ClipFrame(
+                slug: null,
+                aspect: 3 / 4,
+                whole: widget.whole,
+                top: widget.whole ? widget.topInset : 0,
+                child: FocusPhoto(ExercisePhoto.asset(slug), fallback: (_) => const SizedBox()),
+              ),
+            if (playing && !v.value.isPlaying)
+              const IgnorePointer(
+                child: Center(child: Icon(CupertinoIcons.play_circle_fill, size: 56, color: Colors.white)),
+              ),
+            Positioned(
+              // Clear of the captions button.
+              left: notice == null ? 40 : 0,
+              right: notice == null ? 40 : 0,
+              // Under the top bar while other controls cover the lower part.
+              top: widget.showCaptions ? null : widget.topInset - 14,
+              bottom: widget.showCaptions ? widget.bottomInset - (notice == null ? 16 : 0) : null,
+              child: IgnorePointer(
+                child: Center(
+                  child: notice != null
+                      ? ClipCaption(text: notice)
+                      : playing && captions
+                          ? ValueListenableBuilder<VideoPlayerValue>(
+                              valueListenable: v, builder: (_, value, __) => ClipCaption(text: value.caption.text))
+                          : const SizedBox.shrink(),
+                ),
+              ),
+            ),
+            if (widget.onExpand != null && notice == null)
+              Positioned(
+                bottom: widget.bottomInset + 6,
+                left: 8,
+                child: RoundButton(
+                  icon: CupertinoIcons.arrow_up_left_arrow_down_right,
+                  label: l.workoutVideoFull,
+                  onPhoto: true,
+                  onPressed: () {
+                    v?.pause();
+                    widget.onExpand!();
+                  },
+                ),
+              ),
+            if (playing && _hasCaptions && widget.showCaptions && !widget.whole)
+              Positioned(
+                bottom: widget.bottomInset + 6,
+                right: 8,
+                child: RoundButton(
+                  icon: _captions ? CupertinoIcons.captions_bubble_fill : CupertinoIcons.captions_bubble,
+                  label: _captions ? l.videoCaptionsOff : l.videoCaptionsOn,
+                  onPhoto: true,
+                  onPressed: () => setState(() => _captions = !_captions),
+                ),
+              ),
+          ]),
         ),
       ),
     );

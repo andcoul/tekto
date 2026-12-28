@@ -18,8 +18,12 @@ Future<void> pump(WidgetTester tester, {Locale locale = const Locale('en')}) asy
     child: MaterialApp.router(
       routerConfig: router,
       locale: locale,
-      localizationsDelegates: const [AppLocalizations.delegate, GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate
+      ],
       supportedLocales: AppLocalizations.supportedLocales,
     ),
   ));
@@ -51,7 +55,7 @@ void main() {
     expect(find.text('Commencer'), findsOneWidget);
   });
 
-  for (final label in ['Get started', 'Skip']) {
+  for (final label in ['Get started', 'I have an account']) {
     testWidgets('"$label" leads to sign-in', (tester) async {
       await pump(tester);
       await tester.tap(find.text(label));

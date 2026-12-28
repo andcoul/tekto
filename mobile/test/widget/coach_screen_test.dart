@@ -44,7 +44,8 @@ void main() {
     await h.ask(tester, 'Explain RPE');
     await tester.pumpAndSettle();
 
-    expect(find.text('The coach is temporarily unavailable. Your plan still works — try again in a moment.'), findsOneWidget);
+    expect(find.text('The coach is temporarily unavailable. Your plan still works — try again in a moment.'),
+        findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(find.text('Explain RPE'), findsOneWidget); // the user's bubble stays
   });
@@ -61,7 +62,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('RPE is a'), findsNothing);
-    expect(find.text('The coach is temporarily unavailable. Your plan still works — try again in a moment.'), findsOneWidget);
+    expect(find.text('The coach is temporarily unavailable. Your plan still works — try again in a moment.'),
+        findsOneWidget);
   });
 
   testWidgets('free users see their remaining questions from the start', (tester) async {
@@ -78,5 +80,16 @@ void main() {
     final h = CoachHarness();
     await h.pump(tester, locale: const Locale('fr'));
     expect(find.text('Ask your coach…'), findsNothing);
+  });
+
+  testWidgets('an empty chat offers starter questions; one tap asks it, then they go', (tester) async {
+    final h = CoachHarness();
+    await h.pump(tester);
+    await tester.tap(find.text('Explain my plan'));
+    await tester.pump();
+    expect(find.text('Explain my plan'), findsOneWidget); // now the user's message
+    expect(find.text('Make this week lighter'), findsNothing);
+    await h.api.events.close();
+    await tester.pumpAndSettle();
   });
 }

@@ -31,6 +31,33 @@ const SECOND_ANGLE_SLUGS = new Set(Object.values(SECOND_ANGLE_FAMILIES).flat());
  * @returns {{ errors: string[], warnings: string[], exercises: Array<object> }}
  *   `exercises` is the list to seed: in dev, variation links to unknown slugs are cleared.
  */
+export const REVIEW_SOURCES = ['generated', 'filmed'];
+export const REVIEW_STATUSES = ['passed', 'needs_fix'];
+
+// T141: `video_review` = { source: generated | filmed, status: passed | needs_fix, reviewed_by, reviewed_on: YYYY-MM-DD,
+//   attempts (T211: generated clips reviewed so far, ≥ 1), clip_sha (hash of the last reviewed file) }.
+function reviewProblems(e) {
+  const r = e.video_review;
+  if (r == null) return [];
+  const problems = [];
+  if (!REVIEW_SOURCES.includes(r.source)) problems.push('source');
+  if (!REVIEW_STATUSES.includes(r.status)) problems.push('status');
+  if (typeof r.reviewed_by !== 'string' || !r.reviewed_by.trim()) problems.push('reviewed_by');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(r.reviewed_on ?? '')) problems.push('reviewed_on');
+  if (r.attempts !== undefined && !(Number.isInteger(r.attempts) && r.attempts >= 1)) problems.push('attempts');
+  return problems.length ? [`${e.slug}: video_review has an invalid ${problems.join(', ')}`] : [];
+}
+
+/** FR-014 (Clarification 2026-12-01): a clip still failing review after this many generations is not regenerated again. */
+export const MAX_GENERATION_ATTEMPTS = 3;
+
+/** Slugs whose clip failed MAX_GENERATION_ATTEMPTS generations: replace the exercise (T212). */
+export function exercisesToReplace(exercises) {
+  return exercises
+    .filter((e) => e.video_review?.status === 'needs_fix' && (e.video_review.attempts ?? 1) >= MAX_GENERATION_ATTEMPTS)
+    .map((e) => e.slug);
+}
+
 export function validateExercises(exercises, { production, captionExists }) {
   const errors = [];
   const warnings = [];
@@ -45,6 +72,13 @@ export function validateExercises(exercises, { production, captionExists }) {
     if (!e.video_front_url) errors.push(`VIDEO_GATE: ${e.slug} has no video_front_url`);
     if (!(e.video_duration_sec >= 4 && e.video_duration_sec <= 15)) {
       errors.push(`${e.slug}: video_duration_sec must be 4–15`);
+    }
+    reviewProblems(e).forEach((m) => errors.push(m));
+    const review = e.video_review;
+    if (!review) (production ? errors : warnings).push(`${e.slug}: no human form review recorded (T141, Constitution IV)`);
+    else if (review.status === 'needs_fix') (production ? errors : warnings).push(`${e.slug}: clip needs a fix after human review (T141)`);
+    if (review?.status === 'needs_fix' && (review.attempts ?? 1) >= MAX_GENERATION_ATTEMPTS) {
+      warnings.push(`REPLACE: ${e.slug} failed review after ${review.attempts} generations; replace it with another exercise for the same primary muscle and equipment (FR-014, T212)`);
     }
     const equipment = e.equipment ?? [];
     if (!equipment.length) errors.push(`${e.slug}: no equipment (use ['bodyweight'] for none)`);

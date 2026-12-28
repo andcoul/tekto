@@ -7,14 +7,18 @@ import 'package:tekto/core/di/providers.dart';
 import 'package:tekto/core/l10n/gen/app_localizations.dart';
 import 'package:tekto/features/subscription/domain/pro_offers.dart';
 import 'package:tekto/features/subscription/ui/paywall_screen.dart';
+import 'package:tekto/shared/widgets/tek.dart';
 
 const storePrices = [
   ProOffer(isAnnual: true, priceString: '79,99 €', price: 79.99),
   ProOffer(isAnnual: false, priceString: '12,99 €', price: 12.99),
 ];
 
-Future<List<ProOffer>> pump(WidgetTester tester, {List<ProOffer>? offers = storePrices, bool online = true,
-    PaywallFeature feature = PaywallFeature.coach, Future<void> Function()? onPurchase}) async {
+Future<List<ProOffer>> pump(WidgetTester tester,
+    {List<ProOffer>? offers = storePrices,
+    bool online = true,
+    PaywallFeature feature = PaywallFeature.coach,
+    Future<void> Function()? onPurchase}) async {
   final purchased = <ProOffer>[];
   final router = GoRouter(initialLocation: '/home', routes: [
     GoRoute(path: '/home', builder: (_, __) => const Scaffold(body: Text('HOME'))),
@@ -41,25 +45,26 @@ Future<List<ProOffer>> pump(WidgetTester tester, {List<ProOffer>? offers = store
   return purchased;
 }
 
-Finder trialButton() => find.widgetWithText(ElevatedButton, 'Start 7-day free trial');
+Finder trialButton() => find.widgetWithText(ElevatedButton, 'Start 14-day free trial');
 
 void main() {
   testWidgets('Restore purchases and cancel-anytime are always visible (offers, no offers, offline)', (tester) async {
     for (final (offers, online) in [(storePrices, true), (null, true), (storePrices, false)]) {
       await pump(tester, offers: offers, online: online);
       expect(find.text('Restore purchases'), findsOneWidget, reason: 'offers=$offers online=$online');
-      expect(find.text('Cancel anytime'), findsOneWidget, reason: 'offers=$offers online=$online');
+      expect(find.textContaining('Cancel anytime'), findsOneWidget, reason: 'offers=$offers online=$online');
     }
   });
 
-  testWidgets('prices come from the store; annual is selected by default; savings computed from store prices', (tester) async {
+  testWidgets('prices come from the store; annual is selected by default; savings computed from store prices',
+      (tester) async {
     await pump(tester);
-    expect(find.text('79,99 €'), findsOneWidget);
-    expect(find.text('12,99 €'), findsOneWidget);
+    TekOption option(String key) => tester.widget<TekOption>(find.byKey(ValueKey(key)));
+    expect(option('offer-annual').title, contains('79,99 €'));
+    expect(option('offer-monthly').title, contains('12,99 €'));
+    expect([option('offer-annual').selected, option('offer-monthly').selected], [true, false]);
     expect(find.textContaining(r'$'), findsNothing);
-    expect(find.text('Save 49%'), findsOneWidget);
-    final annual = tester.widget<RadioListTile<bool>>(find.byWidgetPredicate((w) => w is RadioListTile<bool> && w.value));
-    expect(annual.groupValue, isTrue);
+    expect(find.textContaining('Save 49%'), findsOneWidget);
   });
 
   testWidgets('starting the trial buys the selected package and closes the paywall', (tester) async {

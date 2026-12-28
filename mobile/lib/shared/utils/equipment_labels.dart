@@ -17,3 +17,11 @@ String equipmentLabel(AppLocalizations l10n, String key) => switch (key) {
       'bodyweight' => l10n.quizEquipmentBodyweight,
       _ => key.replaceAll('_', ' '),
     };
+
+/// "Barbell, Bench"; "Bodyweight" when nothing else is needed.
+String equipmentLabels(List<String> keys, AppLocalizations l10n) {
+  final shown = keys.where((k) => k != 'bodyweight').toList();
+  return [
+    for (final k in shown.isEmpty ? const ['bodyweight'] : shown) equipmentLabel(l10n, k)
+  ].join(', ');
+}

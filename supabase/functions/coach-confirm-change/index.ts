@@ -1,3 +1,4 @@
+import { SWAPPED_REASON } from '../_shared/exercise-reasons.ts';
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { errorResponse, getAuthUser, jsonResponse } from '../_shared/auth.ts';
 import { getDb } from '../_shared/db.ts';
@@ -69,7 +70,7 @@ serve(async (req: Request) => {
       }));
     },
     updatePlanExercise: async (id, patch) => {
-      const { error } = await db.from('plan_exercises').update(patch).eq('id', id);
+      const { error } = await db.from('plan_exercises').update('exercise_slug' in patch ? { ...patch, ...SWAPPED_REASON } : patch).eq('id', id);
       throwOn(error);
     },
     deletePlanExercises: async (ids) => {

@@ -53,7 +53,8 @@ class FormCheckService {
     _pipeline = FormCheckPipeline(liftKey: liftKey, cueEngine: _cueEngine);
     _poseDetector = PoseDetector(options: PoseDetectorOptions(mode: PoseDetectionMode.stream));
 
-    final camera = _cameras.firstWhere((c) => c.lensDirection == CameraLensDirection.back, orElse: () => _cameras.first);
+    final camera =
+        _cameras.firstWhere((c) => c.lensDirection == CameraLensDirection.back, orElse: () => _cameras.first);
     _camera = camera;
     final controller = CameraController(
       camera,

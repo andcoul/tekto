@@ -143,8 +143,7 @@ class _RetryInterceptor extends Interceptor {
     final shouldRetry = retries < _maxRetries &&
         (err.type == DioExceptionType.connectionError ||
             err.type == DioExceptionType.connectionTimeout ||
-            (err.response?.statusCode != null &&
-                err.response!.statusCode! >= 500));
+            (err.response?.statusCode != null && err.response!.statusCode! >= 500));
 
     if (shouldRetry) {
       err.requestOptions.extra['retries'] = retries + 1;

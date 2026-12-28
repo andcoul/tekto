@@ -243,7 +243,7 @@ Common generic questions (e.g., "what does RPE mean?", "how do I do a Romanian d
 
 ### Rationale
 - Cross-platform unified API for App Store StoreKit 2 and Google Play Billing Library 6.
-- Handles 7-day free trial, monthly ($12.99) and annual ($79.99) plans from a single SDK call.
+- Handles the 14-day free trial, monthly ($12.99) and annual ($79.99) plans from a single SDK call.
 - Webhooks to Supabase Edge Function update `subscription` table in real time on purchase/expiry/renewal.
 - Entitlement system enforces Pro feature gating on the mobile side without custom backend logic.
 - Regional pricing configured via App Store Connect and Google Play Console; RevenueCat reflects the store-level prices.
@@ -383,6 +383,7 @@ Two triggers, one idempotent function:
 - 3 days: 3-day template as-is (or the first 3 sessions of the 4-day template).
 - 4 days: 4-day template; 3-day templates add a repeat of session A.
 - 5–7 days: capped at 4 sessions, with a card explaining that Pro builds 5+ day programs (confirmed 2026-11-10; spec FR-002).
+- Pro AI plans: 7 days is capped at 6 sessions before the prompt is built (notice `pro_plan_days_capped`); the validator rejects any week with 7 sessions (2026-12-06; FR-002a, T208–T209).
 
 **3. Adapt to session length:** trim exercises from the end of each session (accessories are ordered last) until `estimated_duration_min ≤ session_length_min`, keeping at least 3 exercises. If 3 exercises still do not fit, reduce sets (minimum 2 per exercise), then rest (minimum 60 s). This guarantees a valid plan down to the 15-minute minimum session length.
 

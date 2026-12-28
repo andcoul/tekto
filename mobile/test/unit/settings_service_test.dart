@@ -13,7 +13,7 @@ import 'package:tekto/shared/services/sync/sync_queue.dart';
 
 class _NoNetwork implements TektoDioClient {
   @override
-  dynamic noSuchMethod(Invocation invocation) => throw StateError('no network in this test');
+  dynamic noSuchMethod(Invocation invocation) => throw Exception('no network in this test');
 }
 
 class _FakeApi implements SettingsApi {
@@ -56,7 +56,12 @@ void main() {
     appliedLocales = [];
     wiped = false;
     await db.into(db.users).insert(UsersCompanion.insert(
-          id: 'u-1', goal: 'muscle', level: 'beginner', daysPerWeek: 3, sessionLengthMin: 45, equipment: '[]',
+          id: 'u-1',
+          goal: 'muscle',
+          level: 'beginner',
+          daysPerWeek: 3,
+          sessionLengthMin: 45,
+          equipment: '[]',
           timezone: const Value('UTC'),
         ));
     service = SettingsService(
@@ -71,7 +76,7 @@ void main() {
 
   tearDown(() async {
     queue.dispose();
-    await db.close();
+    await db.close().timeout(const Duration(seconds: 5), onTimeout: () {});
   });
 
   Future<List<Map<String, dynamic>>> queuedUserUpdates() async => [
@@ -150,5 +155,21 @@ void main() {
     await expectLater(service.deleteAccount(), throwsStateError);
     expect(wiped, isFalse);
     expect(api.calls, ['delete']);
+  });
+
+  test('log out: signs out once everything is sent', () async {
+    expect(await service.logOut(), isTrue);
+    expect(api.calls, ['signOut']);
+  });
+
+  test('log out is refused while changes wait for a connection, so no workout is lost', () async {
+    await service.setUnit('lb');
+    // The queue stops retrying after three tries; the change must still count as unsent.
+    for (var i = 0; i < 5; i++) {
+      expect(await service.logOut(), isFalse, reason: 'try ${i + 1}');
+    }
+    expect(api.calls, isEmpty);
+    expect(await queuedUserUpdates(), hasLength(1), reason: 'the change is still queued');
+    expect(await service.logOut(force: true), isTrue, reason: 'the user chose to log out anyway');
   });
 }

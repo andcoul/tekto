@@ -114,7 +114,7 @@ DROP TABLE IF EXISTS public.exercise_video_downloads;          -- also drops its
 DROP TABLE IF EXISTS public.coach_response_cache;              -- cache data only
 
 CREATE TABLE public.coach_response_cache (
-  id               uuid PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id               uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   language         app_language NOT NULL,
   embedding        vector(384) NOT NULL,                       -- Supabase.ai gte-small
   question_hash    text UNIQUE NOT NULL,                       -- hash of normalized question + language
