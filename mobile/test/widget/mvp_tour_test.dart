@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,6 +17,7 @@ import 'package:tekto/core/theme/app_theme.dart';
 import 'package:tekto/features/coach/ui/coach_screen.dart';
 import 'package:tekto/features/library/domain/exercise_provider.dart';
 import 'package:tekto/features/library/ui/exercise_detail_screen.dart';
+import 'package:tekto/features/onboarding/ui/onboarding_quiz_screen.dart';
 import 'package:tekto/features/onboarding/ui/plan_ready_screen.dart';
 import 'package:tekto/features/plan/domain/adaptation_provider.dart';
 import 'package:tekto/features/plan/domain/plan_provider.dart';
@@ -31,6 +33,7 @@ import 'package:tekto/features/social/ui/friends_screen.dart';
 import 'package:tekto/features/subscription/domain/entitlement_provider.dart';
 import 'package:tekto/features/subscription/domain/pro_offers.dart';
 import 'package:tekto/features/subscription/ui/paywall_screen.dart';
+import 'package:tekto/features/subscription/ui/subscription_settings_screen.dart';
 import 'package:tekto/features/workout/ui/home_screen.dart';
 import 'package:tekto/features/workout/ui/live_workout_screen.dart';
 import 'package:tekto/features/workout/ui/session_preview_screen.dart';
@@ -232,6 +235,35 @@ void main() {
   });
 
   // A layout that does not fit throws, which fails the test.
+  testWidgets('a session exercise is customized from the preview: new sets show at once and are queued',
+      (tester) async {
+    await pump(tester, const SessionPreviewScreen(sessionId: kSessionId), pro: true);
+    await tester.tap(find.byTooltip('Customize Goblet Squat'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('More: Sets'));
+    await tester.pump();
+    await tester.ensureVisible(find.byKey(const ValueKey('session-edit-save')));
+    await tester.tap(find.byKey(const ValueKey('session-edit-save')));
+    await tester.pumpAndSettle();
+    await settle(tester);
+    expect(find.textContaining('3 × 8–10'), findsOneWidget);
+    final q = (await tester.runAsync(() => db.select(db.syncQueueTable).get()))!;
+    expect(q.first.tableName_, 'plan_exercises');
+    await unmount(tester);
+  });
+
+  testWidgets('the customize sheet fits: French, text × 2', (tester) async {
+    await pump(tester, const SessionPreviewScreen(sessionId: kSessionId), locale: const Locale('fr'), text: 2);
+    final button = find.byIcon(CupertinoIcons.slider_horizontal_3).first;
+    await Scrollable.ensureVisible(tester.element(button), alignment: 0.5);
+    await tester.pumpAndSettle();
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('session-edit-save')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await unmount(tester);
+  });
+
   final screens = <String, (Widget Function(), DateTime?)>{
     'home': (() => const HomeScreen(), kWednesday),
     'home, rest day': (() => const HomeScreen(), kThursday),
@@ -247,6 +279,8 @@ void main() {
     'paywall': (() => const PaywallScreen(), null),
     'coach page': (() => const CoachScreen(page: true), null),
     'settings': (() => const SettingsScreen(), null),
+    'training preferences': (() => const OnboardingQuizScreen(editProfile: true), null),
+    'subscription': (() => const SubscriptionSettingsScreen(), null),
     'friends': (() => const FriendsScreen(), null),
     'why each exercise': (() => const PlanWhyScreen(), null),
     'records': (() => const RecordsScreen(), null),

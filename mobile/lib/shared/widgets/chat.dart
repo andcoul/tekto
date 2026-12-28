@@ -90,3 +90,17 @@ class ChatComposer extends StatelessWidget {
         ]),
       );
 }
+
+/// A tap anywhere in the chat closes the keyboard. Buttons and links inside keep their own taps.
+class ChatTapArea extends StatelessWidget {
+  const ChatTapArea({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        excludeFromSemantics: true,
+        onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+        child: child,
+      );
+}

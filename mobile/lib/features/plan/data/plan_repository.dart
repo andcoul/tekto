@@ -8,12 +8,17 @@ import '../../../shared/services/local_db/database.dart';
 import '../../../shared/services/local_db/daos/plan_dao.dart';
 
 class PlanRepository {
-  PlanRepository({required AppDatabase db, required SupabaseClient supabase})
+  PlanRepository({required AppDatabase db, required SupabaseClient supabase, Future<bool> Function()? sendEdits})
       : _planDao = PlanDao(db),
-        _supabase = supabase;
+        _supabase = supabase,
+        _sendEdits = sendEdits;
 
   final PlanDao _planDao;
   final SupabaseClient _supabase;
+
+  /// Sends the user's own session edits first; false when some are still waiting. The server's
+  /// sessions are then older than the device's and must not replace them.
+  final Future<bool> Function()? _sendEdits;
 
   Future<PlanModel?> getActivePlan(String userId) async {
     try {
@@ -39,6 +44,7 @@ class PlanRepository {
   /// Fetches the active plan with all sessions and exercises and caches them on the device, so
   /// the plan works offline (Constitution I). Throws when offline; callers keep the local copy.
   Future<void> refreshActivePlan(String userId) async {
+    final sent = await _sendEdits?.call() ?? true;
     final row = await _supabase
         .from('plans')
         .select('*, sessions(*, plan_exercises(*))')
@@ -47,7 +53,8 @@ class PlanRepository {
         .maybeSingle();
     if (row == null) return;
     await _cachePlanLocally(row);
-    await _cacheSessions(row);
+    final known = await _planDao.getSessionsForPlan(row['id'] as String);
+    if (sent || known.isEmpty) await _cacheSessions(row);
     await _planDao.archiveOtherPlans(userId, keepPlanId: row['id'] as String);
   }
 

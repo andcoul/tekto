@@ -115,20 +115,26 @@ void main() {
   testWidgets('each exercise has a swap action that opens the rule-based swap sheet (no AI)', (tester) async {
     await tester.runAsync(() => seedWorkoutFixture(db));
     await pump(tester, initial: '/workout/$kSessionId/preview');
-    final swaps = find.byTooltip('Swap exercise');
-    expect(swaps, findsNWidgets(2));
-    await tester.tap(swaps.first);
+    expect(find.byIcon(CupertinoIcons.slider_horizontal_3), findsNWidgets(2));
+    await tester.tap(find.byTooltip('Customize Goblet Squat'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Swap exercise'));
+    await tester.tap(find.text('Swap exercise'));
     await tester.pumpAndSettle();
     expect(find.byType(ExerciseSwapSheet), findsOneWidget);
     await unmount(tester);
   });
 
-  testWidgets('offline, swap is disabled (it needs the server), the plan still shows', (tester) async {
+  testWidgets('offline, swap is disabled (it needs the server), the plan still shows and can be customized',
+      (tester) async {
     await tester.runAsync(() => seedWorkoutFixture(db));
     await pump(tester, online: false, initial: '/workout/$kSessionId/preview');
-    final button = tester.widget<IconButton>(find.widgetWithIcon(IconButton, CupertinoIcons.arrow_2_squarepath).first);
-    expect(button.onPressed, isNull);
     expect(find.text('Goblet Squat'), findsOneWidget);
+    await tester.tap(find.byTooltip('Customize Goblet Squat'));
+    await tester.pumpAndSettle();
+    expect(find.text('Connect to swap an exercise.'), findsOneWidget);
+    expect(tester.widget<TekRow>(find.widgetWithText(TekRow, 'Swap exercise')).onTap, isNull);
+    expect(find.byKey(const ValueKey('session-edit-save')), findsOneWidget, reason: 'the rest works offline');
     await unmount(tester);
   });
 

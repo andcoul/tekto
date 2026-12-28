@@ -135,8 +135,12 @@ class _ExerciseDetailScreenState extends ConsumerState<ExerciseDetailScreen> {
                 ],
                 const SizedBox(height: 28),
                 SectionTitle(l10n.libraryHowTo),
-                const SizedBox(height: 8),
-                for (final (i, cue) in cues.indexed) _CueRow(number: i + 1, text: cue),
+                const SizedBox(height: 12),
+                Panel(
+                  child: Column(children: [
+                    for (final (i, cue) in cues.indexed) _CueRow(number: i + 1, text: cue, last: i == cues.length - 1),
+                  ]),
+                ),
                 if (mistakes.isNotEmpty) ...[
                   const SizedBox(height: 28),
                   TekGroup(header: l10n.libraryMistakes, children: [
@@ -218,17 +222,36 @@ class _ExerciseDetailScreenState extends ConsumerState<ExerciseDetailScreen> {
 }
 
 class _CueRow extends StatelessWidget {
-  const _CueRow({required this.number, required this.text});
+  const _CueRow({required this.number, required this.text, required this.last});
   final int number;
   final String text;
+  final bool last;
 
   @override
   Widget build(BuildContext context) => MergeSemantics(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 7),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            SizedBox(width: 30, child: Text('$number', style: AppText.number(22, color: context.c.text2))),
-            Expanded(child: Text(text, style: context.t.bodyLarge)),
+        child: IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Column(children: [
+              Container(
+                width: 34,
+                height: 34,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: context.c.soft, shape: BoxShape.circle),
+                child: MediaQuery.withNoTextScaling(
+                    child: Text('$number', style: AppText.number(17, color: context.c.tint))),
+              ),
+              // The steps hang on one line, in order.
+              if (!last)
+                Expanded(
+                    child: Container(width: 2, margin: const EdgeInsets.symmetric(vertical: 4), color: context.c.sep)),
+            ]),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.only(top: 5, bottom: last ? 4 : 18),
+                child: Text(text, style: context.t.bodyLarge!.copyWith(height: 1.35)),
+              ),
+            ),
           ]),
         ),
       );

@@ -14,7 +14,9 @@ part 'plan_provider.g.dart';
 PlanRepository planRepository(Ref ref) {
   final db = ref.watch(appDatabaseProvider);
   final supabase = Supabase.instance.client;
-  return PlanRepository(db: db, supabase: supabase);
+  final queue = ref.watch(syncQueueProvider);
+  return PlanRepository(
+      db: db, supabase: supabase, sendEdits: () => queue.flushed(const {'plan_exercises', 'sessions'}));
 }
 
 /// The active plan from the device cache, refreshed from the server when online.

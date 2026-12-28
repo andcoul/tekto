@@ -60,9 +60,11 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
     return Scaffold(
       appBar: AppBar(leading: const TekBack(), title: Text(l.supportTitle)),
       body: SafeArea(
-        child: Column(children: [
+        child: ChatTapArea(
+            child: Column(children: [
           Expanded(
             child: ListView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               padding: const EdgeInsets.all(AppSpacing.base),
               children: [
                 ChatBubble(mine: false, label: l.supportAi, child: Text(l.supportIntro)),
@@ -109,7 +111,7 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
             inputKey: const ValueKey('support-input'),
             sendKey: const ValueKey('support-send'),
           ),
-        ]),
+        ])),
       ),
     );
   }
