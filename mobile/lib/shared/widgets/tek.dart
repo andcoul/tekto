@@ -291,11 +291,18 @@ class PhotoStrip extends StatelessWidget {
                 child: FractionallySizedBox(
                   alignment: Alignment.centerRight,
                   widthFactor: 0.58,
-                  child: Stack(fit: StackFit.expand, children: [
+                  child: Stack(clipBehavior: Clip.none, fit: StackFit.expand, children: [
                     FocusPhoto(image, fallback: (_) => const SizedBox()),
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(stops: const [0, 0.6], colors: [c.bg, c.bg.withValues(alpha: 0)]),
+                    // One point wider, so the photo's edge never shows as a line.
+                    Positioned(
+                      left: -1,
+                      top: 0,
+                      right: 0,
+                      bottom: 0,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(stops: const [0.01, 0.6], colors: [c.bg, c.bg.withValues(alpha: 0)]),
+                        ),
                       ),
                     ),
                   ]),

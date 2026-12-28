@@ -5,7 +5,10 @@ import 'rep_counter.dart';
 
 /// What the live screen shows after one frame.
 class FrameOutcome {
-  const FrameOutcome({required this.cues, required this.repCount, required this.repCompleted});
+  const FrameOutcome({required this.cues, required this.repCount, required this.repCompleted, this.hint});
+
+  /// What the user should change for the check to be accurate; null when all is well.
+  final PositionHint? hint;
 
   /// At most 3, highest severity first; only "adjust lighting" when confidence is low.
   final List<FormCue> cues;
@@ -13,18 +16,47 @@ class FrameOutcome {
   final bool repCompleted;
 }
 
+/// Where to stand, shown over the live camera.
+enum PositionHint { standStill, notVisible, faceCamera, turnSideOn }
+
 /// Camera-free half of a form-check set: counts reps, tags each frame with its rep, adds
 /// rep-level cues and times frame processing. [FormCheckService] feeds it from ML Kit.
 ///
 /// Holds only angles and cue keys, never image data (Principle II).
 class FormCheckPipeline {
-  FormCheckPipeline({required this.liftKey, CueEngine cueEngine = const CueEngine()})
-      : _counter = RepCounter(liftKey: liftKey),
+  FormCheckPipeline({
+    required this.liftKey,
+    CueEngine cueEngine = const CueEngine(),
+    this.readyFrames = 0,
+    this.faultFrames = 1,
+  })  : _counter = RepCounter(liftKey: liftKey),
         _angleKey = PoseAnalyzer.repAngleKey(liftKey)!,
         _topCheck = PoseAnalyzer.topOfRepCheck(liftKey),
         _cueEngine = cueEngine;
 
+  /// For the camera: squats and lunges count once the user has stood still in view, so walking
+  /// back from the phone is not a rep, and a fault must last a few frames to be shown.
+  FormCheckPipeline.live({required String liftKey, CueEngine cueEngine = const CueEngine()})
+      : this(
+          liftKey: liftKey,
+          cueEngine: cueEngine,
+          readyFrames: _depthLifts.contains(liftKey) ? 8 : 0,
+          faultFrames: 3,
+        );
+
   final String liftKey;
+
+  /// Frames in a row standing in view before counting starts.
+  final int readyFrames;
+
+  /// Frames in a row a fault must be seen on.
+  final int faultFrames;
+
+  /// Frames in a row before a position hint shows, so it does not flicker.
+  static const hintFrames = 10;
+
+  int _standing = 0, _wrongView = 0, _notVisible = 0;
+  final _faultStreak = <String, int>{};
   final RepCounter _counter;
   final String _angleKey;
   final TopOfRepCheck? _topCheck;
@@ -49,15 +81,49 @@ class FormCheckPipeline {
   /// Median per-frame processing time so far; null before the first timed frame.
   double? get medianProcessingMs => _processingMs.isEmpty ? null : medianOf(_processingMs);
 
+  bool get _ready => _standing >= readyFrames;
+
+  /// A camera frame with nobody in it.
+  FrameOutcome addNobody() {
+    _notVisible++;
+    if (!_ready) _standing = 0;
+    return FrameOutcome(cues: const [], repCount: repCount, repCompleted: false, hint: _hint());
+  }
+
+  PositionHint? _hint() {
+    if (_notVisible >= hintFrames) return PositionHint.notVisible;
+    if (_wrongView >= hintFrames) {
+      return PoseAnalyzer.viewFor(liftKey) == BodyView.front ? PositionHint.faceCamera : PositionHint.turnSideOn;
+    }
+    return _ready ? null : PositionHint.standStill;
+  }
+
   /// Adds one analysed frame. [processing] is the time from camera frame to result.
   FrameOutcome add(FormFrameResult frame, {Duration? processing}) {
     if (processing != null) _processingMs.add(processing.inMilliseconds);
 
     final angle = frame.jointAngleSnapshot[_angleKey];
+    final visible = _cueEngine.isConfident(frame);
+    _notVisible = visible ? 0 : _notVisible + 1;
+    _wrongView = visible && frame.view != null && frame.view != PoseAnalyzer.viewFor(liftKey) ? _wrongView + 1 : 0;
+
+    if (!_ready) {
+      final standing = visible && angle != null && angle >= _counter.thresholds.topThreshold;
+      _standing = standing ? _standing + 1 : 0;
+      return FrameOutcome(cues: const [], repCount: 0, repCompleted: false, hint: _hint());
+    }
+
     final noRepsBefore = _counter.noRepCount;
     final completed = angle != null && _counter.update(angle);
 
-    final cues = [...frame.activeCues];
+    _faultStreak.removeWhere((key, _) => !frame.activeCues.contains(key));
+    for (final key in frame.activeCues) {
+      _faultStreak[key] = (_faultStreak[key] ?? 0) + 1;
+    }
+    final cues = [
+      for (final key in frame.activeCues)
+        if (_faultStreak[key]! >= faultFrames) key
+    ];
     if (_counter.noRepCount > noRepsBefore && _depthLifts.contains(liftKey)) cues.add('depth_too_shallow');
 
     // The frame that finishes a rep belongs to it; frames mid-rep to the next one.
@@ -73,7 +139,8 @@ class FormCheckPipeline {
     final tagged = frame.copyWith(activeCues: cues, repDetected: completed, repIndex: repIndex);
     _frames.add(tagged);
 
-    return FrameOutcome(cues: _cueEngine.evaluate(tagged), repCount: _counter.repCount, repCompleted: completed);
+    return FrameOutcome(
+        cues: _cueEngine.evaluate(tagged), repCount: _counter.repCount, repCompleted: completed, hint: _hint());
   }
 
   /// Follows each press from full depth to the frame where it turns back down, then judges

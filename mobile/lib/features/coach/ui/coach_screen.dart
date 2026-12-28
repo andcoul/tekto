@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tekto/core/l10n/gen/app_localizations.dart';
 import 'package:tekto/core/theme/app_theme.dart';
 import 'package:tekto/features/coach/domain/coach_provider.dart';
+import 'package:tekto/features/coach/ui/past_chats_sheet.dart';
 import 'package:tekto/features/coach/ui/plan_change_pending_card.dart';
+import 'package:tekto/features/coach/ui/widgets/coach_reply.dart';
 import 'package:tekto/features/coach/ui/widgets/message_rating_widget.dart';
 import 'package:tekto/features/subscription/domain/entitlement_provider.dart';
 import 'package:tekto/features/subscription/ui/paywall_screen.dart';
@@ -44,11 +48,36 @@ class CoachScreen extends ConsumerStatefulWidget {
 class _CoachScreenState extends ConsumerState<CoachScreen> {
   final _inputController = TextEditingController();
   String _lastQuestion = '';
+  ScrollController? _scroll;
+
+  /// Shows the newest message. The list only estimates its length until the end is built, so a
+  /// long chat takes a few frames to settle.
+  void _toEnd([int tries = 8]) => WidgetsBinding.instance.addPostFrameCallback((_) {
+        final scroll = _scroll;
+        if (!mounted || scroll == null || !scroll.hasClients) return;
+        final end = scroll.position.maxScrollExtent;
+        if (tries == 0 || (scroll.offset - end).abs() < 1) return;
+        scroll.jumpTo(end);
+        _toEnd(tries - 1);
+      });
+
+  Future<void> _pastChats() async {
+    final id = await showPastChats(context);
+    if (id == null || !mounted) return;
+    await ref.read(coachControllerProvider.notifier).openChat(id);
+    if (mounted) _toEnd();
+  }
 
   @override
   void initState() {
     super.initState();
-    Future.microtask(() => ref.read(coachControllerProvider.notifier).refreshQuota());
+    Future.microtask(() async {
+      if (!mounted) return;
+      final coach = ref.read(coachControllerProvider.notifier);
+      unawaited(coach.refreshQuota());
+      await coach.open();
+      if (mounted && ref.read(coachControllerProvider).messages.isNotEmpty) _toEnd();
+    });
   }
 
   @override
@@ -67,9 +96,13 @@ class _CoachScreenState extends ConsumerState<CoachScreen> {
       final quotaHit = next.status == CoachStatus.error && next.errorMessage == 'QUOTA_EXCEEDED';
       final wasQuotaHit = previous?.status == CoachStatus.error && previous?.errorMessage == 'QUOTA_EXCEEDED';
       if (quotaHit && !wasQuotaHit) _onQuotaExceeded();
+      // A new question comes into view; the reply then grows below it.
+      if (next.messages.length > (previous?.messages.length ?? 0)) _toEnd();
     });
 
     final unavailable = coachState.status == CoachStatus.error && coachState.errorMessage != 'QUOTA_EXCEEDED';
+
+    final busy = coachState.status == CoachStatus.loading;
 
     // In the scrolling part, so the message box keeps its room when the keyboard is open.
     final starters = coachState.messages.isEmpty && !unavailable;
@@ -79,57 +112,74 @@ class _CoachScreenState extends ConsumerState<CoachScreen> {
       minChildSize: widget.page ? 1 : 0.3,
       maxChildSize: widget.page ? 1 : 0.95,
       expand: false,
-      builder: (context, scrollController) => ChatTapArea(
-          child: Column(children: [
-        Padding(
-          padding: EdgeInsets.fromLTRB(20, widget.page ? 12 : 0, 12, 8),
-          child: Row(children: [
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Semantics(header: true, child: Text(l.coachTitle, style: context.t.headlineSmall)),
-                if (!isPro && coachState.quotaRemaining != null)
-                  Text(
-                      coachState.quotaRemaining! > 0
-                          ? l.coachQuotaRemaining(coachState.quotaRemaining!)
-                          : l.coachQuotaExhausted,
-                      style: context.t.bodyMedium),
-              ]),
+      builder: (context, scrollController) {
+        _scroll = scrollController;
+        return ChatTapArea(
+            child: Column(children: [
+          Padding(
+            padding: EdgeInsets.fromLTRB(20, widget.page ? 12 : 0, 12, 8),
+            child: Row(children: [
+              const ExcludeSemantics(child: IconBadge(CupertinoIcons.chat_bubble_fill, size: 40)),
+              const SizedBox(width: 12),
+              Expanded(child: Semantics(header: true, child: Text(l.coachTitle, style: context.t.headlineSmall))),
+              RoundButton(
+                  icon: CupertinoIcons.clock,
+                  color: Colors.transparent,
+                  label: l.coachPastChats,
+                  onPressed: busy ? null : _pastChats),
+              RoundButton(
+                  icon: CupertinoIcons.square_pencil,
+                  color: Colors.transparent,
+                  label: l.coachNewChat,
+                  onPressed: busy || coachState.messages.isEmpty
+                      ? null
+                      : () => ref.read(coachControllerProvider.notifier).newChat()),
+              RoundButton(
+                  icon: CupertinoIcons.xmark,
+                  iconSize: 17,
+                  label: l.closeLabel,
+                  onPressed: () =>
+                      widget.page && !Navigator.canPop(context) ? context.go('/home') : Navigator.pop(context)),
+            ]),
+          ),
+          if (!isPro && coachState.quotaRemaining != null)
+            Container(
+              alignment: AlignmentDirectional.centerStart,
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+              child: Text(
+                  coachState.quotaRemaining! > 0
+                      ? l.coachQuotaRemaining(coachState.quotaRemaining!)
+                      : l.coachQuotaExhausted,
+                  style: context.t.bodyMedium),
             ),
-            RoundButton(
-                icon: CupertinoIcons.xmark,
-                iconSize: 17,
-                label: l.closeLabel,
-                onPressed: () =>
-                    widget.page && !Navigator.canPop(context) ? context.go('/home') : Navigator.pop(context)),
-          ]),
-        ),
-        Expanded(
-          child: ListView.builder(
-            controller: scrollController,
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            itemCount: coachState.messages.length + (unavailable ? 1 : 0) + (starters ? 1 : 0),
-            itemBuilder: (context, index) {
-              if (starters && index == 0) return _starters(l, coachState);
-              if (index == coachState.messages.length) {
-                return ChatBubble(mine: false, child: Text(l.coachUnavailable));
-              }
-              return _MessageBubble(message: coachState.messages[index]);
-            },
+          Expanded(
+            child: ListView.builder(
+              controller: scrollController,
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              itemCount: coachState.messages.length + (unavailable ? 1 : 0) + (starters ? 1 : 0),
+              itemBuilder: (context, index) {
+                if (starters && index == 0) return _starters(l, coachState);
+                if (index == coachState.messages.length) {
+                  return ChatBubble(mine: false, child: Text(l.coachUnavailable));
+                }
+                return _MessageBubble(message: coachState.messages[index]);
+              },
+            ),
           ),
-        ),
-        SafeArea(
-          top: false,
-          // The sheet (coach_launcher) or the page already ends above the keyboard.
-          child: ChatComposer(
-            controller: _inputController,
-            hint: l.coachInputHint,
-            sendLabel: l.coachSend,
-            sendKey: const ValueKey('coach-send'),
-            onSend: coachState.status == CoachStatus.loading ? null : _send,
+          SafeArea(
+            top: false,
+            // The sheet (coach_launcher) or the page already ends above the keyboard.
+            child: ChatComposer(
+              controller: _inputController,
+              hint: l.coachInputHint,
+              sendLabel: l.coachSend,
+              sendKey: const ValueKey('coach-send'),
+              onSend: coachState.status == CoachStatus.loading ? null : _send,
+            ),
           ),
-        ),
-      ])),
+        ]));
+      },
     );
     // On its own page the sheet needs the page background and Material a modal sheet provides.
     return widget.page ? Scaffold(body: SafeArea(child: sheet)) : sheet;
@@ -197,11 +247,11 @@ class _MessageBubble extends ConsumerWidget {
     return Column(
       crossAxisAlignment: isUser ? CrossAxisAlignment.end : CrossAxisAlignment.start,
       children: [
-        ChatBubble(
-          mine: isUser,
+        if (isUser)
+          ChatBubble(mine: true, child: Text(message.content))
+        else
           // While the first words are on their way, a plain ellipsis — never a spinner.
-          child: Text(message.content.isEmpty && streaming ? '…' : message.content),
-        ),
+          CoachReply(message.content.isEmpty && streaming ? '…' : message.content),
         if (!isUser && !streaming && message.planChangeProposed != null) PlanChangePendingCard(message: message),
         if (!isUser && !streaming)
           MessageRatingWidget(messageId: message.id, initialRating: message.satisfactionRating),

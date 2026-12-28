@@ -6,7 +6,7 @@ import type { AppLanguage, CoachPlanChange } from '../_shared/types.ts';
 import { localDate } from '../_shared/week-boundary.ts';
 
 /** Bumped whenever the system prompt or model changes; old cache rows stop matching. */
-export const PROMPT_VERSION = 'coach-2026-11-16';
+export const PROMPT_VERSION = 'coach-2026-12-28';
 export const CACHE_MIN_SIMILARITY = 0.92;
 export const CACHE_TTL_DAYS = 7;
 export const FREE_WEEKLY_LIMIT = 3;

@@ -128,7 +128,7 @@
   "coachTitle": "Coach",
   "coachInputHint": "Ask your coach…",
   "coachUnavailableOffline": "Your coach is unavailable offline. Connect to the internet to chat.",
-  "coachQuotaRemaining": "{remaining} questions left this week",
+  "coachQuotaRemaining": "{remaining, plural, =1{1 question} other{{remaining} questions}} left this week",
   "@coachQuotaRemaining": {
     "placeholders": {
       "remaining": {
@@ -219,10 +219,8 @@
   "coachChangeApplied": "Change applied",
   "coachChangeDismissed": "Change dismissed",
   "formCheckTitle": "Form Check",
-  "formCheckPlacementTitle": "Put your phone on the floor",
-  "formCheckPlacementInstructions": "Stand it up facing you, about 2 metres away, with your whole body in view.",
+  "formCheckPlacementTitle": "Set up for an accurate check",
   "formCheckStartButton": "Start form check",
-  "formCheckAdjustLighting": "Adjust lighting — room is too dark to track your form.",
   "formCheckReps": "{reps} reps",
   "@formCheckReps": {
     "placeholders": {
@@ -514,6 +512,7 @@
   "formCheckBeta": "Beta",
   "formCheckBetaNote": "Form check is in beta: it can miss a rep or misjudge one.",
   "formCheckPrivacy": "The camera image stays on your phone and is never saved or sent.",
+  "formCheckSwitchCamera": "Switch camera",
   "formCheckStop": "Stop",
   "formCheckFreeTryNote": "Free try: one form check per lift.",
   "formCheckUnlock": "Unlock unlimited form checks",
@@ -2597,7 +2596,7 @@
   },
   "workoutPlates": "Plates",
   "@workoutPlates": {
-    "description": "MVP tour, confirmed 2026-12-26"
+    "description": "Opens the plate calculator"
   },
   "workoutTechnique": "Technique",
   "@workoutTechnique": {
@@ -2867,13 +2866,6 @@
       "name": {}
     }
   },
-  "progressLiftMax": "{name}, estimated max",
-  "@progressLiftMax": {
-    "description": "MVP tour, confirmed 2026-12-26",
-    "placeholders": {
-      "name": {}
-    }
-  },
   "progressChangeLift": "Change lift",
   "@progressChangeLift": {
     "description": "MVP tour, confirmed 2026-12-26"
@@ -2909,10 +2901,6 @@
       }
     }
   },
-  "progressOnePoint": "One workout so far. The line starts with the next one.",
-  "@progressOnePoint": {
-    "description": "MVP tour, confirmed 2026-12-26"
-  },
   "progressChartLabel": "Estimated max from {from} to {to} {unit}",
   "@progressChartLabel": {
     "description": "MVP tour, confirmed 2026-12-26",
@@ -2933,17 +2921,6 @@
   "progressEmptyBody": "Finish a workout to see your strength and muscle balance.",
   "@progressEmptyBody": {
     "description": "MVP tour, confirmed 2026-12-26"
-  },
-  "progressSetsWeek": "Sets per muscle, this week",
-  "@progressSetsWeek": {
-    "description": "MVP tour, confirmed 2026-12-26"
-  },
-  "progressSetsWeekOf": "Sets per muscle, week of {date}",
-  "@progressSetsWeekOf": {
-    "description": "MVP tour, confirmed 2026-12-26",
-    "placeholders": {
-      "date": {}
-    }
   },
   "progressRecordsTitle": "Records",
   "@progressRecordsTitle": {
@@ -3531,17 +3508,6 @@
   "@formCheckPlacementTitle": {
     "description": "MVP tour, confirmed 2026-12-26"
   },
-  "@formCheckPlacementInstructions": {
-    "description": "MVP tour, confirmed 2026-12-26"
-  },
-  "formCheckTwoMetres": "2 metres",
-  "@formCheckTwoMetres": {
-    "description": "MVP tour, confirmed 2026-12-26"
-  },
-  "formCheckPlacementLabel": "Phone on the floor, two metres in front of you",
-  "@formCheckPlacementLabel": {
-    "description": "MVP tour, confirmed 2026-12-26"
-  },
   "formCheckRepsShort": "{n, plural, =0{reps} =1{rep} other{reps}}",
   "@formCheckRepsShort": {
     "description": "MVP tour, confirmed 2026-12-26",
@@ -3720,75 +3686,274 @@
     }
   },
   "planDayNumber": "Day {n}",
-  "@planDayNumber": {"description": "Session of the week in the day timeline", "placeholders": {"n": {"type": "int"}}},
+  "@planDayNumber": {
+    "description": "Session of the week in the day timeline",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "workoutVideoFull": "Show the whole video",
-  "@workoutVideoFull": {"description": "Live workout: hides the controls"},
+  "@workoutVideoFull": {
+    "description": "Live workout: hides the controls"
+  },
   "workoutVideoBack": "Back to the set",
-  "@workoutVideoBack": {"description": "Live workout: shows the controls again"},
-  "workoutPlates": "Plates",
-  "@workoutPlates": {"description": "Opens the plate calculator"},
+  "@workoutVideoBack": {
+    "description": "Live workout: shows the controls again"
+  },
   "programMore": "More plans",
-  "@programMore": {"description": "Plan library section"},
+  "@programMore": {
+    "description": "Plan library section"
+  },
   "programStats": "{days, plural, =1{1 day} other{{days} days}} a week, {weeks} weeks",
-  "@programStats": {"description": "Plan card", "placeholders": {"days": {"type": "int"}, "weeks": {"type": "int"}}},
+  "@programStats": {
+    "description": "Plan card",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "weeks": {
+        "type": "int"
+      }
+    }
+  },
   "homeMorning": "Good morning",
-  "@homeMorning": {"description": "Home hero"},
+  "@homeMorning": {
+    "description": "Home hero"
+  },
   "homeAfternoon": "Good afternoon",
-  "@homeAfternoon": {"description": "Home hero"},
+  "@homeAfternoon": {
+    "description": "Home hero"
+  },
   "homeEvening": "Good evening",
-  "@homeEvening": {"description": "Home hero"},
+  "@homeEvening": {
+    "description": "Home hero"
+  },
   "homeHello": "{hello}, {name}",
-  "@homeHello": {"description": "Home hero", "placeholders": {"hello": {}, "name": {}}},
+  "@homeHello": {
+    "description": "Home hero",
+    "placeholders": {
+      "hello": {},
+      "name": {}
+    }
+  },
   "homeRestDayOther": "No workout planned for this day.",
-  "@homeRestDayOther": {"description": "Home hero"},
+  "@homeRestDayOther": {
+    "description": "Home hero"
+  },
   "homeDayDone": "workout done",
-  "@homeDayDone": {"description": "Home hero"},
+  "@homeDayDone": {
+    "description": "Home hero"
+  },
   "homeDayWorkout": "workout planned",
-  "@homeDayWorkout": {"description": "Home hero"},
+  "@homeDayWorkout": {
+    "description": "Home hero"
+  },
   "settingsAppearance": "Appearance",
-  "@settingsAppearance": {"description": "Settings: dark or light mode"},
+  "@settingsAppearance": {
+    "description": "Settings: dark or light mode"
+  },
   "settingsAppearanceSystem": "System",
-  "@settingsAppearanceSystem": {"description": "Settings: dark or light mode"},
+  "@settingsAppearanceSystem": {
+    "description": "Settings: dark or light mode"
+  },
   "settingsAppearanceLight": "Light",
-  "@settingsAppearanceLight": {"description": "Settings: dark or light mode"},
+  "@settingsAppearanceLight": {
+    "description": "Settings: dark or light mode"
+  },
   "settingsAppearanceDark": "Dark",
-  "@settingsAppearanceDark": {"description": "Settings: dark or light mode"},
+  "@settingsAppearanceDark": {
+    "description": "Settings: dark or light mode"
+  },
   "sessionEditOnly": "Changes apply to this session only. You set the weight during the workout.",
-  "@sessionEditOnly": {"description": "Phone review 2026-12-28"},
+  "@sessionEditOnly": {
+    "description": "Phone review 2026-12-28"
+  },
   "sessionEditSets": "Sets",
-  "@sessionEditSets": {"description": "Phone review 2026-12-28"},
+  "@sessionEditSets": {
+    "description": "Phone review 2026-12-28"
+  },
   "sessionEditRepsMin": "Reps, at least",
-  "@sessionEditRepsMin": {"description": "Phone review 2026-12-28"},
+  "@sessionEditRepsMin": {
+    "description": "Phone review 2026-12-28"
+  },
   "sessionEditRepsMax": "Reps, up to",
-  "@sessionEditRepsMax": {"description": "Phone review 2026-12-28"},
+  "@sessionEditRepsMax": {
+    "description": "Phone review 2026-12-28"
+  },
   "sessionEditRest": "Rest",
-  "@sessionEditRest": {"description": "Phone review 2026-12-28"},
+  "@sessionEditRest": {
+    "description": "Phone review 2026-12-28"
+  },
   "sessionEditEarlier": "Move earlier",
-  "@sessionEditEarlier": {"description": "Phone review 2026-12-28"},
+  "@sessionEditEarlier": {
+    "description": "Phone review 2026-12-28"
+  },
   "sessionEditLater": "Move later",
-  "@sessionEditLater": {"description": "Phone review 2026-12-28"},
+  "@sessionEditLater": {
+    "description": "Phone review 2026-12-28"
+  },
   "sessionEditRemove": "Remove from this session",
-  "@sessionEditRemove": {"description": "Phone review 2026-12-28"},
+  "@sessionEditRemove": {
+    "description": "Phone review 2026-12-28"
+  },
   "sessionEditLogged": "This exercise has logged sets, so it stays.",
-  "@sessionEditLogged": {"description": "Phone review 2026-12-28"},
+  "@sessionEditLogged": {
+    "description": "Phone review 2026-12-28"
+  },
   "sessionEditLess": "Less: {name}",
-  "@sessionEditLess": {"description": "Phone review 2026-12-28", "placeholders": {"name": {}}},
+  "@sessionEditLess": {
+    "description": "Phone review 2026-12-28",
+    "placeholders": {
+      "name": {}
+    }
+  },
   "sessionEditMore": "More: {name}",
-  "@sessionEditMore": {"description": "Phone review 2026-12-28", "placeholders": {"name": {}}},
+  "@sessionEditMore": {
+    "description": "Phone review 2026-12-28",
+    "placeholders": {
+      "name": {}
+    }
+  },
   "sessionEdit": "Customize {name}",
-  "@sessionEdit": {"description": "Phone review 2026-12-28", "placeholders": {"name": {}}},
+  "@sessionEdit": {
+    "description": "Phone review 2026-12-28",
+    "placeholders": {
+      "name": {}
+    }
+  },
   "sessionAdd": "Add an exercise",
-  "@sessionAdd": {"description": "Phone review 2026-12-28"},
+  "@sessionAdd": {
+    "description": "Phone review 2026-12-28"
+  },
   "sessionAddHint": "With the equipment you have.",
-  "@sessionAddHint": {"description": "Phone review 2026-12-28"},
+  "@sessionAddHint": {
+    "description": "Phone review 2026-12-28"
+  },
   "sessionAddNone": "No exercise found.",
-  "@sessionAddNone": {"description": "Phone review 2026-12-28"},
+  "@sessionAddNone": {
+    "description": "Phone review 2026-12-28"
+  },
   "settingsGuest": "Your account",
-  "@settingsGuest": {"description": "Phone review 2026-12-28"},
+  "@settingsGuest": {
+    "description": "Phone review 2026-12-28"
+  },
   "subUntil": "Until {date}",
-  "@subUntil": {"description": "Phone review 2026-12-28", "placeholders": {"date": {}}},
+  "@subUntil": {
+    "description": "Phone review 2026-12-28",
+    "placeholders": {
+      "date": {}
+    }
+  },
   "subRenewsOn": "Renews on {date}",
-  "@subRenewsOn": {"description": "Phone review 2026-12-28", "placeholders": {"date": {}}},
+  "@subRenewsOn": {
+    "description": "Phone review 2026-12-28",
+    "placeholders": {
+      "date": {}
+    }
+  },
   "subIncluded": "Included in Tekto Pro",
-  "@subIncluded": {"description": "Phone review 2026-12-28"}
+  "@subIncluded": {
+    "description": "Phone review 2026-12-28"
+  },
+  "formCheckPlacementLabelFront": "Phone on the floor, you stand {metres} metres away, facing it",
+  "@formCheckPlacementLabelFront": {
+    "placeholders": {
+      "metres": {
+        "type": "int"
+      }
+    }
+  },
+  "formCheckPlacementLabelSide": "Seen from above: you are {metres} metres from the phone, side-on to it",
+  "@formCheckPlacementLabelSide": {
+    "placeholders": {
+      "metres": {
+        "type": "int"
+      }
+    }
+  },
+  "formCheckMetres": "{metres} metres",
+  "@formCheckMetres": {
+    "placeholders": {
+      "metres": {
+        "type": "int"
+      }
+    }
+  },
+  "formCheckFromAbove": "Seen from above",
+  "formCheckStepPhone": "Stand your phone up",
+  "formCheckStepPhoneText": "On the floor, leaning on something that won't move.",
+  "formCheckStepPhoneBench": "On a box or chair, at the height of the bench.",
+  "formCheckStepDistance": "Step back {metres} metres",
+  "@formCheckStepDistance": {
+    "placeholders": {
+      "metres": {
+        "type": "int"
+      }
+    }
+  },
+  "formCheckStepDistanceText": "Your whole body must show, head to feet, with nobody else in view.",
+  "formCheckStepFront": "Face the camera",
+  "formCheckStepFrontText": "From the front it can check your knees as well as your depth.",
+  "formCheckStepSide": "Turn side-on",
+  "formCheckStepSideText": "From the side it can see your back, hips and arms.",
+  "formCheckStepLight": "Light in front, fitted clothes",
+  "formCheckStepLightText": "Avoid a bright window behind you. Bare knees aren't needed, but loose clothes hide your joints.",
+  "formCheckStepMove": "Do full, steady reps",
+  "formCheckMoveSquat": "Stand still for a second to start. Lower until your thighs are level with the floor, then stand up tall.",
+  "formCheckMoveLunge": "Stand still for a second to start. Lower until your front thigh is level with the floor, then stand up tall.",
+  "formCheckMoveDeadlift": "Hinge all the way down with a flat back, then stand up fully.",
+  "formCheckMoveRow": "Straighten your arms fully, then pull to your body.",
+  "formCheckMovePress": "Bring the bar to your shoulders, then lock your arms overhead.",
+  "formCheckMoveBench": "Bring the bar to your chest, then straighten your arms.",
+  "formCheckMoveHipThrust": "Lower your hips close to the floor, then push them all the way up.",
+  "formCheckMovePushUp": "Lower your chest close to the floor, then straighten your arms.",
+  "formCheckHintStandStill": "Get in position and stand still",
+  "formCheckHintNotVisible": "I can't see you clearly. Show your whole body and check the light.",
+  "formCheckHintFace": "Turn to face the camera",
+  "formCheckHintSide": "Turn side-on to the camera",
+  "formCheckNoReps": "No reps were counted",
+  "formCheckNoRepsText": "Check the steps below and try again. Your free try isn't used.",
+  "formCheckNoRepsTextPro": "Check the steps below and try again.",
+  "progressEstMax": "Estimated max",
+  "progressFirstPoint": "Your line starts with the next workout.",
+  "progressThisWeek": "This week",
+  "progressStatWorkouts": "Workouts",
+  "progressStatMinutes": "Minutes",
+  "progressStatLifted": "{unit} lifted",
+  "@progressStatLifted": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "progressMuscles": "Muscles trained",
+  "progressMusclesSub": "Sets this week",
+  "progressMusclesSubWeek": "Sets, week of {date}",
+  "@progressMusclesSubWeek": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "coachNewChat": "New chat",
+  "coachPastChats": "Past chats",
+  "coachPastChatsKept": "Kept for {days} days",
+  "@coachPastChatsKept": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "coachNoPastChats": "No past chats yet",
+  "coachNoPastChatsBody": "Your chats with the coach will be listed here.",
+  "coachToday": "Today",
+  "coachYesterday": "Yesterday",
+  "coachDeleteChat": "Delete chat",
+  "coachDeleteChatTitle": "Delete this chat?",
+  "coachDeleteChatBody": "It is removed from this phone and from our servers. This cannot be undone."
 }

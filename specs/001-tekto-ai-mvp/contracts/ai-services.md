@@ -120,6 +120,7 @@ Please regenerate the plan correcting these issues. All other rules still apply.
 **Request settings**:
 - `output_config: { effort: "low", format: <coach output schema below> }` — set effort explicitly (Haiku 5.5 defaults to `medium`); low keeps first token under 3 s.
 - Streaming; the app renders `content` as it arrives.
+- `content` format (2026-12-28, `prompt.ts` FORMAT): one opening sentence; optional `## Heading` lines, `- item` or `- Name | sets × reps | weight` lines, and one closing `> next step`; `**bold**` at most twice. The app draws these as cards and shows anything else as plain text. A referral sentence always comes first, unformatted.
 - Prompt caching: system prompt + user context before the breakpoint; recent history and the new question after it.
 - Check `stop_reason`; a `refusal` returns `AI_UNAVAILABLE` (Haiku 5.5 has no server-side fallback).
 - `claude.ts` logs `ttft_ms`, `total_ms`, tokens and cache-read tokens for every call (research §13).

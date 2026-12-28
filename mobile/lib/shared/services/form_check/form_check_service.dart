@@ -22,14 +22,19 @@ import 'pose_analyzer.dart';
 ///   service.outcomes.listen(...);   // live cues + rep count
 ///   final summary = await service.stopSession(language: 'fr');
 class FormCheckService {
-  FormCheckService({required List<CameraDescription> cameras, CueEngine cueEngine = const CueEngine()})
-      : _cameras = cameras,
+  FormCheckService({
+    required List<CameraDescription> cameras,
+    CameraLensDirection lens = CameraLensDirection.front,
+    CueEngine cueEngine = const CueEngine(),
+  })  : _cameras = cameras,
+        _lens = lens,
         _cueEngine = cueEngine;
 
   final List<CameraDescription> _cameras;
   final CueEngine _cueEngine;
   final PoseAnalyzer _poseAnalyzer = const PoseAnalyzer();
 
+  CameraLensDirection _lens;
   CameraController? _cameraController;
   CameraDescription? _camera;
   PoseDetector? _poseDetector;
@@ -46,16 +51,37 @@ class FormCheckService {
 
   bool get isSessionActive => _pipeline != null;
 
-  /// Opens the back camera and starts analysing frames for [liftKey] (a launch lift key,
+  /// The camera in use: the front one at first, so the user sees the screen while moving.
+  CameraLensDirection get lens => _lens;
+
+  bool get canSwitchCamera => _lensOf(CameraLensDirection.front) != null && _lensOf(CameraLensDirection.back) != null;
+
+  CameraDescription? _lensOf(CameraLensDirection lens) {
+    for (final c in _cameras) {
+      if (c.lensDirection == lens) return c;
+    }
+    return null;
+  }
+
+  /// Opens the camera and starts analysing frames for [liftKey] (a launch lift key,
   /// see `RepCounter.launchLifts`).
   Future<void> startSession({required String liftKey}) async {
     if (_cameras.isEmpty) throw StateError('No cameras available');
-    _pipeline = FormCheckPipeline(liftKey: liftKey, cueEngine: _cueEngine);
+    _pipeline = FormCheckPipeline.live(liftKey: liftKey, cueEngine: _cueEngine);
     _poseDetector = PoseDetector(options: PoseDetectorOptions(mode: PoseDetectionMode.stream));
+    await _openCamera();
+  }
 
-    final camera =
-        _cameras.firstWhere((c) => c.lensDirection == CameraLensDirection.back, orElse: () => _cameras.first);
-    _camera = camera;
+  /// Front ↔ back during a set. The reps and cues so far are kept.
+  Future<void> switchCamera() async {
+    if (!canSwitchCamera || !isSessionActive) return;
+    _lens = _lens == CameraLensDirection.front ? CameraLensDirection.back : CameraLensDirection.front;
+    await _closeCamera();
+    if (isSessionActive) await _openCamera();
+  }
+
+  Future<void> _openCamera() async {
+    final camera = _camera = _lensOf(_lens) ?? _cameras.first;
     final controller = CameraController(
       camera,
       ResolutionPreset.medium, // enough for pose landmarks; keeps per-frame work low
@@ -64,6 +90,8 @@ class FormCheckService {
     );
     _cameraController = controller;
     await controller.initialize();
+    // Closed while it was opening: the user left the screen.
+    if (!identical(controller, _cameraController)) return;
     await controller.startImageStream(_processFrame);
   }
 
@@ -71,7 +99,7 @@ class FormCheckService {
   Future<FormSetSummary> stopSession({required String language}) async {
     final pipeline = _pipeline;
     _pipeline = null;
-    await _closeCamera();
+    await _closeAll();
     if (pipeline == null) {
       return const FormSetSummary(score: 100, cuesShown: [], topTipEn: '', topTipFr: '', repCount: 0);
     }
@@ -85,7 +113,7 @@ class FormCheckService {
 
   Future<void> dispose() async {
     _pipeline = null;
-    await _closeCamera();
+    await _closeAll();
     await _outcomes.close();
   }
 
@@ -96,8 +124,13 @@ class FormCheckService {
       if (controller.value.isStreamingImages) await controller.stopImageStream();
       await controller.dispose();
     }
-    await _poseDetector?.close();
+  }
+
+  Future<void> _closeAll() async {
+    await _closeCamera();
+    final detector = _poseDetector;
     _poseDetector = null;
+    await detector?.close();
   }
 
   Future<void> _processFrame(CameraImage image) async {
@@ -109,7 +142,12 @@ class FormCheckService {
       final input = _toInputImage(image);
       if (input == null) return;
       final poses = await detector.processImage(input);
-      if (poses.isEmpty || !identical(pipeline, _pipeline)) return;
+      if (!identical(pipeline, _pipeline)) return;
+      if (poses.isEmpty) {
+        final outcome = pipeline.addNobody();
+        if (!_outcomes.isClosed) _outcomes.add(outcome);
+        return;
+      }
       final result = _poseAnalyzer.analyze(poses.first, pipeline.liftKey);
       final outcome = pipeline.add(result, processing: stopwatch.elapsed);
       if (!_outcomes.isClosed) _outcomes.add(outcome);

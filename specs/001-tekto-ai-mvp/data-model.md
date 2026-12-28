@@ -163,7 +163,7 @@ An ordered exercise slot within a session, with prescribed sets/reps/rest/RPE.
 |---|---|---|---|
 | `id` | uuid | PK | |
 | `session_id` | uuid | FK → sessions.id, NOT NULL | |
-| `exercise_id` | uuid | FK → exercises.id, NOT NULL | Must have a video |
+| `exercise_slug` | text | FK → exercises.slug, NOT NULL | Must have a video |
 | `order_index` | int | NOT NULL | 0-based display order |
 | `sets` | int | 1–10, NOT NULL | |
 | `reps_min` | int | NOT NULL | Lower bound of rep range |
@@ -179,7 +179,8 @@ An ordered exercise slot within a session, with prescribed sets/reps/rest/RPE.
 **Validation rules**:
 - `reps_min ≤ reps_max`.
 - Exactly one of `rpe_target` or `rir_target` should be set (or neither for beginner plans).
-- `exercise_id` must reference an exercise with a non-null `video_front_url`.
+- `exercise_slug` must reference an exercise with a non-null `video_front_url`.
+- A direct write by a signed-in user (session customizing, FR-061) is checked by the trigger `trg_check_session_edit` (migration 020) when it adds or changes an exercise: `EXERCISE_NO_VIDEO` without a video, `EXERCISE_NOT_ALLOWED` for missing equipment or a conflict with the user's limitations.
 
 ---
 
@@ -237,7 +238,7 @@ Denormalized cache of a user's best set per exercise for fast PR detection.
 | Field | Type | Constraints | Notes |
 |---|---|---|---|
 | `user_id` | uuid | PK component, FK → users.id | |
-| `exercise_id` | uuid | PK component, FK → exercises.id | |
+| `exercise_slug` | text | FK → exercises.slug; unique with `user_id` | |
 | `best_weight_kg` | numeric(6,2) | NOT NULL | |
 | `best_reps_at_weight` | int | NOT NULL | |
 | `best_e1rm` | numeric(6,2) | NOT NULL | |
@@ -250,15 +251,15 @@ Denormalized cache of a user's best set per exercise for fast PR detection.
 
 ### 9. CoachConversation (`coach_conversations`)
 
-A thread of AI coach messages for a user. One active conversation per user; archived when a new plan is generated.
+A thread of AI coach messages for a user. Several per user: one a day unless the user starts another (FR-016). Deleted by the user, or automatically when unused for 90 days (migration 021 on the server, `CoachConversationRepository.removeExpired` on the phone); messages go with it. `v_coach_thumbs_up` therefore covers the last 90 days.
 
 | Field | Type | Constraints | Notes |
 |---|---|---|---|
 | `id` | uuid | PK | |
 | `user_id` | uuid | FK → users.id, NOT NULL | RLS |
 | `plan_id` | uuid | FK → plans.id, nullable | Plan in context at conversation start |
-| `status` | enum | NOT NULL | `active \| archived` |
 | `created_at` | timestamptz | NOT NULL | |
+| `updated_at` | timestamptz | NOT NULL | Last answer; starts the 90 days |
 
 ---
 
@@ -308,7 +309,7 @@ Records one camera form check session. All processing is on-device; only the sum
 | `user_id` | uuid | FK → users.id, NOT NULL | RLS |
 | `workout_log_id` | uuid | FK → workout_logs.id, nullable | |
 | `set_log_id` | uuid | FK → set_logs.id, nullable | Linked after set completion |
-| `exercise_id` | uuid | FK → exercises.id, NOT NULL | |
+| `exercise_slug` | text | FK → exercises.slug, NOT NULL | |
 | `lift_key` | text | NOT NULL | e.g. `squat` |
 | `rep_count` | int | NOT NULL | Reps detected |
 | `flagged_reps` | int[] | NOT NULL, default `{}` | 1-based rep numbers with at least one form cue (FR-024) |

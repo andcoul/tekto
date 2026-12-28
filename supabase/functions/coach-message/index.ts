@@ -223,7 +223,7 @@ function buildDeps(
           ],
           schema: CoachOutputSchema as z.ZodType<CoachOutput>,
           effort: 'low',
-          maxTokens: 800,
+          maxTokens: 1200,
           timeoutMs: MODEL_TIMEOUT_MS,
           onText: (delta) => onText?.(extractor.push(delta)),
         });

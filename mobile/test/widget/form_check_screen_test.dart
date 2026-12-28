@@ -54,7 +54,12 @@ ExerciseModel _exercise(String slug, {String? liftKey}) => ExerciseModel(
       formCheckLiftKey: liftKey,
     );
 
-final _library = [_exercise('barbell-back-squat', liftKey: 'squat'), _exercise('cable-fly')];
+final _library = [
+  _exercise('barbell-back-squat', liftKey: 'squat'),
+  _exercise('deadlift', liftKey: 'deadlift'),
+  _exercise('push-up', liftKey: 'push_up'),
+  _exercise('cable-fly')
+];
 
 List<Override> _overrides({required bool pro, required bool usedTry, bool workoutActive = false, _FreeTry? freeTry}) =>
     [
@@ -101,7 +106,7 @@ void main() {
       expect(freeTry.checked, ['squat']); // gated on the lift key, not the slug
       expect(find.byType(BetaBadge), findsOneWidget);
       expect(find.text('Beta'), findsOneWidget);
-      expect(find.text('Put your phone on the floor'), findsOneWidget);
+      expect(find.text('Set up for an accurate check'), findsOneWidget);
       expect(find.text('Free try: one form check per lift.'), findsOneWidget);
       expect(find.text('The camera image stays on your phone and is never saved or sent.'), findsOneWidget);
       expect(find.widgetWithText(ElevatedButton, 'Start form check'), findsOneWidget);
@@ -113,7 +118,7 @@ void main() {
           _app(const FormCheckScreen(exerciseSlug: 'barbell-back-squat'), _overrides(pro: true, usedTry: true)));
       await tester.pumpAndSettle();
 
-      expect(find.text('Put your phone on the floor'), findsOneWidget);
+      expect(find.text('Set up for an accurate check'), findsOneWidget);
       expect(find.text('Free try: one form check per lift.'), findsNothing);
     });
 
@@ -136,6 +141,23 @@ void main() {
           .pumpWidget(_app(const FormCheckScreen(exerciseSlug: 'cable-fly'), _overrides(pro: true, usedTry: false)));
       await tester.pumpAndSettle();
       expect(find.text("Form check isn't available for this exercise."), findsOneWidget);
+    });
+
+    testWidgets('instructions fit the lift: how far, which way to face, how to move', (tester) async {
+      _phone(tester);
+      for (final (slug, metres, facing, move) in [
+        ('barbell-back-squat', 2, 'Face the camera', 'thighs are level with the floor'),
+        ('deadlift', 2, 'Turn side-on', 'Hinge all the way down'),
+        ('push-up', 3, 'Turn side-on', 'Lower your chest close to the floor'),
+      ]) {
+        await tester.pumpWidget(
+            _app(FormCheckScreen(key: ValueKey(slug), exerciseSlug: slug), _overrides(pro: true, usedTry: false)));
+        await tester.pumpAndSettle();
+        expect(find.text('Step back $metres metres'), findsOneWidget, reason: slug);
+        expect(find.text(facing), findsOneWidget, reason: slug);
+        expect(find.textContaining(move), findsOneWidget, reason: slug);
+        expect(find.textContaining("Bare knees aren't needed"), findsOneWidget, reason: slug);
+      }
     });
 
     testWidgets('French labels', (tester) async {

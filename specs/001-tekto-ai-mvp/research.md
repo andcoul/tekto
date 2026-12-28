@@ -222,7 +222,7 @@ Common generic questions (e.g., "what does RPE mean?", "how do I do a Romanian d
 |---|---|
 | **Bunny.net Stream + CDN** | Strong alternative at scale — pure bandwidth pricing (~$0.005–$0.009/GB) avoids Cloudflare Stream's per-minute view fee; at 10 K DAU × 5 plays × 10 s avg, Cloudflare Stream costs ~$250/month in view fees vs Bunny.net's ~$30–60 in bandwidth. **Recommended upgrade path at scale.** |
 | Mux | Premium quality, slightly higher cost; better analytics; consider post-MVP |
-| Supabase Storage | No adaptive streaming; not suitable for video |
+| Supabase Storage | No adaptive streaming; not suitable for launch. In use on the hosted project since 2026-12-28 as a stopgap until T213 |
 | Self-hosted HLS | Maximum control; significant DevOps cost for startup |
 
 > **Scale note (from independent research)**: Cloudflare Stream is the simpler choice for MVP (unified Cloudflare ecosystem, clean signed-URL API). Migrate to Bunny.net Stream when DAU exceeds ~5,000 and view-fee cost becomes material. The switch is a CDN URL change — no mobile app update required.

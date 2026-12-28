@@ -125,6 +125,15 @@ class _ExerciseDetailScreenState extends ConsumerState<ExerciseDetailScreen> {
                 Semantics(
                     header: true, child: Text(fr ? exercise.nameFr : exercise.nameEn, style: context.t.headlineLarge)),
                 Text(equipmentLabels(exercise.equipment, l10n), style: context.t.bodyMedium),
+                // The page's main action, so it shows without scrolling.
+                if (exercise.formCheckSupported) ...[
+                  const SizedBox(height: 16),
+                  ElevatedButton.icon(
+                    onPressed: () => openFormCheck(context, ref, exercise.slug),
+                    icon: const Icon(CupertinoIcons.camera, size: 20),
+                    label: Text(l10n.libraryCheckForm),
+                  ),
+                ],
                 if (exercise.videoSideUrl != null) ...[
                   const SizedBox(height: 16),
                   TekSegments<bool>(
@@ -185,14 +194,6 @@ class _ExerciseDetailScreenState extends ConsumerState<ExerciseDetailScreen> {
                           onTap: () => context.push('/library/${v.slug}'),
                         ),
                   ]),
-                ],
-                if (exercise.formCheckSupported) ...[
-                  const SizedBox(height: 28),
-                  OutlinedButton.icon(
-                    onPressed: () => openFormCheck(context, ref, exercise.slug),
-                    icon: const Icon(CupertinoIcons.camera, size: 20),
-                    label: Text(l10n.libraryCheckForm),
-                  ),
                 ],
               ]),
             ),

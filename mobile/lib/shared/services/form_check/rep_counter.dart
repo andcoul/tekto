@@ -92,8 +92,10 @@ class RepCounter {
   }
 
   static LiftThresholds _thresholdsFor(String liftKey) => switch (liftKey) {
-        // Knee angle: standing ≈ 170°, thighs parallel ≈ 90°.
-        'squat' || 'lunge' => const LiftThresholds(descendStart: 160, bottomThreshold: 90, topThreshold: 160),
+        // Knee bend from hip height: standing ≈ 170–180°, thighs level ≈ 90°; about 12° short of
+        // level still counts. The rep counts on
+        // the way up, before the legs are fully straight, so the number does not lag.
+        'squat' || 'lunge' => const LiftThresholds(descendStart: 140, bottomThreshold: 108, topThreshold: 145),
         // Hip angle: locked out ≈ 175°, hinged ≈ 60–70°.
         'deadlift' => const LiftThresholds(descendStart: 160, bottomThreshold: 70, topThreshold: 160),
         // Elbow angle: arms locked ≈ 170°, bar on chest / racked ≈ 80–90°.

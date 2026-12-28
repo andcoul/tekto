@@ -16,5 +16,7 @@
 | 9 | Two friends: sharing off by default → opt in → workout appears in the other's feed with reaction and leaderboard score; stranger sees nothing (quickstart 11) | PENDING | PENDING | Added 2026-11-22; Constitution II |
 | 10 | Recovery card and screen after an upper-body session; focus muscles add weekly sets within the cap (quickstart 12) | PENDING | PENDING | Added 2026-11-22 |
 | 11 | Support chat: instant AI answer, "Talk to a person" hands over, agent reply arrives live (quickstart 13) | PENDING | PENDING | Added 2026-11-22; staff console later |
+| 12 | Exact days, roadmap, reasons, "Last time", Progress tab and monthly report (quickstart 15) | PENDING | PENDING | Added 2026-12-28 |
+| 13 | Session customizing offline and online; light or dark choice (quickstart 16) | PENDING | PENDING | Added 2026-12-28 |
 
 **Status**: Pending — to be completed before App Store submission.

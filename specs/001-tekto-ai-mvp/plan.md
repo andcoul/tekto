@@ -1,6 +1,6 @@
 # Implementation Plan: Tekto AI MVP
 
-**Branch**: `001-tekto-ai-mvp` | **Date**: 2026-12-19 (revised; first version 2026-11-09, major revision 2026-11-10) | **Spec**: [spec.md](./spec.md)
+**Branch**: `001-tekto-ai-mvp` | **Date**: 2026-12-28 (revised; first version 2026-11-09, major revision 2026-11-10) | **Spec**: [spec.md](./spec.md)
 
 **Input**: Feature specification from `specs/001-tekto-ai-mvp/spec.md`, including Clarifications Session 2026-11-10
 
@@ -10,7 +10,7 @@
 
 ## Summary
 
-Tekto is a premium, AI-first strength training app for iOS 16+ and Android 10+ phones, built from a single Flutter codebase backed by a Supabase (PostgreSQL + Edge Functions) backend. The MVP delivers four AI pillars — plan generation, video library, AI chat coach, and camera form check — plus full workout tracking and an offline-first experience. Since 2026-11-21 it also ships a Pro plan library of ready-made programs, a modern-equipment exercise library, a friends feed with a weekly leaderboard, muscle recovery, focus muscles, a profile hub and an in-app support chat (FR-047–FR-054).
+Tekto is a premium, AI-first strength training app for iOS 16+ and Android 10+ phones, built from a single Flutter codebase backed by a Supabase (PostgreSQL + Edge Functions) backend. The MVP delivers four AI pillars — plan generation, video library, AI chat coach, and camera form check — plus full workout tracking and an offline-first experience. Since 2026-11-21 it also ships a Pro plan library of ready-made programs, a modern-equipment exercise library, a friends feed with a weekly leaderboard, muscle recovery, focus muscles, a profile hub and an in-app support chat (FR-047–FR-054). Since 2026-12-26 it also has exact training days, a phased roadmap with targets and a reason per exercise, a Progress tab with a monthly report (FR-055, FR-056, FR-057, FR-058, FR-059, FR-060), session customizing (FR-061) and a light or dark choice (FR-062). The tabs are Home, Progress, Library and Profile; friends sit under Profile.
 
 **Technical approach** (from [research.md](./research.md)):
 - **Mobile**: Flutter 3.x (Dart 3), Riverpod, Drift on an encrypted SQLite file (SQLCipher) for offline-first, go_router.
@@ -18,7 +18,7 @@ Tekto is a premium, AI-first strength training app for iOS 16+ and Android 10+ p
 - **AI**: Anthropic Claude API — `claude-haiku-5-5` for the chat coach and adaptation explanations, `claude-sonnet-5-5` for Pro plan generation. Free plans are rule-based (no AI call).
 - **Embeddings** (coach cache only): Supabase Edge Runtime built-in `gte-small` model, 384 dimensions — no third-party embedding vendor.
 - **Pose estimation**: Google ML Kit Pose Detection (on-device).
-- **Video**: Cloudflare Stream (HLS + MP4 downloads + WebVTT captions).
+- **Video**: Cloudflare Stream (HLS + MP4 downloads + WebVTT captions). Until T213 the hosted project serves the clips from a public Supabase Storage bucket (`content/videos/storage-videos.js`); `video-download-urls` supports both.
 - **Subscriptions**: RevenueCat (`purchases_flutter`), webhooks to Supabase.
 
 **What changed in this revision** (driven by spec clarifications and `/speckit-analyze` findings):
@@ -48,6 +48,10 @@ Tekto is a premium, AI-first strength training app for iOS 16+ and Android 10+ p
 | Support staff reply through a documented Supabase dashboard procedure at launch (2026-12-01) | FR-054; T206 |
 | Rest days: at least one per week (at most 6 sessions; Pro 7-day requests get 6 plus a note) and no primary muscle on consecutive days (2026-12-06) | Constitution III; FR-002, FR-002a; T208–T209 |
 | Main clips uploaded to Cloudflare Stream with real links checked by the production seed; production release setup; published privacy policy; second angle only for exercises with a `form_check_lift_key` (2026-12-19) | Constitution IV; FR-014, FR-015, FR-038; T213–T216 |
+| Exact training days, roadmap with targets, a reason per exercise, 3 focus muscles, "Last time", Progress tab with a monthly PDF report (`pdf`, `printing`), 14-day trial (2026-12-26) | FR-055–FR-060; migration 017; T217–T227 |
+| Hosted project with explicit API permissions; clips in Storage until Cloudflare Stream (2026-12-28) | migrations 018, 019; T213, T236 |
+| Copper look, one-screen Home, light or dark choice (2026-12-28) | FR-062; Constitution VI; T241–T246, T250 |
+| Session customizing. Edits go straight to `plan_exercises` through the offline queue, so a database trigger applies the video, equipment and limitation rules; Edge Functions keep their own checks (2026-12-28) | FR-061; Constitution I, III, IV; migration 020; T248, T251 |
 
 ---
 
@@ -88,7 +92,7 @@ Tekto is a premium, AI-first strength training app for iOS 16+ and Android 10+ p
 **Scale/Scope**:
 - ≥ 150 exercises at launch (the current count and remaining clips are kept in one place: tasks.md T022 and `design/video-work.md`; the content workstream must close the gap before Gate 1)
 - 4 personas; English and French
-- MVP: ~28 screens; 11 Edge Functions (incl. `support-message`); 19 user/content entities (incl. `body_weight_entries` and, since migration 016, `friendships`, `workout_reactions`, `support_threads`, `support_messages`) + 2 system tables (`coach_response_cache`, `plan_templates`) + 1 local-only table (`sync_queue`)
+- MVP: 31 screens; 11 Edge Functions (incl. `support-message`); 19 user/content entities (incl. `body_weight_entries` and, since migration 016, `friendships`, `workout_reactions`, `support_threads`, `support_messages`) + 2 system tables (`coach_response_cache`, `plan_templates`) + 1 local-only table (`sync_queue`)
 
 **Unknowns**: none remaining. The embedding provider (previously unresolved; contract referenced an OpenAI model) is resolved in research.md §8.
 
@@ -96,7 +100,7 @@ Tekto is a premium, AI-first strength training app for iOS 16+ and Android 10+ p
 
 ## Constitution Check
 
-*GATE: evaluated against constitution v3.0.0 (first evaluated against v2.0.1). Re-checked after Phase 1 design (below) and against v3.0.0 (2026-11-20) and v3.0.1 (2026-12-06).*
+*GATE: evaluated against constitution v3.0.0 (first evaluated against v2.0.1). Re-checked after Phase 1 design (below) and against v3.0.0 (2026-11-20) and v3.0.1 (2026-12-06, and 2026-12-28 after FR-055–FR-062: one open decision, the weekly maximum for user edits, T256).*
 
 | Principle | Requirement | Design response | Status |
 |---|---|---|---|
@@ -105,7 +109,7 @@ Tekto is a premium, AI-first strength training app for iOS 16+ and Android 10+ p
 | **III. AI Safety** | All plans validated; video substitution; ≤ 2 retries; validated fallback with notice; injury referral; adversarial validation before prompt changes; unskippable disclaimer | Single `plan-validator.ts` for AI and template plans. Failure flow in research §12. Guardrail eval suite with ≥ 20 adversarial prompts (EN + FR) gates any change to the coach system prompt (research §14). The support assistant's prompt has its own eval (T204), with the same gate. | ✅ PASS |
 | **IV. Video Gate** | Every plan slug resolves to a row with non-null `video_front_url`; videos filmed or AI-generated, each approved in a human form review (v3.0.0); library extended only via `content/` pipeline; swaps reject `EXERCISE_NO_VIDEO` | Clips are generated (Google Flow), reviewed frame by frame, then coach-reviewed; the review is recorded per clip in the content pipeline. Validator + seed-time check in `seed-exercises.js` and `seed-templates.js`; `swap-exercise` and `coach-confirm-change` re-check. Seeding fails if any row lacks video or captions. | ✅ PASS |
 | **V. Test-First** | Red-Green-Refactor for `PlanAdaptationService`, `FormScoreCalculator`, `RepCounter`, `CoachQuotaService`, subscription gates; edge cases; widget test per paywall screen; offline flush integration test | `/speckit-tasks` must order each test task **before** its implementation task. New units also covered test-first: `TemplatePlanBuilder`, `ExerciseSubstitution`, `FormCheckFreeTryService`, adaptation scheduler week-boundary logic. Widget tests for `PaywallScreen`, `TrialOfferScreen` and the in-workout paywall bottom sheet. | ✅ PASS (enforced via task order) |
-| **VI. Premium UX** | Dark-first tokens; one primary action in workout; purposeful haptics; non-modal AI cards; gym-sized tap targets; Dynamic Type, screen-reader labels, **captions on all videos** | WebVTT captions (EN + FR) required per exercise in the content schema; Cloudflare Stream serves them in HLS; Pro downloads include caption files (research §15). Adaptation and fallback notices are cards, never modals. **Design tokens:** the original charcoal `#1A1A1A` + orange `#FF6B2C` theme was replaced by **Midnight & Glacier** (Night `#0F1014`, Midnight `#16171D`, Glacier `#9DB8FF` as the one bold accent, Mint `#7EE0B8` for records only; no yellow or red), then on 2026-12-28 by **Copper** (`#F2A274` on `#0D0B0A`; palette in `design/README.md`), explicitly approved by the product owner on 2026-11-16 as the design deviation Constitution VI requires; tokens live in `mobile/lib/core/theme/app_theme.dart`. | ✅ PASS |
+| **VI. Premium UX** | Dark-first tokens; one primary action in workout; purposeful haptics; non-modal AI cards; gym-sized tap targets; Dynamic Type, screen-reader labels, **captions on all videos** | WebVTT captions (EN + FR) required per exercise in the content schema; Cloudflare Stream serves them in HLS; Pro downloads include caption files (research §15). Adaptation and fallback notices are cards, never modals. **Design tokens:** the original charcoal `#1A1A1A` + orange `#FF6B2C` theme was replaced by **Midnight & Glacier** (Night `#0F1014`, Midnight `#16171D`, Glacier `#9DB8FF` as the one bold accent, Mint `#7EE0B8` for records only; no yellow or red; approved by the product owner on 2026-11-16), then by **Copper** (`#F2A274` on `#0D0B0A`; palette in `design/README.md`; approved by the product owner on 2026-12-28). Both approvals are the design deviation Constitution VI requires; tokens live in `mobile/lib/core/theme/app_theme.dart`. | ✅ PASS |
 | **VII. Simplicity** | Spec-driven abstractions; Edge Functions only; justified dependencies; logged tech debt | No new services beyond Supabase + Cloudflare + Anthropic + RevenueCat (friends, feed and support chat are Postgres tables, RPCs and one Edge Function; recovery, streak and badges are computed on the device). Built-in `gte-small` avoids a fourth AI vendor. Three unjustified packages flagged for removal (Technical Context). | ✅ PASS |
 | **Performance Standards** | All six metrics verified on reference devices before each release | One instrument per metric (Technical Context table; research §13). | ✅ PASS |
 | **Quality Gates** | Gate 1 items (5 journeys, perf, GDPR, ≥ 20 adversarial prompts, disclaimer, 150+ videos, privacy audit) | Each item maps to a validation scenario in [quickstart.md](./quickstart.md). 150+ videos is a content dependency outside engineering (see Scale/Scope). | ⚠️ PASS with tracked risk (content volume) |
@@ -145,7 +149,7 @@ tekto/
 │   │   ├── main.dart
 │   │   ├── app.dart
 │   │   ├── core/
-│   │   │   ├── theme/               # Dark/light tokens, typography
+│   │   │   ├── theme/               # Dark/light tokens, typography, appearance choice (FR-062)
 │   │   │   ├── router/              # go_router routes + guards
 │   │   │   ├── di/                  # Riverpod providers (global)
 │   │   │   ├── iap/                 # RevenueCat service
@@ -153,17 +157,17 @@ tekto/
 │   │   ├── features/
 │   │   │   ├── auth/
 │   │   │   ├── onboarding/          # Welcome, disclaimer, consent, language, quiz, plan generation, trial offer
-│   │   │   ├── plan/                # Overview, swap sheet, adaptation summary, plan library (FR-047)
+│   │   │   ├── plan/                # Overview, roadmap, reasons, swap, session editor (FR-061), plan library (FR-047)
 │   │   │   ├── workout/             # Home, live workout (+ plate calculator), summary
 │   │   │   ├── library/             # Browse, detail, video download
 │   │   │   ├── coach/               # Chat panel, change card, rating
 │   │   │   ├── form_check/          # Camera, summary, free-try tracking
-│   │   │   ├── progress/            # History, records, e1RM, volume, body weight
+│   │   │   ├── progress/            # Progress tab: history, records, e1RM, volume, body weight, monthly report (FR-059)
 │   │   │   ├── settings/            # Preferences, regenerate plan, export/delete, sharing, display name
 │   │   │   ├── subscription/        # Paywall, subscription settings
 │   │   │   ├── social/              # friends (workouts / ranking), invites (FR-049, FR-050)
 │   │   │   ├── recovery/            # Recovery formula, local history, screen + card (FR-051)
-│   │   │   ├── profile/             # Profile tab: streak, heatmap, badges (FR-053)
+│   │   │   ├── profile/             # Profile tab: streak, heatmap, milestones (FR-053)
 │   │   │   └── support/             # Support chat (FR-054)
 │   │   └── shared/
 │   │       ├── models/              # Freezed data classes
@@ -225,7 +229,12 @@ tekto/
 │       ├── 013_activate_plan.sql    # activate_plan(): switch the active plan in one transaction
 │       ├── 014_equipment_and_clip_length.sql # equipment vocabulary, clip 4–15 s
 │       ├── 015_equipment_smith_trap_bar_suspension.sql
-│       └── 016_social_focus_support.sql # friends, reactions, weekly score, focus muscles, support chat
+│       ├── 016_social_focus_support.sql # friends, reactions, weekly score, focus muscles, support chat
+│       ├── 017_mvp_tour.sql         # training days, phases, targets, reasons
+│       ├── 018_api_grants.sql       # explicit API permissions
+│       ├── 019_function_search_path.sql
+│       ├── 020_session_edit_rules.sql # server rules for session edits (check in supabase/checks/)
+│       └── 021_coach_chat_cleanup.sql # nightly deletion of coach chats unused for 90 days
 │
 ├── content/
 │   ├── exercises/

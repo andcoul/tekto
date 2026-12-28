@@ -63,6 +63,10 @@ class CoachMessageRepository {
   Stream<List<CoachMessageModel>> watchMessages(String conversationId) =>
       _dao.watchMessages(conversationId).map((rows) => rows.map(toModel).toList());
 
+  /// Every message of a chat, oldest first.
+  Future<List<CoachMessageModel>> messagesOf(String conversationId) async =>
+      (await _dao.messagesOf(conversationId)).map(toModel).toList();
+
   /// Removes a question the server refused to answer, so it is not shown or re-sent twice.
   Future<void> removeMessage(String messageId) => _dao.deleteMessage(messageId);
 

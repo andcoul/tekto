@@ -48,3 +48,10 @@ Deno.test('the message prompt carries the screen and exercise being viewed', () 
   const p = messagePrompt(ctx(), { injuryFlag: false, screen: 'exercise_detail', exerciseName: 'Romanian deadlift' });
   assert(p.startsWith('SCREEN CONTEXT: exercise_detail — viewing exercise: Romanian deadlift'));
 });
+
+Deno.test('the reply format is described in the reply language, with the referral sentence still first', () => {
+  const en = stablePrompt(ctx());
+  assertStringIncludes(en, '- Bench press | 4 × 6–8 | 40 kg');
+  assertStringIncludes(stablePrompt(ctx({ language: 'fr' })), '- Développé couché | 4 × 6–8 | 40 kg');
+  assertStringIncludes(en, 'starts with the referral sentence of rule 3 as plain text, before anything else');
+});
