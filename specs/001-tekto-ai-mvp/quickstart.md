@@ -212,7 +212,7 @@ flutter run -d iPhone-15-Pro
 
 **Goal**: Verify SC-005 (<150 ms/frame feedback), FR-021–FR-025.
 
-**Prerequisites**: Pro subscription active; physical device with working rear camera (simulator does not support live pose estimation).
+**Prerequisites**: Pro subscription active; physical device with working front and rear cameras (simulator does not support live pose estimation).
 
 **Steps**:
 1. Navigate to the squat exercise in an active workout.
@@ -222,7 +222,7 @@ flutter run -d iPhone-15-Pro
 5. Review post-set summary.
 
 **Expected outcomes**:
-- Guided placement screen appears (placement instructions, privacy note, Beta note; free users also see the free-try note). The camera opens only after "Start form check".
+- Instructions screen appears (phone, distance, facing the camera, light and clothes, movement, privacy note, Beta note; free users also see the free-try note). The camera opens only after "Start form check".
 - During the set: rep counter increments; "Push your knees out" cue appears on reps 2 and 4.
 - Post-set: form score shown (0–100); rep count = 5; reps 2 and 4 flagged; top tip mentions knee tracking.
 - No prompt to upload or share video.
@@ -239,14 +239,14 @@ flutter run -d iPhone-15-Pro
 | lunge | front, ~2 m | front knee caves in | `knee_cave` |
 | deadlift | side, ~2 m | round the back | `back_rounding` |
 | row | side, ~2 m | round the back | `back_rounding` |
-| bench_press | side/45°, ~1.5 m | flare the elbows | `elbow_flare` |
-| push_up | side, ~1.5 m | let the hips sag | `hips_sagging` |
+| bench_press | side, ~3 m, phone at bench height | flare the elbows | `elbow_flare` |
+| push_up | side, ~3 m | let the hips sag | `hips_sagging` |
 | overhead_press | side, ~2 m | stop short of lockout | `incomplete_lockout` (judged when the press turns back down) |
-| hip_thrust | side, ~1.5 m | stop short of full hip extension | `incomplete_hip_extension` (judged when the hips turn back down) |
+| hip_thrust | side, ~3 m | stop short of full hip extension | `incomplete_hip_extension` (judged when the hips turn back down) |
 
 **Confidence gate test**:
 6. Repeat with the room light off.
-- Expected: cues suppressed; "Adjust lighting" message shown.
+- Expected: cues suppressed; "I can't see you clearly" message shown.
 
 ---
 
@@ -407,6 +407,25 @@ Billing problems: refunds are handled by the App Store or Google Play; tell the 
 
 ---
 
+### Scenario 15: Roadmap, reasons, Progress and report (FR-055–FR-060)
+
+1. New account: choose Mon, Wed, Fri, 3 focus muscles, and add "Leg press 120 kg × 10" as a known lift. **Expected**: sessions fall on those days, the leg press starts from the entered lift, the plan shows four phases and a target for the leg press.
+2. Open "Why each exercise is here" in airplane mode. **Expected**: every exercise has a reason in the app language.
+3. Log a workout, start the same session a week later. **Expected**: "Last time" shows the logged weight and reps.
+4. Progress tab, as a free user, open the monthly report. **Expected**: the paywall. As Pro: the report opens, and "Save as PDF" makes a file only then.
+
+---
+
+### Scenario 16: Session Customizing and Appearance (FR-061, FR-062)
+
+1. In airplane mode, open a session of the plan → customize: change sets, move an exercise, remove one and add one. **Expected**: only exercises with a video that fit the equipment and limitations are offered; the changes stay after closing the app, and the added exercise says "You added this exercise yourself." under "Why each exercise is here".
+2. Turn the network on and refresh the plan. **Expected**: the changes are still there, and in `plan_exercises` on the server.
+3. Try to remove every exercise. **Expected**: the last one stays.
+4. Run `supabase/checks/020_session_edit_rules.sql` on a local database. **Expected**: "all checks passed".
+5. Settings → Appearance → Light, close and reopen the app with the phone in dark mode. **Expected**: the app opens in light, with no dark flash.
+
+---
+
 ## Localization Check
 
 For each scenario above, repeat with device language set to **French**:
@@ -439,10 +458,3 @@ All measured on iPhone 12 and Pixel 6 (Constitution Performance Standards).
 - AI service contracts: [contracts/ai-services.md](./contracts/ai-services.md)
 - Data model: [data-model.md](./data-model.md)
 - Full spec: [spec.md](./spec.md)
-
-### Scenario 15: Roadmap, reasons, Progress and report (FR-055–FR-060)
-
-1. New account: choose Mon, Wed, Fri, 3 focus muscles, and add "Leg press 120 kg × 10" as a known lift. **Expected**: sessions fall on those days, the leg press starts from the entered lift, the plan shows four phases and a target for the leg press.
-2. Open "Why each exercise is here" in airplane mode. **Expected**: every exercise has a reason in the app language.
-3. Log a workout, start the same session a week later. **Expected**: "Last time" shows the logged weight and reps.
-4. Progress tab, as a free user, open the monthly report. **Expected**: the paywall. As Pro: the report opens, and "Save as PDF" makes a file only then.

@@ -63,6 +63,7 @@ Future<void> _pump(WidgetTester tester, CoachMessageModel message,
   await tester.pumpWidget(ProviderScope(
     overrides: [
       appDatabaseProvider.overrideWithValue(db),
+      currentUserIdProvider.overrideWithValue('user-1'),
       userPrefsProvider.overrideWith((ref) async => UserPrefs(unit: unit)),
     ],
     child: MaterialApp(

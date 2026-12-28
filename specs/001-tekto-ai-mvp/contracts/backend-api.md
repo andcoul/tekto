@@ -267,7 +267,7 @@ Confirms or rejects a proposed plan modification from the coach.
 
 | `type` | Applied as |
 |---|---|
-| `exercise_swap` | Replace `exercise_id`; replacement must have a video and fit equipment + limitations |
+| `exercise_swap` | Replace `exercise_slug`; replacement must have a video and fit equipment + limitations |
 | `session_shorten` | Remove trailing exercises from the target session until it fits `target_duration_min` (min 3 exercises) |
 | `deload` | For the target week: sets −40 % (rounded, min 1), `suggested_weight_kg` −10 % |
 | `weight_adjustment` | Set `suggested_weight_kg` / `reps_min` / `reps_max` on one plan exercise |
@@ -299,10 +299,10 @@ Swaps a `plan_exercise` for an equivalent alternative selected by the user (from
 ```json
 {
   "plan_exercise_id": "uuid",
-  "new_exercise_id": "uuid"
+  "new_exercise_slug": "leg-press"
 }
 ```
-`new_exercise_slug` (string) may be sent instead of `new_exercise_id`; the app caches exercises by slug.
+Exercises are identified by slug. The older field `new_exercise_id` is still accepted.
 
 **Response `200 OK`**:
 ```json
@@ -315,7 +315,7 @@ Swaps a `plan_exercise` for an equivalent alternative selected by the user (from
 **Errors**:
 | Code | HTTP | Meaning |
 |---|---|---|
-| `INVALID_REQUEST` | 400 | Missing `plan_exercise_id` or `new_exercise_id` |
+| `INVALID_REQUEST` | 400 | Missing `plan_exercise_id` or `new_exercise_slug` |
 | `EXERCISE_NO_VIDEO` | 400 | Replacement exercise has no video (Constitution IV) |
 | `EXERCISE_NOT_ALLOWED` | 400 | Replacement needs equipment the user lacks or is contraindicated by their limitations |
 | `EXERCISE_NOT_EQUIVALENT` | 400 | Replacement shares no primary muscle with the current exercise |
@@ -324,13 +324,17 @@ Swaps a `plan_exercise` for an equivalent alternative selected by the user (from
 | `EXERCISE_NOT_FOUND` | 404 | |
 | `PLAN_EXERCISE_NOT_FOUND` | 404 | |
 
+### Session customizing (FR-061)
+
+No Edge Function: the app sends `insert`, `update` and `delete` on `/rest/v1/plan_exercises` from its offline queue, under RLS. Adding or changing an exercise fails with HTTP 400 and the message `EXERCISE_NO_VIDEO` or `EXERCISE_NOT_ALLOWED` (migration 020).
+
 ---
 
 ## 5. Video Download URLs
 
 ### `POST /video-download-urls`
 
-Returns time-limited signed Cloudflare Stream download URLs for all exercises in the user's active plan. Pro only.
+Returns download URLs for all exercises in the user's active plan: time-limited signed links for Cloudflare Stream clips, and the stored link as it is for clips in the public Storage bucket `exercise-videos` (used until T213). Pro only.
 
 **Auth**: Required (user JWT, Pro entitlement).
 
@@ -346,8 +350,7 @@ Returns time-limited signed Cloudflare Stream download URLs for all exercises in
 {
   "downloads": [
     {
-      "exercise_id": "uuid",
-      "slug": "barbell-back-squat",
+      "exercise_slug": "barbell-squat",
       "download_url_front": "https://customer-xxx.cloudflarestream.com/abc/downloads/default.mp4?token=...",
       "download_url_side": "https://customer-xxx.cloudflarestream.com/def/downloads/default.mp4?token=...",
       "captions": {

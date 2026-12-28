@@ -47,7 +47,7 @@ void main() {
     });
 
     test('a partial rep reversing before the bottom threshold is not counted', () {
-      // Down to 120° (bottom is 90°), then back up.
+      // Down to 120° (bottom is 108°), then back up.
       _feed(counter, [170, 140, 120, 145, 170]);
       expect(counter.repCount, 0);
       expect(counter.noRepCount, 1);
@@ -74,7 +74,7 @@ void main() {
     });
 
     test('a rep is not counted until the lifter is back at the top', () {
-      _feed(counter, [170, 120, 85, 120, 150]);
+      _feed(counter, [170, 120, 85, 120, 140]);
       expect(counter.repCount, 0);
       expect(counter.inRep, isTrue);
       _feed(counter, [165]);

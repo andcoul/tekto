@@ -83,6 +83,9 @@ void main() {
     expect((await slots()).last.exerciseSlug, 'dumbbell-row');
     final sent = (await queued()).firstWhere((q) => q.$1 == 'insert').$3;
     expect(sent['session_id'], kSessionId);
+    expect(sent['reason_en'], 'You added this exercise yourself.', reason: 'every exercise says why (FR-058)');
+    expect(sent['reason_fr'], 'Vous avez ajouté cet exercice vous-même.');
+    expect((await slots()).last.reasonEn, sent['reason_en']);
     await editor.move(kSessionId, (await slots()).last.id, -1);
     expect((await slots()).map((s) => s.exerciseSlug), ['goblet-squat', 'dumbbell-row', 'push-up']);
     await editor.move(kSessionId, 'pe-squat', -1);

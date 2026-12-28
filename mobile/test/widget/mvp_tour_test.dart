@@ -37,6 +37,7 @@ import 'package:tekto/features/subscription/ui/subscription_settings_screen.dart
 import 'package:tekto/features/workout/ui/home_screen.dart';
 import 'package:tekto/features/workout/ui/live_workout_screen.dart';
 import 'package:tekto/features/workout/ui/session_preview_screen.dart';
+import 'package:tekto/shared/models/exercise_model.dart';
 import 'package:tekto/shared/models/plan_model.dart';
 import 'package:tekto/shared/services/api/supabase_client.dart';
 import 'package:tekto/shared/services/local_db/database.dart';
@@ -60,6 +61,21 @@ final _plan = fixturePlan().copyWith(
     PlanPhase(key: 'deload', fromWeek: 8, toWeek: 8),
   ],
   targets: const [StrengthTarget(exerciseSlug: 'goblet-squat', nowKg: 80, lowKg: 84, highKg: 88)],
+);
+
+const _squat = ExerciseModel(
+  slug: 'goblet-squat',
+  nameEn: 'Goblet Squat',
+  nameFr: 'Goblet squat',
+  equipment: ['dumbbell'],
+  musclePrimary: ['quadriceps'],
+  muscleSecondary: ['glutes'],
+  cuesEn: ['Brace your core', 'Sit between your knees', 'Push the floor away'],
+  cuesFr: [],
+  commonMistakesEn: ['Heels lift off the floor'],
+  commonMistakesFr: [],
+  formCheckSupported: true,
+  formCheckLiftKey: 'squat',
 );
 
 void main() {
@@ -91,6 +107,7 @@ void main() {
     bool dark = false,
     double text = 1,
     DateTime? now,
+    List<ExerciseModel> library = const [],
     Future<void> Function(AppDatabase db)? extra,
   }) async {
     tester.view.physicalSize = const Size(1080, 2340); // 360 × 780 dp
@@ -120,7 +137,7 @@ void main() {
         activePlanProvider.overrideWith((ref) => Stream.value(_plan)),
         unseenAdaptationProvider.overrideWith((ref) => Stream.value(null)),
         isOnlineProvider.overrideWith((ref) => Stream.value(true)),
-        exercisesProvider.overrideWith((ref) async => const []),
+        exercisesProvider.overrideWith((ref) async => library),
         leaderboardProvider.overrideWith((ref) async => const <LeaderboardEntry>[]),
         entitlementProvider.overrideWith(
             (ref) => Stream.value(pro ? const EntitlementState(isPro: true, isTrial: false) : EntitlementState.free)),
@@ -231,6 +248,12 @@ void main() {
     await tester.tap(find.byType(BackButton));
     await settle(tester);
     expect(find.text('AT /library'), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('the form check opens from the top of the exercise page, without scrolling', (tester) async {
+    await pump(tester, const ExerciseDetailScreen(exerciseSlug: 'goblet-squat'), library: const [_squat]);
+    expect(find.text('Check my form').hitTestable(), findsOneWidget);
     await unmount(tester);
   });
 

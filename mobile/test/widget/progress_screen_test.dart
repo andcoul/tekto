@@ -99,6 +99,7 @@ void main() {
   testWidgets('volume: weekly sets per muscle; free gets a non-blocking Pro card instead of balance', (tester) async {
     await setUpDb();
     await pump(tester);
+    await show(tester, 'Quads');
     expect(find.bySemanticsLabel(RegExp('Quads: 2 sets')), findsOneWidget);
     await show(tester, 'Tekto Pro shows your full history and muscle balance.');
     expect(find.text('Tekto Pro shows your full history and muscle balance.'), findsOneWidget);

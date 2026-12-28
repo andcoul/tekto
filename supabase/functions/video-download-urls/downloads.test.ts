@@ -37,3 +37,14 @@ Deno.test('side video is optional; exercises without a front video or with a fai
   ], failing, expiresAt);
   assertEquals(out.map((d) => [d.exercise_slug, d.download_url_side]), [['push-up', null]]);
 });
+
+Deno.test('a clip in our public Storage bucket is returned as it is; any other host is skipped', async () => {
+  const stored = 'https://abc.supabase.co/storage/v1/object/public/exercise-videos/push-up/loop.mp4';
+  const noSigning = () => Promise.reject(new Error('must not sign'));
+  const row = { video_side_url: null, captions_en_url: 'e', captions_fr_url: 'f' };
+  const out = await buildDownloads([
+    { ...row, slug: 'push-up', video_front_url: stored },
+    { ...row, slug: 'elsewhere', video_front_url: 'https://example.com/clip.mp4' },
+  ], noSigning, expiresAt);
+  assertEquals(out.map((d) => [d.exercise_slug, d.download_url_front]), [['push-up', stored]]);
+});

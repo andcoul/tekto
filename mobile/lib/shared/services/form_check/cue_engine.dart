@@ -92,11 +92,14 @@ class CueEngine {
   /// The cue for [key] (texts and severity), or null for an unknown key.
   FormCue? cueFor(String key) => _cueLibrary[key];
 
+  /// False when the body is not seen clearly enough to judge it.
+  bool isConfident(FormFrameResult result) => result.confidence >= _confidenceThreshold;
+
   /// Converts a [FormFrameResult] into a list of [FormCue]s.
   ///
   /// Returns `[adjustLightingCue]` when confidence is below threshold.
   List<FormCue> evaluate(FormFrameResult result) {
-    if (result.confidence < _confidenceThreshold) {
+    if (!isConfident(result)) {
       return [_cueLibrary['adjust_lighting']!];
     }
 

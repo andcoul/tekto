@@ -13,6 +13,7 @@ class FormFrameResult {
     required this.jointAngleSnapshot,
     required this.confidence,
     this.repIndex = 0,
+    this.view,
   });
 
   final List<String> activeCues; // cue keys, e.g. 'knee_cave', 'back_rounding'
@@ -25,14 +26,21 @@ class FormFrameResult {
   /// 1-based rep this frame belongs to; 0 when standing between reps (FR-024 flagged reps).
   final int repIndex;
 
+  /// How the body is turned; null when it is in between or cannot be told.
+  final BodyView? view;
+
   FormFrameResult copyWith({List<String>? activeCues, bool? repDetected, int? repIndex}) => FormFrameResult(
         activeCues: activeCues ?? this.activeCues,
         repDetected: repDetected ?? this.repDetected,
         jointAngleSnapshot: jointAngleSnapshot,
         confidence: confidence,
         repIndex: repIndex ?? this.repIndex,
+        view: view,
       );
 }
+
+/// How the user is turned towards the camera.
+enum BodyView { front, side }
 
 // ---------------------------------------------------------------------------
 // PoseAnalyzer
@@ -70,6 +78,17 @@ class PoseAnalyzer {
   /// Hip thrust: hip angle a thrust must reach at the top to count as full extension.
   static const hipExtensionDegrees = 170.0;
 
+  /// Hips at least this wide, as a share of shin length: the knees can be judged.
+  static const kneeViewRatio = 0.3;
+
+  /// A lunge judges one knee, so the user must face the camera more squarely than for a squat,
+  /// where the two knees even out a small turn.
+  static const lungeKneeViewRatio = 0.42;
+
+  /// How to stand for [liftKey]: facing the camera shows the knees, side-on shows the back,
+  /// hips and elbows.
+  static BodyView viewFor(String liftKey) => liftKey == 'squat' || liftKey == 'lunge' ? BodyView.front : BodyView.side;
+
   /// The angle [RepCounter] counts for [liftKey]; null when the lift is not supported.
   static String? repAngleKey(String liftKey) => switch (liftKey) {
         'squat' || 'lunge' => 'knee_angle',
@@ -97,10 +116,13 @@ class PoseAnalyzer {
     switch (liftKey) {
       case 'squat':
       case 'lunge':
-        // Lunge: the front knee is the more bent one; squat: the clearer side.
-        final knee = liftKey == 'lunge' ? p.minAngle(_kneeJoints) : p.bestAngle(_kneeJoints);
+        final knee = p.kneeBend();
         if (knee != null) angles['knee_angle'] = knee;
-        final cave = p.kneeCave();
+        // Side-on, the camera cannot see the knees move in or out.
+        final width = p.hipWidth();
+        final cave = width != null && width >= (liftKey == 'lunge' ? lungeKneeViewRatio : kneeViewRatio)
+            ? p.kneeCave(frontLegOnly: liftKey == 'lunge')
+            : null;
         if (cave != null) {
           angles['knee_cave'] = cave;
           // Only under load: standing knees are not judged.
@@ -148,6 +170,11 @@ class PoseAnalyzer {
       repDetected: false,
       jointAngleSnapshot: angles,
       confidence: p.confidence(_landmarksFor(liftKey)),
+      view: switch (liftKey) {
+        'squat' || 'lunge' => p.legView(),
+        'deadlift' || 'row' || 'overhead_press' => p.torsoView(),
+        _ => null, // lying or in a plank: not judged
+      },
     );
   }
 
@@ -173,7 +200,7 @@ class TopOfRepCheck {
 
 typedef _Joint = (PoseLandmarkType, PoseLandmarkType, PoseLandmarkType);
 
-const _kneeJoints = [
+const _legJoints = [
   (PoseLandmarkType.leftHip, PoseLandmarkType.leftKnee, PoseLandmarkType.leftAnkle),
   (PoseLandmarkType.rightHip, PoseLandmarkType.rightKnee, PoseLandmarkType.rightAnkle),
 ];
@@ -228,35 +255,86 @@ class _PoseView {
     return found.first.angle;
   }
 
-  /// Smallest visible angle (the more bent side).
-  double? minAngle(List<_Joint> joints) {
-    final found = joints.map(_angle).whereType<({double angle, double likelihood})>().map((r) => r.angle);
-    return found.isEmpty ? null : found.reduce(math.min);
+  /// Hip, knee and ankle of each leg the camera sees.
+  Iterable<({PoseLandmark hip, PoseLandmark knee, PoseLandmark ankle})> get _legsSeen sync* {
+    for (final j in _legJoints) {
+      final h = _visible(j.$1), k = _visible(j.$2), a = _visible(j.$3);
+      if (h != null && k != null && a != null) yield (hip: h, knee: k, ankle: a);
+    }
+  }
+
+  /// The longest shin in view: a ruler that hardly changes with how the user is turned. In a
+  /// lunge the back shin lies towards the camera, so the longer one is the front leg's.
+  double? _shin() {
+    final shins = _legsSeen.map((l) => _dist(l.knee, l.ankle)).where((d) => d > 0);
+    return shins.isEmpty ? null : shins.reduce(math.max);
+  }
+
+  /// Knee bend in degrees, from how high the hip is above the knee: 180 standing, 90 with the
+  /// hip level with the knee. Facing the camera, a bent knee points at the lens and its flat
+  /// angle hardly changes; the height shows from every side. The more bent leg counts.
+  double? kneeBend() {
+    final shin = _shin();
+    if (shin == null) return null;
+    final rise = _legsSeen.map((l) => (l.knee.y - l.hip.y) / shin).reduce(math.min);
+    return (90 + 90 * rise).clamp(0.0, 180.0);
+  }
+
+  /// Distance between the hips as a share of shin length: about 0.5 facing, 0 side-on.
+  double? hipWidth() {
+    final lh = _visible(PoseLandmarkType.leftHip), rh = _visible(PoseLandmarkType.rightHip), shin = _shin();
+    return lh == null || rh == null || shin == null ? null : (lh.x - rh.x).abs() / shin;
+  }
+
+  BodyView? legView() => switch (hipWidth()) {
+        null => null,
+        >= PoseAnalyzer.kneeViewRatio => BodyView.front,
+        < 0.2 => BodyView.side,
+        _ => null,
+      };
+
+  /// From the shoulders' width as a share of the torso: about 0.7 facing, 0 side-on.
+  BodyView? torsoView() {
+    final ls = _visible(PoseLandmarkType.leftShoulder), rs = _visible(PoseLandmarkType.rightShoulder);
+    final lh = _visible(PoseLandmarkType.leftHip), rh = _visible(PoseLandmarkType.rightHip);
+    if (ls == null || rs == null || lh == null || rh == null) return null;
+    final dx = (ls.x + rs.x - lh.x - rh.x) / 2, dy = (ls.y + rs.y - lh.y - rh.y) / 2;
+    final torso = math.sqrt(dx * dx + dy * dy);
+    if (torso == 0) return null;
+    final ratio = (ls.x - rs.x).abs() / torso;
+    return ratio > 0.5
+        ? BodyView.front
+        : ratio < 0.35
+            ? BodyView.side
+            : null;
   }
 
   /// Front view: how far the knees drift toward the midline from the hip–ankle line, as a
-  /// share of leg length. Worst leg; negative means knees pushed out (good).
-  double? kneeCave() {
+  /// share of leg length; negative means knees pushed out (good). The mean of both legs: when
+  /// the user stands a little turned, both knees shift the same way in the image and it cancels
+  /// out. In a lunge only the front leg is judged.
+  double? kneeCave({bool frontLegOnly = false}) {
     final lh = _visible(PoseLandmarkType.leftHip), rh = _visible(PoseLandmarkType.rightHip);
     if (lh == null || rh == null) return null;
     final midX = (lh.x + rh.x) / 2;
-    double? worst;
-    for (final (hip, kneeT, ankleT) in [
-      (lh, PoseLandmarkType.leftKnee, PoseLandmarkType.leftAnkle),
-      (rh, PoseLandmarkType.rightKnee, PoseLandmarkType.rightAnkle),
-    ]) {
-      final knee = _visible(kneeT), ankle = _visible(ankleT);
-      if (knee == null || ankle == null) continue;
+    var legs = _legsSeen.toList();
+    if (frontLegOnly && legs.length == 2) {
+      legs.sort((a, b) => (a.knee.y - a.hip.y).compareTo(b.knee.y - b.hip.y));
+      legs = [legs.first];
+    }
+    if (legs.length < (frontLegOnly ? 1 : 2)) return null;
+    var total = 0.0;
+    for (final (:hip, :knee, :ankle) in legs) {
       final legLength = _dist(hip, ankle);
-      if (legLength == 0) continue;
-      // x of the hip–ankle line at the knee's height.
-      final t = (ankle.y - hip.y).abs() < 1e-6 ? 0.5 : (knee.y - hip.y) / (ankle.y - hip.y);
+      if (legLength == 0) return null;
+      // x of the hip–ankle line at the knee's height. Deep in a squat the hip is as low as the
+      // knee; the line is then read half way, where the knee of a straight leg would be.
+      final t = (ankle.y - hip.y).abs() < 1e-6 ? 0.5 : ((knee.y - hip.y) / (ankle.y - hip.y)).clamp(0.5, 1.0);
       final lineX = hip.x + (ankle.x - hip.x) * t;
       final towardMidline = midX >= lineX ? 1 : -1;
-      final inward = (knee.x - lineX) * towardMidline / legLength;
-      worst = worst == null ? inward : math.max(worst, inward);
+      total += (knee.x - lineX) * towardMidline / legLength;
     }
-    return worst;
+    return total / legs.length;
   }
 
   /// Side view: hips below the shoulder–ankle line, as a share of body length.

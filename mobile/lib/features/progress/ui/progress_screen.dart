@@ -11,6 +11,7 @@ import '../../../core/l10n/gen/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/models/muscle_groups.dart';
 import '../../../shared/utils/weight_units.dart';
+import '../../../shared/widgets/muscle_figure.dart';
 import '../../../shared/widgets/pro_gate_widget.dart';
 import '../../../shared/widgets/tek.dart';
 import '../../subscription/ui/paywall_screen.dart';
@@ -25,8 +26,8 @@ String weightText(double kg, String unit) => '${formatWeight(kgToUnit(kg, unit))
 String monthName(DateTime month, String lang, DateTime now) =>
     (month.year == now.year ? DateFormat.MMMM(lang) : DateFormat.yMMMM(lang)).format(month);
 
-/// Progress tab (FR-048, FR-039–FR-041, FR-059): the main lift first, then the monthly report,
-/// weekly sets, records and the rest. Reads only the device DB, so it works offline.
+/// Progress tab (FR-048, FR-039–FR-041, FR-059): the main lift over its photo, this week in three
+/// numbers, the muscles trained on a body, records, then the rest. Reads only the device DB, so it works offline.
 class ProgressScreen extends ConsumerWidget {
   const ProgressScreen({super.key});
 
@@ -73,67 +74,80 @@ class _Body extends ConsumerWidget {
         )
       else
         LiftCard(p: p, unit: unit),
-      const SizedBox(height: 16),
-      Panel(
-        key: const ValueKey('report-row'),
-        onTap: months.isEmpty
-            ? null
-            : () => isPro ? context.push('/progress/report') : showProPaywall(context, ref, PaywallFeature.general),
-        child: Row(children: [
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(months.isEmpty ? l.reportKicker : _capital(l.reportRow(monthName(months.first, lang, now))),
-                  style: context.t.headlineSmall),
-              const SizedBox(height: 2),
-              Text(months.isEmpty ? l.reportNone : (isPro ? l.reportRowSub : l.reportRowPro),
-                  style: context.t.bodyMedium),
-            ]),
+      if (months.isNotEmpty) ...[
+        const SizedBox(height: 12),
+        Panel(
+          key: const ValueKey('report-row'),
+          padding: EdgeInsets.zero,
+          onTap: () => isPro ? context.push('/progress/report') : showProPaywall(context, ref, PaywallFeature.general),
+          child: TekRow(
+            leading: const IconBadge(CupertinoIcons.doc_text, size: 40),
+            title: _capital(l.reportRow(monthName(months.first, lang, now))),
+            subtitle: isPro ? l.reportRowSub : l.reportRowPro,
+            strong: true,
+            trailing:
+                Icon(isPro ? CupertinoIcons.chevron_right : CupertinoIcons.lock, size: 16, color: context.c.text2),
           ),
-          if (months.isNotEmpty)
-            Icon(isPro ? CupertinoIcons.chevron_right : CupertinoIcons.lock, size: 16, color: context.c.text2),
-        ]),
-      ),
-      if (p.weeklySets.lastOrNull case final week?) ...[
-        const SizedBox(height: 24),
-        _WeeklySets(week: week, now: now),
+        ),
       ],
-      if (p.balance case final b?) ...[
-        const SizedBox(height: 16),
-        TekGroup(children: [TekRow(title: l.progressBalanceTitle, value: l.progressBalance(b.pushSets, b.pullSets))]),
+      if (p.history.isNotEmpty) ...[
+        const SizedBox(height: 28),
+        SectionTitle(l.progressThisWeek),
+        const SizedBox(height: 12),
+        _WeekStats(history: p.history, now: now, unit: unit),
+      ],
+      if (p.weeklySets.lastOrNull != null || p.balance != null) ...[
+        const SizedBox(height: 28),
+        SectionTitle(l.progressMuscles),
+        const SizedBox(height: 12),
+        _Muscles(week: p.weeklySets.lastOrNull, balance: p.balance, now: now),
       ],
       if (records.isNotEmpty) ...[
-        const SizedBox(height: 24),
-        TekGroup(header: l.progressRecordsTitle, children: [
-          for (final r in records.take(3)) recordRow(l, r, unit, fr: fr, date: date),
-          if (records.length > 3)
+        const SizedBox(height: 28),
+        SectionTitle(l.progressRecordsTitle),
+        const SizedBox(height: 12),
+        for (final r in records.take(3))
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: _RecordCard(r, unit: unit, name: fr ? r.exerciseNameFr : r.exerciseNameEn, date: date),
+          ),
+        if (records.length > 3)
+          TekGroup(children: [
             TekRow(
                 title: l.progressAllRecords,
                 value: '${records.length}',
                 onTap: () => context.push('/progress/records')),
-        ]),
+          ]),
       ],
-      const SizedBox(height: 24),
-      TekGroup(header: l.progressMoreTitle, children: [
+      const SizedBox(height: 28),
+      TekGroup(header: l.progressMoreTitle, inset: 62, children: [
         TekRow(
-          icon: CupertinoIcons.heart,
+          leading: const IconBadge(CupertinoIcons.heart),
           title: l.progressRecovery,
           value: isPro ? null : 'Pro',
           onTap: () => isPro ? context.push('/recovery') : showProPaywall(context, ref, PaywallFeature.general),
         ),
         TekRow(
           key: const ValueKey('history-row'),
-          icon: CupertinoIcons.clock,
+          leading: const IconBadge(CupertinoIcons.clock),
           title: l.progressHistory,
           value: '${p.history.length}',
           onTap: () => context.push('/progress/history'),
         ),
         TekRow(
           key: const ValueKey('weight-row'),
-          icon: CupertinoIcons.person_crop_circle,
+          leading: const IconBadge(CupertinoIcons.person_crop_circle),
           title: l.progressBodyWeight,
           value: p.bodyWeight.isEmpty ? null : weightText(p.bodyWeight.last.weightKg, unit),
           onTap: () => showBodyWeightSheet(context, ref),
         ),
+        if (months.isEmpty)
+          TekRow(
+            key: const ValueKey('report-row'),
+            leading: const IconBadge(CupertinoIcons.doc_text),
+            title: l.reportKicker,
+            subtitle: l.reportNone,
+          ),
       ]),
       if (p.limited) ...[
         const SizedBox(height: 16),
@@ -219,7 +233,7 @@ class _LiftCardState extends State<LiftCard> {
     final diff = (values.last - values.first).round();
     final label = unit == 'lb' ? l.unitLb : l.unitKg;
     final trend = points.length < 2
-        ? l.progressOnePoint
+        ? l.progressFirstPoint
         : diff > 0
             ? l.progressUp(diff, label, weeks)
             : diff < 0
@@ -229,21 +243,43 @@ class _LiftCardState extends State<LiftCard> {
     final pad = math.max(2.0, (high - low) * 0.15);
     final day = DateFormat.MMMd(lang);
 
-    return HeroCard(
-      padding: const EdgeInsets.fromLTRB(18, 10, 18, 16),
+    return PhotoCard(
+      image: ExercisePhoto.asset(slug),
+      height: 340,
+      photoHeight: 230,
+      top: _lifts.length < 2
+          ? null
+          : Align(
+              alignment: Alignment.topRight,
+              child: Semantics(
+                button: true,
+                child: InkWell(
+                  onTap: _choose,
+                  borderRadius: BorderRadius.circular(8),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    child: Align(
+                      alignment: Alignment.topRight,
+                      widthFactor: 1,
+                      heightFactor: 1,
+                      child: PhotoTag(l.progressChangeLift, icon: CupertinoIcons.arrow_right_arrow_left),
+                    ),
+                  ),
+                ),
+              ),
+            ),
       child: Builder(builder: (context) {
         final c = context.c;
         return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            Expanded(child: Text(l.progressLiftMax(_name(context, slug)), style: context.t.bodyLarge)),
-            if (_lifts.length > 1) TextButton(onPressed: _choose, child: Text(l.progressChangeLift)),
-          ]),
+          Text(_name(context, slug), style: context.t.headlineSmall),
           FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text('${values.last.round()} $label', style: AppText.hero(68, color: c.text)),
+            child: Text('${values.last.round()} $label', style: AppText.hero(76, color: c.text)),
           ),
-          const SizedBox(height: 4),
-          Text(trend, style: context.t.titleMedium),
+          const SizedBox(height: 2),
+          Text(l.progressEstMax, style: context.t.titleMedium!.copyWith(color: c.tint)),
+          const SizedBox(height: 2),
+          Text(trend, style: context.t.bodyMedium),
           if (points.length > 1) ...[
             const SizedBox(height: 16),
             Semantics(
@@ -320,59 +356,186 @@ class _LiftCardState extends State<LiftCard> {
   }
 }
 
-/// Sets per muscle group of the newest trained week, as bars.
-class _WeeklySets extends StatelessWidget {
-  const _WeeklySets({required this.week, required this.now});
-  final WeekVolume week;
+/// Workouts, minutes and weight lifted since Monday.
+class _WeekStats extends StatelessWidget {
+  const _WeekStats({required this.history, required this.now, required this.unit});
+  final List<HistoryEntry> history;
+  final DateTime now;
+  final String unit;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final monday = DateTime(now.year, now.month, now.day - (now.weekday - 1));
+    final week = [
+      for (final h in history)
+        if (!h.finishedAt.isBefore(monday)) h
+    ];
+    final lifted = week.fold(0.0, (sum, h) => sum + h.totalVolumeKg);
+    final number = NumberFormat.decimalPattern(Localizations.localeOf(context).languageCode);
+    final stats = [
+      (number.format(week.length), l.progressStatWorkouts),
+      (number.format(week.fold(0, (sum, h) => sum + (h.minutes ?? 0))), l.progressStatMinutes),
+      (number.format(kgToUnit(lifted, unit).round()), l.progressStatLifted(unit)),
+    ];
+    // Very large text: one under the other instead of three narrow columns.
+    if (MediaQuery.textScalerOf(context).scale(10) > 14) {
+      return Panel(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        child: Column(children: [
+          for (final (i, (value, label)) in stats.indexed)
+            LineRow(first: i == 0, title: label, trailing: Text(value, style: context.t.headlineSmall)),
+        ]),
+      );
+    }
+    return Row(children: [
+      for (final (i, (value, label)) in stats.indexed) ...[
+        if (i > 0) const SizedBox(width: 10),
+        Expanded(
+          child: MergeSemantics(
+            child: Panel(
+              padding: const EdgeInsets.fromLTRB(14, 14, 10, 14),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                FittedBox(fit: BoxFit.scaleDown, child: Text(value, style: AppText.hero(34, color: context.c.text))),
+                const SizedBox(height: 2),
+                Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.t.bodySmall),
+              ]),
+            ),
+          ),
+        ),
+      ],
+    ]);
+  }
+}
+
+/// The newest trained week on a body, with the sets per muscle group and, for Pro, push and pull.
+class _Muscles extends StatelessWidget {
+  const _Muscles({required this.week, required this.balance, required this.now});
+  final WeekVolume? week;
+  final MuscleBalance? balance;
   final DateTime now;
 
   @override
   Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context), c = context.c;
+    final l = AppLocalizations.of(context), c = context.c, t = context.t;
     final lang = Localizations.localeOf(context).languageCode;
+    return Panel(
+      padding: const EdgeInsets.all(18),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (week case final w?) _week(context, w, l, lang),
+        if (balance case final b?) ...[
+          if (week != null) Divider(height: 33, color: c.sep),
+          Wrap(alignment: WrapAlignment.spaceBetween, spacing: 12, children: [
+            Text(l.progressBalanceTitle, style: t.titleMedium),
+            Text(l.progressBalance(b.pushSets, b.pullSets), style: t.bodyLarge!.copyWith(color: c.text2)),
+          ]),
+          if (b.pushSets + b.pullSets > 0) ...[
+            const SizedBox(height: 10),
+            ExcludeSemantics(
+              child: SizedBox(
+                height: 10,
+                child: Row(children: [
+                  for (final (sets, color) in [(b.pushSets, c.tint), (b.pullSets, c.steel2)])
+                    if (sets > 0)
+                      Expanded(
+                        flex: sets,
+                        child: Container(
+                          margin: const EdgeInsets.symmetric(horizontal: 1),
+                          decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(5)),
+                        ),
+                      ),
+                ]),
+              ),
+            ),
+          ],
+        ],
+      ]),
+    );
+  }
+
+  Widget _week(BuildContext context, WeekVolume week, AppLocalizations l, String lang) {
+    final c = context.c, t = context.t;
     final groups = <String, int>{};
     for (final MapEntry(key: m, value: n) in week.setsByMuscle.entries) {
       final g = muscleGroupOf(m) ?? m;
       groups[g] = (groups[g] ?? 0) + n;
     }
     final rows = groups.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
-    final most = math.max(1, rows.isEmpty ? 1 : rows.first.value);
+    final most = rows.isEmpty ? 1 : math.max(1, rows.first.value);
+    // The most trained muscle is the brightest.
+    final levels = {for (final r in rows) r.key: (r.value / most * 3).ceil().clamp(0, 3)};
     final current = !now.isBefore(week.weekStart) && now.difference(week.weekStart).inDays < 7;
-    return TekGroup(
-      header: current ? l.progressSetsWeek : l.progressSetsWeekOf(DateFormat.MMMd(lang).format(week.weekStart)),
-      children: [
-        for (final r in rows)
-          Semantics(
-            label: '${muscleGroupLabel(r.key, lang)}: ${l.progressSets(r.value)}',
-            excludeSemantics: true,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-              child: Row(children: [
-                Expanded(
-                    flex: 4,
-                    child: Text(muscleGroupLabel(r.key, lang), style: context.t.bodyMedium!.copyWith(color: c.text))),
-                Expanded(
-                  flex: 6,
-                  child: LinearProgressIndicator(
-                    value: r.value / most,
-                    minHeight: 10,
-                    borderRadius: BorderRadius.circular(5),
-                    color: c.steel,
-                    backgroundColor: c.fill,
-                  ),
+
+    final figures = ExcludeSemantics(
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        MuscleFigure(view: FigureView.front, height: 176, groupLevels: levels),
+        MuscleFigure(view: FigureView.back, height: 176, groupLevels: levels),
+      ]),
+    );
+    final list = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Text(current ? l.progressMusclesSub : l.progressMusclesSubWeek(DateFormat.MMMd(lang).format(week.weekStart)),
+          style: t.bodySmall),
+      const SizedBox(height: 6),
+      for (final r in rows)
+        Semantics(
+          label: '${muscleGroupLabel(r.key, lang)}: ${l.progressSets(r.value)}',
+          excludeSemantics: true,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 5),
+            child: Row(children: [
+              Expanded(child: Text(muscleGroupLabel(r.key, lang), style: t.bodyMedium!.copyWith(color: c.text))),
+              const SizedBox(width: 6),
+              Text('${r.value}', style: t.titleMedium!.copyWith(fontFeatures: const [FontFeature.tabularFigures()])),
+            ]),
+          ),
+        ),
+    ]);
+    // Very large text: the list goes under the body.
+    return MediaQuery.textScalerOf(context).scale(10) > 14
+        ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Center(child: figures),
+            const SizedBox(height: 12),
+            list,
+          ])
+        : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            figures,
+            const SizedBox(width: 14),
+            Expanded(child: list),
+          ]);
+  }
+}
+
+/// A record over the photo of its exercise.
+class _RecordCard extends StatelessWidget {
+  const _RecordCard(this.r, {required this.unit, required this.name, required this.date});
+  final RecordEntry r;
+  final String unit, name;
+  final DateFormat date;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+        child: PhotoStrip(
+          image: ExercisePhoto.asset(r.exerciseSlug),
+          height: 124,
+          child: Builder(
+            builder: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(name, style: context.t.titleMedium),
+                const SizedBox(height: 4),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text('${weightText(r.bestWeightKg, unit)} × ${r.bestReps}',
+                      style: AppText.hero(28, color: context.c.tint)),
                 ),
-                SizedBox(
-                  width: 40,
-                  child: Text('${r.value}',
-                      textAlign: TextAlign.end,
-                      style: context.t.titleMedium!.copyWith(fontFeatures: const [FontFeature.tabularFigures()])),
-                ),
-              ]),
+                const SizedBox(height: 4),
+                Text(date.format(r.achievedAt), style: context.t.bodySmall),
+              ],
             ),
           ),
-      ],
-    );
-  }
+        ),
+      );
 }
 
 /// Every record, newest first.

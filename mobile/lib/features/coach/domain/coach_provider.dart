@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/material.dart' show DateUtils;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tekto/core/di/providers.dart';
 import 'package:tekto/features/coach/data/coach_conversation_repository.dart';
@@ -60,8 +61,62 @@ class CoachState {
 // ---------------------------------------------------------------------------
 
 class CoachController extends Notifier<CoachState> {
+  /// Starts empty again when another account signs in.
   @override
-  CoachState build() => const CoachState(messages: []);
+  CoachState build() {
+    ref.watch(currentUserIdProvider);
+    _startedNew = null;
+    return const CoachState(messages: []);
+  }
+
+  /// The day the user last chose "New chat": opening the coach again keeps it empty that day.
+  DateTime? _startedNew;
+  Future<void>? _opening;
+
+  /// Called when the coach is shown (FR-016): continues today's chat, or starts clean on a new day.
+  Future<void> open() => _opening ??= _open().whenComplete(() => _opening = null);
+
+  Future<void> _open() async {
+    final userId = ref.read(currentUserIdProvider);
+    if (userId == null || state.status == CoachStatus.loading) return;
+    await _conversationRepo.removeExpired(userId);
+    final now = ref.read(clockProvider)();
+    if (_startedNew != null && DateUtils.isSameDay(_startedNew, now)) return;
+    final today = await _conversationRepo.todaysChat(userId);
+    if (today == null) {
+      _show(null, const []);
+    } else if (today != state.conversationId) {
+      _show(today, await _messageRepo.messagesOf(today));
+    }
+  }
+
+  void _show(String? conversationId, List<CoachMessageModel> messages) => state = CoachState(
+        messages: messages,
+        conversationId: conversationId,
+        rejectedChangeIds: state.rejectedChangeIds,
+        quotaRemaining: state.quotaRemaining,
+      );
+
+  /// Leaves the current chat in the past chats and starts an empty one. Not while a reply streams.
+  void newChat() {
+    if (state.status == CoachStatus.loading) return;
+    _startedNew = ref.read(clockProvider)();
+    _show(null, const []);
+  }
+
+  /// Reopens a past chat; the next question continues it.
+  Future<void> openChat(String conversationId) async {
+    if (state.status == CoachStatus.loading) return;
+    final messages = await _messageRepo.messagesOf(conversationId);
+    _startedNew = null;
+    _show(conversationId, messages);
+  }
+
+  Future<void> deleteChat(String conversationId) async {
+    if (state.status == CoachStatus.loading) return;
+    await _conversationRepo.delete(conversationId);
+    if (state.conversationId == conversationId) newChat();
+  }
 
   CoachConversationRepository get _conversationRepo => ref.read(coachConversationRepositoryProvider);
   CoachMessageRepository get _messageRepo => ref.read(coachMessageRepositoryProvider);
@@ -95,8 +150,9 @@ class CoachController extends Notifier<CoachState> {
       return;
     }
 
-    final conversation = await _conversationRepo.getOrCreateActiveConversation(userId);
-    final conversationId = conversation.id;
+    await _opening;
+    final conversationId = state.conversationId ?? (await _conversationRepo.create(userId)).id;
+    _startedNew = null;
 
     final userMsg = await _messageRepo.addMessage(
       conversationId: conversationId,
@@ -258,5 +314,11 @@ class CoachController extends Notifier<CoachState> {
     }
   }
 }
+
+/// Past chats, newest first.
+final coachChatsProvider = StreamProvider.autoDispose<List<CoachChat>>((ref) {
+  final userId = ref.watch(currentUserIdProvider);
+  return userId == null ? Stream.value(const []) : ref.watch(coachConversationRepositoryProvider).watchChats(userId);
+});
 
 final coachControllerProvider = NotifierProvider<CoachController, CoachState>(CoachController.new);

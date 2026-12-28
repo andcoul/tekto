@@ -24,8 +24,19 @@ export function extractStreamVideoId(hlsUrl: string): string | null {
   return hlsUrl.match(/cloudflarestream\.com\/([a-z0-9]+)\//i)?.[1] ?? null;
 }
 
+/** Clips that `content/videos/storage-videos.js` put in the public bucket until Cloudflare Stream is set up. */
+const isStoredClip = (url: string) => url.includes('/storage/v1/object/public/exercise-videos/');
+
+/** Download link for one clip: signed for Stream, as it is for the public bucket, null for anything else. */
+async function downloadLink(url: string | null, sign: Signer): Promise<string | null> {
+  if (!url) return null;
+  if (isStoredClip(url)) return url;
+  const id = extractStreamVideoId(url);
+  return id ? await sign(id) : null;
+}
+
 /**
- * One entry per exercise with a signable front video. The side video is optional. An exercise
+ * One entry per exercise with a downloadable front video. The side video is optional. An exercise
  * whose signing fails is skipped (logged) so one bad asset never blocks the whole plan.
  * Caption tracks are returned as stored: they are the public WebVTT tracks of the Stream video.
  */
@@ -36,11 +47,12 @@ export async function buildDownloads(
 ): Promise<PlanDownload[]> {
   const downloads: PlanDownload[] = [];
   for (const ex of exercises) {
-    const frontId = ex.video_front_url ? extractStreamVideoId(ex.video_front_url) : null;
-    if (!frontId) continue;
-    const sideId = ex.video_side_url ? extractStreamVideoId(ex.video_side_url) : null;
     try {
-      const [front, side] = await Promise.all([sign(frontId), sideId ? sign(sideId) : Promise.resolve(null)]);
+      const [front, side] = await Promise.all([
+        downloadLink(ex.video_front_url, sign),
+        downloadLink(ex.video_side_url, sign),
+      ]);
+      if (!front) continue;
       downloads.push({
         exercise_slug: ex.slug,
         download_url_front: front,

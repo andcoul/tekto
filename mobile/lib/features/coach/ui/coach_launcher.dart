@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:tekto/core/l10n/gen/app_localizations.dart';
+import 'package:tekto/core/theme/app_theme.dart';
 import 'package:tekto/features/coach/ui/coach_screen.dart';
 import 'package:tekto/shared/widgets/tek.dart';
 
@@ -11,6 +12,7 @@ Future<void> openCoach(BuildContext context, {required String screen, String? ex
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
+    backgroundColor: context.c.bg, // the reply's cards stand out on it
     builder: (sheet) => Padding(
       // Keeps the input above the keyboard. Read from the sheet itself: the screen below may not
       // see the keyboard, or hear about it.

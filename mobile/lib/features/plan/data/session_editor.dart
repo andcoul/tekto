@@ -44,6 +44,10 @@ class SessionEditor {
 
   static const maxSets = 10, maxReps = 50, maxRestSec = 300;
 
+  /// Why an added exercise is in the plan (FR-058), in the words of `SWAPPED_REASON` on the server.
+  static const addedReasonEn = 'You added this exercise yourself.';
+  static const addedReasonFr = 'Vous avez ajouté cet exercice vous-même.';
+
   Future<List<PlanExercise>> _slots(String sessionId) => (_db.select(_db.planExercises)
         ..where((p) => p.sessionId.equals(sessionId))
         ..orderBy([(p) => OrderingTerm.asc(p.sortOrder)]))
@@ -72,7 +76,9 @@ class SessionEditor {
             sortOrder: Value(order),
             sets: 3,
             repsMin: 8,
-            repsMax: 12));
+            repsMax: 12,
+            reasonEn: const Value(addedReasonEn),
+            reasonFr: const Value(addedReasonFr)));
         await _queue.enqueue(operation: 'insert', tableName: 'plan_exercises', payload: {
           'id': id,
           'session_id': sessionId,
@@ -82,6 +88,8 @@ class SessionEditor {
           'reps_min': 8,
           'reps_max': 12,
           'rest_sec': 90,
+          'reason_en': addedReasonEn,
+          'reason_fr': addedReasonFr,
         });
       });
 

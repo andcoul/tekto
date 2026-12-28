@@ -11,6 +11,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../shared/services/form_check/cue_engine.dart';
 import '../../../shared/services/form_check/form_check_pipeline.dart';
 import '../../../shared/services/form_check/form_check_service.dart';
+import '../../../shared/services/form_check/pose_analyzer.dart';
 import '../../../shared/widgets/muscle_figure.dart';
 import '../../../shared/widgets/pro_gate_widget.dart';
 import '../../../shared/widgets/tek.dart';
@@ -43,8 +44,8 @@ Future<void> openFormCheck(BuildContext context, WidgetRef ref, String exerciseS
 /// Camera form check (US4).
 ///
 /// 1. Gate: Pro, a free user's first try on this lift, or the paywall (FR-029).
-/// 2. Guided phone placement, then the live camera with up to 3 cues and a rep counter.
-/// 3. "Adjust lighting" replaces cues when tracking confidence is low (FR-025).
+/// 2. Instructions for this lift, then the live camera with up to 3 cues and a rep counter.
+/// 3. A hint on where to stand replaces the cues when the body is not seen well (FR-025).
 /// 4. "Stop" saves the summary (never any image) and opens [FormSummaryScreen].
 class FormCheckScreen extends ConsumerWidget {
   const FormCheckScreen({super.key, required this.exerciseSlug});
@@ -122,12 +123,19 @@ class _LiveFormCheckState extends ConsumerState<_LiveFormCheck> {
   /// Cues stay up at least this long, so a one-frame cue can still be read.
   static const _cueHold = Duration(milliseconds: 1500);
 
+  /// The camera the user chose last, kept for the next set.
+  static CameraLensDirection _lens = CameraLensDirection.front;
+
   FormCheckService? _service;
   StreamSubscription<FrameOutcome>? _outcomes;
   bool _starting = false;
   bool _cameraFailed = false;
   bool _stopping = false;
   int _repCount = 0;
+  PositionHint? _hint;
+
+  /// The last set ended without a rep: the guide says so.
+  bool _noReps = false;
   List<FormCue> _cues = const [];
   DateTime _cuesShownAt = DateTime.fromMillisecondsSinceEpoch(0);
 
@@ -142,10 +150,23 @@ class _LiveFormCheckState extends ConsumerState<_LiveFormCheck> {
     setState(() => _starting = true);
     try {
       final cameras = await ref.read(formCheckCamerasProvider.future);
-      final service = FormCheckService(cameras: cameras);
+      final service = FormCheckService(cameras: cameras, lens: _lens);
       _service = service;
       _outcomes = service.outcomes.listen(_onOutcome);
       await service.startSession(liftKey: widget.liftKey);
+      if (mounted) setState(() => _starting = false);
+    } on Object {
+      if (mounted) setState(() => _cameraFailed = true);
+    }
+  }
+
+  Future<void> _switchCamera() async {
+    final service = _service;
+    if (service == null || _starting || _stopping) return;
+    setState(() => _starting = true);
+    try {
+      await service.switchCamera();
+      _lens = service.lens;
       if (mounted) setState(() => _starting = false);
     } on Object {
       if (mounted) setState(() => _cameraFailed = true);
@@ -157,6 +178,7 @@ class _LiveFormCheckState extends ConsumerState<_LiveFormCheck> {
     final now = DateTime.now();
     setState(() {
       _repCount = o.repCount;
+      _hint = o.hint;
       if (o.cues.isNotEmpty) {
         _cues = o.cues;
         _cuesShownAt = now;
@@ -172,9 +194,22 @@ class _LiveFormCheckState extends ConsumerState<_LiveFormCheck> {
     setState(() => _stopping = true);
     final language = Localizations.localeOf(context).languageCode;
     final summary = await service.stopSession(language: language);
+    if (summary.repCount == 0) {
+      // Nothing to score: back to the instructions.
+      await _outcomes?.cancel();
+      await service.dispose();
+      if (!mounted) return;
+      setState(() {
+        _service = null;
+        _stopping = false;
+        _noReps = true;
+        _hint = null;
+        _cues = const [];
+      });
+      return;
+    }
     final userId = ref.read(currentUserIdProvider);
-    // A set where nothing was tracked does not use up the free try.
-    if (userId != null && summary.repCount > 0) {
+    if (userId != null) {
       final workout = ref.read(workoutControllerProvider);
       await ref.read(formCheckRepositoryProvider).saveSession(
             userId: userId,
@@ -194,14 +229,18 @@ class _LiveFormCheckState extends ConsumerState<_LiveFormCheck> {
     final controller = _service?.cameraController;
     if (_cameraFailed) return _Notice(text: l.formCheckNoCamera);
     if (_service == null) {
-      return _PlacementGuide(freeTry: widget.access.wasFreeTry, onStart: _starting ? null : _start);
+      return _PlacementGuide(
+          liftKey: widget.liftKey,
+          freeTry: widget.access.wasFreeTry,
+          noReps: _noReps,
+          onStart: _starting ? null : _start);
     }
     final fr = Localizations.localeOf(context).languageCode == 'fr';
     const white = Colors.white;
     return Scaffold(
       backgroundColor: Colors.black,
       body: Stack(fit: StackFit.expand, children: [
-        if (controller != null && controller.value.isInitialized) CameraPreview(controller),
+        if (controller != null && controller.value.isInitialized) _Preview(controller),
         if (_starting) const Center(child: CircularProgressIndicator(color: white)),
         SafeArea(
           child: Padding(
@@ -215,6 +254,14 @@ class _LiveFormCheckState extends ConsumerState<_LiveFormCheck> {
                     onPressed: _stopping ? null : () => context.pop()),
                 const Spacer(),
                 const BetaBadge(),
+                if (_service!.canSwitchCamera) ...[
+                  const SizedBox(width: 12),
+                  RoundButton(
+                      icon: CupertinoIcons.switch_camera,
+                      label: l.formCheckSwitchCamera,
+                      onPhoto: true,
+                      onPressed: _starting || _stopping ? null : _switchCamera),
+                ],
               ]),
               // Read from two metres away: the number is as large as it can be.
               Semantics(
@@ -230,7 +277,17 @@ class _LiveFormCheckState extends ConsumerState<_LiveFormCheck> {
                 ]),
               ),
               const Spacer(),
-              for (final cue in _cues.take(3))
+              // Where to stand comes first: until that is right, the cues cannot be trusted.
+              for (final text in switch (_hint) {
+                PositionHint.standStill => [l.formCheckHintStandStill],
+                PositionHint.notVisible => [l.formCheckHintNotVisible],
+                PositionHint.faceCamera => [l.formCheckHintFace],
+                PositionHint.turnSideOn => [l.formCheckHintSide],
+                null => [
+                    for (final cue in _cues.take(3))
+                      if (cue.key != 'adjust_lighting') fr ? cue.textFr : cue.textEn
+                  ],
+              })
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Semantics(
@@ -239,9 +296,7 @@ class _LiveFormCheckState extends ConsumerState<_LiveFormCheck> {
                       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
                       decoration:
                           BoxDecoration(color: const Color(0xDB0D0B0A), borderRadius: BorderRadius.circular(22)),
-                      child: Text(
-                          cue.key == 'adjust_lighting' ? l.formCheckAdjustLighting : (fr ? cue.textFr : cue.textEn),
-                          style: context.t.headlineSmall!.copyWith(color: white)),
+                      child: Text(text, style: context.t.headlineSmall!.copyWith(color: white)),
                     ),
                   ),
                 ),
@@ -258,50 +313,128 @@ class _LiveFormCheckState extends ConsumerState<_LiveFormCheck> {
   }
 }
 
+/// The camera image over the whole screen, never stretched: head to feet always show, and only
+/// the sides are cut.
+class _Preview extends StatelessWidget {
+  const _Preview(this.controller);
+  final CameraController controller;
+
+  @override
+  Widget build(BuildContext context) => ClipRect(
+        child: FittedBox(
+          fit: BoxFit.cover,
+          child: SizedBox(width: 300, height: 300 * controller.value.aspectRatio, child: CameraPreview(controller)),
+        ),
+      );
+}
+
+/// What to do for an accurate check, for this lift, before the camera opens.
 class _PlacementGuide extends StatelessWidget {
-  const _PlacementGuide({required this.freeTry, required this.onStart});
-  final bool freeTry;
+  const _PlacementGuide({required this.liftKey, required this.freeTry, required this.noReps, required this.onStart});
+  final String liftKey;
+  final bool freeTry, noReps;
   final VoidCallback? onStart;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final front = PoseAnalyzer.viewFor(liftKey) == BodyView.front;
+    // Lying down, the body is wider than an upright phone sees from two metres.
+    final metres = const {'bench_press', 'hip_thrust', 'push_up'}.contains(liftKey) ? 3 : 2;
     return DockedPage(
       appBar: _bar(context),
       gap: 12,
       dock: [ElevatedButton(onPressed: onStart, child: Text(l.formCheckStartButton))],
       children: [
+        if (noReps)
+          CoachNote(title: l.formCheckNoReps, text: freeTry ? l.formCheckNoRepsText : l.formCheckNoRepsTextPro),
+        Semantics(header: true, child: Text(l.formCheckPlacementTitle, style: context.t.headlineMedium)),
+        if (freeTry) Text(l.formCheckFreeTryNote, style: context.t.bodyMedium),
         Semantics(
-          label: l.formCheckPlacementLabel,
+          label: front ? l.formCheckPlacementLabelFront(metres) : l.formCheckPlacementLabelSide(metres),
           image: true,
           excludeSemantics: true,
           child: Container(
-            height: 320,
+            height: front ? 270 : 210,
             decoration: BoxDecoration(color: context.c.group, borderRadius: BorderRadius.circular(24)),
             padding: const EdgeInsets.all(20),
-            child: Stack(children: [
-              const Positioned(right: 24, top: 0, child: MuscleFigure(view: FigureView.front, height: 230)),
-              Positioned.fill(child: CustomPaint(painter: _DistancePainter(context.c))),
-              Align(
-                alignment: Alignment.bottomCenter,
-                child: Text(l.formCheckTwoMetres, style: context.t.titleMedium),
-              ),
-            ]),
+            // The steps below repeat the distance as normal, scaling text.
+            child: MediaQuery.withNoTextScaling(
+              child: Stack(children: [
+                if (front)
+                  const Positioned(right: 24, top: 0, child: MuscleFigure(view: FigureView.front, height: 180)),
+                Positioned.fill(
+                    child: CustomPaint(painter: front ? _DistancePainter(context.c) : _FromAbovePainter(context.c))),
+                if (!front) Text(l.formCheckFromAbove, style: context.t.bodySmall),
+                Align(
+                  alignment: Alignment.bottomCenter,
+                  child: Text(l.formCheckMetres(metres), style: context.t.titleMedium),
+                ),
+              ]),
+            ),
           ),
         ),
-        const SizedBox(height: 4),
-        Semantics(header: true, child: Text(l.formCheckPlacementTitle, style: context.t.headlineMedium)),
-        Text(l.formCheckPlacementInstructions, style: context.t.bodyLarge),
-        if (freeTry) Text(l.formCheckFreeTryNote, style: context.t.titleMedium),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Icon(CupertinoIcons.lock, size: 16, color: context.c.text2),
           const SizedBox(width: 8),
           Expanded(child: Text(l.formCheckPrivacy, style: context.t.bodyMedium)),
         ]),
+        TekGroup(inset: 56, children: [
+          _Step(
+              icon: CupertinoIcons.device_phone_portrait,
+              title: l.formCheckStepPhone,
+              text: liftKey == 'bench_press' ? l.formCheckStepPhoneBench : l.formCheckStepPhoneText),
+          _Step(
+              icon: CupertinoIcons.arrow_left_right,
+              title: l.formCheckStepDistance(metres),
+              text: l.formCheckStepDistanceText),
+          _Step(
+              icon: CupertinoIcons.person,
+              title: front ? l.formCheckStepFront : l.formCheckStepSide,
+              text: front ? l.formCheckStepFrontText : l.formCheckStepSideText),
+          _Step(icon: CupertinoIcons.sun_max, title: l.formCheckStepLight, text: l.formCheckStepLightText),
+          _Step(
+              icon: CupertinoIcons.arrow_up_arrow_down,
+              title: l.formCheckStepMove,
+              text: switch (liftKey) {
+                'squat' => l.formCheckMoveSquat,
+                'lunge' => l.formCheckMoveLunge,
+                'deadlift' => l.formCheckMoveDeadlift,
+                'row' => l.formCheckMoveRow,
+                'overhead_press' => l.formCheckMovePress,
+                'bench_press' => l.formCheckMoveBench,
+                'hip_thrust' => l.formCheckMoveHipThrust,
+                _ => l.formCheckMovePushUp,
+              }),
+        ]),
         Text(l.formCheckBetaNote, style: context.t.bodySmall),
       ],
     );
   }
+}
+
+class _Step extends StatelessWidget {
+  const _Step({required this.icon, required this.title, required this.text});
+  final IconData icon;
+  final String title, text;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Icon(icon, size: 24, color: context.c.tint),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(title, style: context.t.titleMedium),
+                const SizedBox(height: 2),
+                Text(text, style: context.t.bodyMedium),
+              ]),
+            ),
+          ]),
+        ),
+      );
 }
 
 /// The phone on the floor, its view of the body and the distance between them.
@@ -311,12 +444,12 @@ class _DistancePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const floor = 236.0;
+    const floor = 186.0;
     final line = Paint()
       ..color = c.text2
       ..strokeWidth = 2
       ..strokeCap = StrokeCap.round;
-    final bodyX = size.width - 24 - 230 * 200 / 440 / 2;
+    final bodyX = size.width - 24 - 180 * 200 / 440 / 2;
     canvas.drawLine(const Offset(0, floor), Offset(size.width, floor), line);
     final view = Paint()
       ..color = c.tint
@@ -342,4 +475,56 @@ class _DistancePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_DistancePainter old) => old.c != c;
+}
+
+/// Side-on lifts from above: the phone's view reaches a shoulder, not the chest.
+class _FromAbovePainter extends CustomPainter {
+  const _FromAbovePainter(this.c);
+  final TekColors c;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const y = 76.0;
+    final bodyX = size.width - 76;
+    final view = Paint()
+      ..color = c.tint
+      ..strokeWidth = 2;
+    for (final end in [Offset(bodyX, y - 52), Offset(bodyX, y + 52)]) {
+      const from = Offset(34, y);
+      final delta = end - from, steps = (delta.distance / 11).floor();
+      for (var i = 0; i < steps; i++) {
+        canvas.drawLine(from + delta * (i / steps), from + delta * ((i + 0.5) / steps), view);
+      }
+    }
+    canvas.drawRRect(
+        RRect.fromRectAndRadius(
+            Rect.fromCenter(center: const Offset(26, y), width: 9, height: 32), const Radius.circular(4)),
+        Paint()..color = c.tint);
+    // Shoulders in line with the camera, head on top, nose pointing across its view.
+    final body = Paint()..color = c.text2;
+    canvas
+      ..drawRRect(
+          RRect.fromRectAndRadius(
+              Rect.fromCenter(center: Offset(bodyX, y), width: 82, height: 28), const Radius.circular(14)),
+          body)
+      ..drawPath(
+          Path()
+            ..moveTo(bodyX - 7, y - 16)
+            ..lineTo(bodyX, y - 27)
+            ..lineTo(bodyX + 7, y - 16)
+            ..close(),
+          Paint()..color = c.text)
+      ..drawCircle(Offset(bodyX, y), 18, Paint()..color = c.text);
+    final line = Paint()
+      ..color = c.text2
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
+    canvas
+      ..drawLine(const Offset(26, y + 62), Offset(bodyX, y + 62), line)
+      ..drawLine(const Offset(26, y + 56), const Offset(26, y + 68), line)
+      ..drawLine(Offset(bodyX, y + 56), Offset(bodyX, y + 68), line);
+  }
+
+  @override
+  bool shouldRepaint(_FromAbovePainter old) => old.c != c;
 }
