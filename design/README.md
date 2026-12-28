@@ -34,26 +34,30 @@ All design work for the Tekto app: brand, screens, photos and the prompts used t
 
 ## Design rules
 
-- **Theme:** dark first. Constitution VI requires a light theme that follows the system setting, so the app also has one: same tokens, with a deeper blue (`#3D5BD9`) for contrast on white. The designs are drawn in dark.
-- **Colours (Midnight & Glacier):**
+- **Theme:** dark first, with a light theme that follows the system setting (Constitution VI). Home, photo cards and clips stay dark in both.
+- **Colours (Copper, approved 2026-12-28).** One accent, taken from the warm skin tones in the photos. The app's source is `mobile/lib/core/theme/app_theme.dart`; change both together.
 
-  | Name | Hex | Used for |
-  |---|---|---|
-  | night | `#0F1014` | background |
-  | mid | `#16171D` | cards |
-  | deep | `#1F2129` | inputs |
-  | steel | `#2A2D37` | — |
-  | line | `#3A3E4B` | borders |
-  | frost | `#EEF0F5` | text |
-  | mist | `#A2A7B6` | secondary text |
-  | glacier | `#9DB8FF` | actions |
-  | mint | `#7EE0B8` | records only |
+  | Name | Dark | Light | Token | Used for |
+  |---|---|---|---|---|
+  | **Copper** | `#F2A274` | `#94461C` | `tint` | main action, selection, progress |
+  | On copper | `#21120A` | `#FFFFFF` | `on` | text and icons on copper |
+  | Copper tint | `#38251A` | `#FBE3D3` | `soft` | selected card |
+  | Background | `#0D0B0A` | `#F8F4EF` | `bg` | screens |
+  | Card | `#1B1816` | `#FFFFFF` | `group` | cards and lists |
+  | Input | `#2B2623` | `#ECE6DF` | `fill` | inputs, secondary buttons |
+  | Line | `#38322E` | `#E3DCD4` | `sep` | hairlines |
+  | Text | `#F9F4EE` | `#1B1613` | `text` | main text |
+  | Quiet text | `#B5ABA2` | `#655A51` | `text2` | secondary text |
+  | Pale gold | `#E9D3A2` | `#7D612A` | `warm` | achievements and weak spots only |
+  | Green | `#8FDDB4` | `#12694A` | `good` | improvement |
+  | Red | `#FF9A8F` | `#B32D2D` | `bad` | errors and deleting |
 
+  Copper is lighter and more orange than classic terracotta (`#E2725B`). It replaces Midnight & Glacier, steel and navy, and the lime trial. `app-tour/` still shows older colours.
 - **Never use** yellow, red LED or dot-matrix displays.
 - **Type:** Bricolage Grotesque for titles (ExtraBold uppercase over photos), Geist for interface text and numbers, Geist Mono for small labels.
 - **Layout:** follow Ladder's structure and behaviour, with Tekto's own identity. Never copy Ladder, Fitbod or Any Distance logos, colours or footage.
-- **Body figure:** muscle maps and muscle tiles use one anatomical figure (left half mirrored), lit in Glacier with a soft glow by level and a mint outline for records; the same shapes are in the tour (`fig()`) and the app (`mobile/lib/shared/widgets/muscle_figure.dart`).
-- **Social:** friends are shown with their photo or an initials avatar; scores sit in rings (not hexagons); no red for falling scores or tired muscles (mist and Glacier instead).
+- **Body figure:** muscle maps and muscle tiles use one anatomical figure (left half mirrored), lit in copper by level; the same shapes are in the tour (`fig()`) and the app (`mobile/lib/shared/widgets/muscle_figure.dart`).
+- **Social:** friends are shown with their photo or an initials avatar; scores sit in rings (not hexagons); no red for falling scores or tired muscles (quiet text and copper instead).
 - **Casting:** at least half of each photo or video set shows Black men and women in lead roles. Lighting is a warm key light plus a cool blue rim light, so deep skin tones read well on the dark background. See `specs/001-tekto-ai-mvp/research.md` §16.
 
 ## Regenerating

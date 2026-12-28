@@ -94,6 +94,10 @@ Tekto is a premium, AI-first strength training app for iOS and Android. It build
 - Q: May the app name a qualified reviewer? → A: Only once a real, qualified person has reviewed the exercises. Until then nothing is shown.
 - Q: What are badges called? → A: Milestones. Session names are written in full ("Lower body strength", not "Lower A").
 
+### Session 2026-12-28
+
+- Q: Which colours does the app use? → A: copper on warm black (`#F2A274`; `#94461C` in light mode), approved by the owner. It replaces the navy, steel and blue of the 2026-12-26 answer; the full palette is in `design/README.md`.
+
 ---
 
 ## User Scenarios & Testing *(mandatory)*
