@@ -31,6 +31,9 @@ export const MAJOR_MUSCLES = new Set(['chest', 'lats', 'quadriceps', 'hamstrings
 
 export const DURATION_BUFFER_MIN = 10;
 
+/** At least one rest day per week (FR-002a, Constitution III "rest days present"). */
+export const MAX_SESSIONS_PER_WEEK = 6;
+
 /**
  * Push:pull balance for AI plans (FR-002a). Sets are summed per primary muscle, like volume.
  * The 0.5–2.0 range is always reachable within the volume bounds: chest + shoulders minimums give
@@ -72,8 +75,25 @@ export function validatePlan(
     }
   }
 
-  // Rest days: no two consecutive days in a week that train the same primary muscle.
+  // Rest days (FR-002a): at least one rest day per week, and no two consecutive days in a week
+  // that train the same primary muscle.
   for (const [week, sessions] of byWeek(plan)) {
+    const days = new Set(sessions.map((s) => s.day_of_week));
+    // FR-055: the model must use the chosen weekdays. Template plans may move to the closest safe
+    // days; the builder reports that with a notice.
+    const chosen = profile.training_days;
+    if (source === 'ai' && chosen?.length && [...days].sort().join() !== [...chosen].sort().join()) {
+      errors.push({
+        code: 'TRAINING_DAYS',
+        message: `Week ${week} trains on days ${[...days].sort().join(', ')}; the user chose exactly ${[...chosen].sort().join(', ')}.`,
+      });
+    }
+    if (days.size > MAX_SESSIONS_PER_WEEK) {
+      errors.push({
+        code: 'REST_DAYS',
+        message: `Week ${week}: ${days.size} training days leaves no rest day (max ${MAX_SESSIONS_PER_WEEK}).`,
+      });
+    }
     const sorted = [...sessions].sort((a, b) => a.day_of_week - b.day_of_week);
     for (let i = 1; i < sorted.length; i++) {
       const prev = sorted[i - 1];
@@ -103,14 +123,14 @@ export function validatePlan(
 
   // Volume per muscle (Constitution III): the maximum applies to every source; the minimum and
   // push:pull balance apply to AI plans only, because templates trimmed to short sessions cannot
-  // always reach them (FR-002a).
+  // always reach them (FR-002a). The last week is the lighter one (FR-057), so it has no minimum.
   const bounds = VOLUME_BOUNDS[profile.level];
   for (const [week, sessions] of byWeek(plan)) {
     const sets = weeklySetsPerMuscle(sessions, library);
     for (const [muscle, count] of sets) {
       if (count > bounds.max) {
         errors.push({ code: 'VOLUME', message: `Week ${week}: ${muscle} has ${count} sets; maximum is ${bounds.max}.` });
-      } else if (source === 'ai' && count < bounds.min && MAJOR_MUSCLES.has(muscle) && profile.days_per_week >= 3) {
+      } else if (source === 'ai' && week < plan.weeks_total && count < bounds.min && MAJOR_MUSCLES.has(muscle) && profile.days_per_week >= 3) {
         errors.push({ code: 'VOLUME', message: `Week ${week}: ${muscle} has ${count} sets; minimum is ${bounds.min}.` });
       }
     }

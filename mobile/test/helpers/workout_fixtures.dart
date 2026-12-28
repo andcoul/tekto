@@ -51,8 +51,18 @@ Future<void> seedWorkoutFixture(AppDatabase db, {String unit = 'kg', bool health
         equipment: jsonEncode(['dumbbell']),
         musclePrimary: jsonEncode(['quads']),
         muscleSecondary: jsonEncode(['glutes']),
-        cuesEn: jsonEncode(['Hold the bell at your chest', 'Knees track over toes', 'Sit between your heels', 'Fourth cue never shown']),
-        cuesFr: jsonEncode(['Tiens l’haltère contre la poitrine', 'Genoux dans l’axe des pieds', 'Assieds-toi entre les talons', 'Quatrième consigne']),
+        cuesEn: jsonEncode([
+          'Hold the bell at your chest',
+          'Knees track over toes',
+          'Sit between your heels',
+          'Fourth cue never shown'
+        ]),
+        cuesFr: jsonEncode([
+          'Tiens l’haltère contre la poitrine',
+          'Genoux dans l’axe des pieds',
+          'Assieds-toi entre les talons',
+          'Quatrième consigne'
+        ]),
         commonMistakesEn: jsonEncode(['Heels lifting']),
         commonMistakesFr: jsonEncode(['Talons qui décollent']),
         videoFrontUrl: const Value('https://video.example/goblet-squat.m3u8'),
@@ -72,15 +82,17 @@ Future<void> seedWorkoutFixture(AppDatabase db, {String unit = 'kg', bool health
       ),
     ]);
 
-    b.insert(db.plans, PlansCompanion.insert(
-      id: kPlanId,
-      userId: kUserId,
-      name: 'Starter plan',
-      weeksTotal: 4,
-      startDate: Value(DateTime(2026, 11, 9)),
-      source: const Value('template'),
-      templateSlug: const Value('beginner-full-body-3x'),
-    ));
+    b.insert(
+        db.plans,
+        PlansCompanion.insert(
+          id: kPlanId,
+          userId: kUserId,
+          name: 'Starter plan',
+          weeksTotal: 4,
+          startDate: Value(DateTime(2026, 11, 9)),
+          source: const Value('template'),
+          templateSlug: const Value('beginner-full-body-3x'),
+        ));
 
     b.insertAll(db.sessions, [
       SessionsCompanion.insert(

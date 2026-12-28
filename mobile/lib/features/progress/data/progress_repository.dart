@@ -3,8 +3,10 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../shared/models/muscle_groups.dart';
 import '../../../shared/services/local_db/database.dart';
 import '../../../shared/services/sync/sync_queue.dart';
+import '../domain/monthly_report.dart';
 
 const _uuid = Uuid();
 
@@ -21,12 +23,18 @@ class HistoryEntry {
       required this.finishedAt,
       required this.sessionNameEn,
       required this.sessionNameFr,
-      required this.totalVolumeKg});
+      required this.totalVolumeKg,
+      this.photoSlug,
+      this.minutes});
   final String workoutLogId;
   final DateTime finishedAt;
   final String sessionNameEn;
   final String sessionNameFr;
   final double totalVolumeKg;
+
+  /// First exercise of the session; its photo stands for the workout.
+  final String? photoSlug;
+  final int? minutes;
 }
 
 class RecordEntry {
@@ -136,6 +144,11 @@ class ProgressRepository {
     final sessions = {for (final s in await _db.select(_db.sessions).get()) s.id: s};
     final planExercises = {for (final p in await _db.select(_db.planExercises).get()) p.id: p};
     final exercises = {for (final e in await _db.select(_db.exercises).get()) e.slug: e};
+    final firstExercise = <String, PlanExercise>{};
+    for (final p in planExercises.values) {
+      final best = firstExercise[p.sessionId];
+      if (best == null || p.sortOrder < best.sortOrder) firstExercise[p.sessionId] = p;
+    }
     final sets = logIds.isEmpty
         ? const <SetLog>[]
         : await (_db.select(_db.setLogs)..where((s) => s.workoutLogId.isIn(logIds))).get();
@@ -153,6 +166,8 @@ class ProgressRepository {
           sessionNameFr: sessions[l.sessionId]?.nameFr ?? '',
           totalVolumeKg:
               l.totalVolumeKg ?? (setsByLog[l.id] ?? const []).fold(0.0, (sum, s) => sum + s.weightKg * s.reps),
+          photoSlug: firstExercise[l.sessionId]?.exerciseSlug,
+          minutes: l.finishedAt!.difference(l.startedAt).inMinutes,
         ),
     ];
 
@@ -232,6 +247,87 @@ class ProgressRepository {
       bodyWeight: bodyWeight,
       exerciseNames: {for (final e in exercises.values) e.slug: (e.nameEn, e.nameFr)},
     );
+  }
+
+  /// Past calendar months with a finished workout, newest first (FR-059).
+  Future<List<DateTime>> reportMonths(String userId) async {
+    final now = _clock();
+    final thisMonth = DateTime(now.year, now.month);
+    final logs =
+        await (_db.select(_db.workoutLogs)..where((w) => w.userId.equals(userId) & w.finishedAt.isNotNull())).get();
+    final months = {
+      for (final l in logs)
+        if (l.finishedAt!.isBefore(thisMonth)) DateTime(l.finishedAt!.year, l.finishedAt!.month),
+    };
+    return months.toList()..sort((a, b) => b.compareTo(a));
+  }
+
+  /// The report of one month from the device database (FR-059).
+  Future<MonthlyReport> loadReport(String userId, DateTime month) async {
+    final start = DateTime(month.year, month.month), end = DateTime(month.year, month.month + 1);
+    final user = await (_db.select(_db.users)..where((u) => u.id.equals(userId))).getSingleOrNull();
+    final logs = await (_db.select(_db.workoutLogs)
+          ..where((w) => w.userId.equals(userId) & w.finishedAt.isNotNull() & w.finishedAt.isSmallerThanValue(end)))
+        .get();
+    final finished = [
+      for (final l in logs)
+        if (!l.finishedAt!.isBefore(start)) l.finishedAt!,
+    ];
+
+    final rows = await (_db.select(_db.setLogs).join([
+      innerJoin(_db.workoutLogs, _db.workoutLogs.id.equalsExp(_db.setLogs.workoutLogId)),
+      innerJoin(_db.planExercises, _db.planExercises.id.equalsExp(_db.setLogs.planExerciseId)),
+      leftOuterJoin(_db.exercises, _db.exercises.slug.equalsExp(_db.planExercises.exerciseSlug)),
+    ])
+          ..where(_db.workoutLogs.userId.equals(userId) &
+              _db.workoutLogs.finishedAt.isNotNull() &
+              _db.setLogs.loggedAt.isSmallerThanValue(end)))
+        .get();
+    final sets = [
+      for (final r in rows)
+        ReportSet(
+          day: r.readTable(_db.setLogs).loggedAt,
+          slug: r.readTable(_db.planExercises).exerciseSlug,
+          weightKg: r.readTable(_db.setLogs).weightKg,
+          reps: r.readTable(_db.setLogs).reps,
+          groups: {
+            for (final m
+                in (jsonDecode(r.readTableOrNull(_db.exercises)?.musclePrimary ?? '[]') as List).cast<String>())
+              if (muscleGroupOf(m) case final g?) g,
+          },
+        ),
+    ];
+
+    return buildMonthlyReport(
+      month: start,
+      finished: finished,
+      planned: await _plannedSessions(userId, start, end),
+      sets: sets,
+      level: user?.level ?? 'intermediate',
+    );
+  }
+
+  /// Sessions planned in [start, end), each plan counting until the next one replaced it. Null when
+  /// no plan of that month is on the device.
+  Future<int?> _plannedSessions(String userId, DateTime start, DateTime end) async {
+    final plans = (await (_db.select(_db.plans)..where((p) => p.userId.equals(userId))).get())
+        .where((p) => p.startDate != null)
+        .toList()
+      ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+    var known = false, count = 0;
+    for (var i = 0; i < plans.length; i++) {
+      final from = plans[i].startDate!;
+      final until = i + 1 < plans.length ? _day(plans[i + 1].createdAt) : end;
+      for (final s in await (_db.select(_db.sessions)..where((s) => s.planId.equals(plans[i].id))).get()) {
+        final day = DateTime(from.year, from.month, from.day + 7 * (s.weekNumber - 1) + s.dayOfWeek - 1);
+        // Days before the plan was made do not count as missed.
+        if (day.isBefore(start) || !day.isBefore(end) || !day.isBefore(until)) continue;
+        if (day.isBefore(_day(plans[i].createdAt)) && plans[i].createdAt.isBefore(end)) continue;
+        known = true;
+        count++;
+      }
+    }
+    return known ? count : null;
   }
 
   /// Saves today's body weight in kg (FR-041). One entry per day: a second entry the same day

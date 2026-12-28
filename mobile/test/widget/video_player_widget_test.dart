@@ -12,7 +12,8 @@ void main() {
   group('resolveVideoSource', () {
     test('Pro with a download plays the local file, online or offline', () {
       for (final online in [true, false]) {
-        final s = resolveVideoSource(isPro: true, isOnline: online, localPath: '/v/squat.mp4', remoteUrl: 'https://v/squat.m3u8');
+        final s = resolveVideoSource(
+            isPro: true, isOnline: online, localPath: '/v/squat.mp4', remoteUrl: 'https://v/squat.m3u8');
         expect(s.kind, VideoSourceKind.local);
         expect(s.location, '/v/squat.mp4');
       }
@@ -28,13 +29,15 @@ void main() {
 
     test('free user offline gets the Pro notice — even if a file is left from a past Pro period', () {
       for (final local in [null, '/v/squat.mp4']) {
-        final s = resolveVideoSource(isPro: false, isOnline: false, localPath: local, remoteUrl: 'https://v/squat.m3u8');
+        final s =
+            resolveVideoSource(isPro: false, isOnline: false, localPath: local, remoteUrl: 'https://v/squat.m3u8');
         expect(s.kind, VideoSourceKind.proRequired);
       }
     });
 
     test('free user online with a leftover file streams instead of playing the file', () {
-      final s = resolveVideoSource(isPro: false, isOnline: true, localPath: '/v/squat.mp4', remoteUrl: 'https://v/squat.m3u8');
+      final s = resolveVideoSource(
+          isPro: false, isOnline: true, localPath: '/v/squat.mp4', remoteUrl: 'https://v/squat.m3u8');
       expect(s.kind, VideoSourceKind.remote);
     });
 
@@ -67,12 +70,16 @@ void main() {
     var setLogged = false;
     await tester.pumpWidget(MaterialApp(
       locale: const Locale('en'),
-      localizationsDelegates: const [AppLocalizations.delegate, GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate
+      ],
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: Column(children: [
-          const VideoPlayerWidget(isPro: false, isOnline: false, remoteUrl: 'https://v/squat.m3u8'),
+          const VideoPlayerWidget(isPro: false, isOnline: false, remoteUrl: 'https://v/squat.m3u8', height: 262),
           ElevatedButton(onPressed: () => setLogged = true, child: const Text('Log set')),
         ]),
       ),
@@ -90,8 +97,12 @@ void main() {
   testWidgets('the notice is localized', (tester) async {
     await tester.pumpWidget(MaterialApp(
       locale: const Locale('fr'),
-      localizationsDelegates: const [AppLocalizations.delegate, GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate
+      ],
       supportedLocales: AppLocalizations.supportedLocales,
       home: const Scaffold(body: VideoPlayerWidget(isPro: false, isOnline: false, remoteUrl: 'https://v')),
     ));

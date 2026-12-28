@@ -43,7 +43,7 @@ AVAILABLE EXERCISES:
 RULES (non-negotiable):
 1. Every exercise in the plan MUST be from the AVAILABLE EXERCISES list above.
 2. Total weekly volume per muscle group: beginner 10–14 sets, intermediate 14–18 sets, advanced 16–22 sets.
-3. Each session MUST have at least one rest day before the next session in the same week.
+3. Each week MUST have at most 6 sessions (at least one rest day). Sessions on consecutive days MUST NOT share a primary muscle.
 4. Warm-up and cool-down sets are not counted toward working sets.
 5. Progressive overload: plan weeks must show increasing load OR reps OR intensity across the program.
 6. Include RPE targets only for intermediate/advanced users.
@@ -60,6 +60,7 @@ RULES (non-negotiable):
     "weeks_total": "integer (4-12)",
     "rationale_en": "string (1-2 sentences explaining why this plan fits the user)",
     "rationale_fr": "string",
+    "exercise_reasons": [{ "exercise_slug": "string", "reason_en": "string (max 120 characters)", "reason_fr": "string" }],
     "sessions": [
       {
         "week_number": "integer",
@@ -107,6 +108,8 @@ Please regenerate the plan correcting these issues. All other rules still apply.
 ```
 
 ---
+
+**Added 2026-12-26 (FR-055, FR-057, FR-058)**: the user message lists the exact training days (`day_of_week` values) and the phases with their weeks; the system prompt requires both, asks for one reason per distinct exercise in `exercise_reasons`, and forbids medical claims in reasons. The validator rejects sessions outside the training days. The weekly minimum volume does not apply to the lighter last week. A missing reason is filled by the rule-based text. Rerun the plan eval (T075) before release.
 
 ## 2. AI Coach — Claude API Contract
 

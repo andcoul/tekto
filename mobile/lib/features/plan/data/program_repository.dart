@@ -14,13 +14,17 @@ import '../domain/plan_provider.dart';
 
 /// One day of a program's week.
 class ProgramDay {
-  const ProgramDay({required this.dayOfWeek, required this.nameEn, required this.nameFr, required this.exerciseCount});
+  const ProgramDay(
+      {required this.dayOfWeek, required this.nameEn, required this.nameFr, required this.exerciseCount, this.image});
 
   /// 1 = Monday … 7 = Sunday.
   final int dayOfWeek;
   final String nameEn;
   final String nameFr;
   final int exerciseCount;
+
+  /// Slug of the first exercise; its photo stands for the day.
+  final String? image;
 
   String name(String languageCode) => languageCode == 'fr' ? nameFr : nameEn;
 }
@@ -70,6 +74,7 @@ class Program {
             nameEn: s['name_en'] as String,
             nameFr: s['name_fr'] as String,
             exerciseCount: (s['exercises'] as List).length,
+            image: ((s['exercises'] as List).firstOrNull as Map?)?['exercise_slug'] as String?,
           ),
       ]..sort((a, b) => a.dayOfWeek.compareTo(b.dayOfWeek)),
     );

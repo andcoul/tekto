@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/di/providers.dart';
 import '../../subscription/domain/entitlement_provider.dart';
 import '../data/progress_repository.dart';
+import 'monthly_report.dart';
 
 final progressRepositoryProvider = Provider<ProgressRepository>((ref) => ProgressRepository(
       db: ref.watch(appDatabaseProvider),
@@ -17,4 +18,16 @@ final progressDataProvider = FutureProvider.autoDispose<ProgressData?>((ref) asy
   if (userId == null) return null;
   final isPro = (await ref.watch(entitlementProvider.future)).isPro;
   return ref.watch(progressRepositoryProvider).load(userId, isPro: isPro);
+});
+
+/// Months that have a report, newest first (FR-059).
+final reportMonthsProvider = FutureProvider.autoDispose<List<DateTime>>((ref) async {
+  final userId = ref.watch(currentUserIdProvider);
+  if (userId == null) return const [];
+  return ref.watch(progressRepositoryProvider).reportMonths(userId);
+});
+
+final monthlyReportProvider = FutureProvider.autoDispose.family<MonthlyReport?, DateTime>((ref, month) async {
+  final userId = ref.watch(currentUserIdProvider);
+  return userId == null ? null : ref.watch(progressRepositoryProvider).loadReport(userId, month);
 });

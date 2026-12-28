@@ -90,3 +90,12 @@ test('a hero clip that failed its checks is not bundled', () => {
   const m = { ...map, app: { 'hero-live': 'welcome' } };
   assert.deepEqual(appAssetsFor([{ name: 'hero-live', kind: 'hero', output: null }], m), []);
 });
+
+test('review folders: Passed and Need Fix map to a review status; other folders to none', async () => {
+  const { reviewStatusForFolder } = await import('./checks.js');
+  assert.equal(reviewStatusForFolder('Passed'), 'passed');
+  assert.equal(reviewStatusForFolder('Need Fix'), 'needs_fix');
+  assert.equal(reviewStatusForFolder('need-fix'), 'needs_fix');
+  assert.equal(reviewStatusForFolder(''), null);
+  assert.equal(reviewStatusForFolder('incoming'), null);
+});

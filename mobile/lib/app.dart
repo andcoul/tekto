@@ -10,10 +10,24 @@ import 'core/l10n/gen/app_localizations.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/data/auth_service.dart';
+import 'features/workout/domain/workout_providers.dart';
 import 'shared/services/sync/history_backfill_service.dart';
 
 class TektoApp extends ConsumerWidget {
   const TektoApp({super.key});
+
+  static Future<void> _syncProfile(WidgetRef ref, String userId) async {
+    try {
+      final settings = ref.read(settingsServiceProvider);
+      await settings?.applySavedLanguage(); // what the device already has, at once
+      await ref.read(profileSyncServiceProvider).pull(userId);
+      ref.invalidate(userPrefsProvider);
+      await settings?.applySavedLanguage();
+      await settings?.syncTimezone();
+    } on Object {
+      // Offline or signed out meanwhile: runs again at the next sign-in or launch.
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -27,15 +41,11 @@ class TektoApp extends ConsumerWidget {
         revenueCat.identify(user.id);
         // Fresh install: download past workouts, records and body weight (T127). Never blocks
         // the UI; offline it does nothing and runs again on the next sign-in or launch.
-        unawaited(HistoryBackfillService(db: ref.read(appDatabaseProvider), api: ref.read(dioClientProvider))
-            .run(user.id));
+        unawaited(
+            HistoryBackfillService(db: ref.read(appDatabaseProvider), api: ref.read(dioClientProvider)).run(user.id));
         // The saved language survives restarts (FR-033); the training week follows the device
         // zone (FR-026). Both read and write the device profile; neither blocks the UI.
-        final settings = ref.read(settingsServiceProvider);
-        if (settings != null) {
-          unawaited(settings.applySavedLanguage().catchError((Object _) {}));
-          unawaited(settings.syncTimezone().then((_) {}, onError: (Object _) {}));
-        }
+        unawaited(_syncProfile(ref, user.id));
       } else if (next.hasValue) {
         revenueCat.reset();
       }

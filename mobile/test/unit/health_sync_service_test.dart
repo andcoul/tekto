@@ -55,7 +55,7 @@ void main() {
 
   tearDown(() async {
     queue.dispose();
-    await db.close();
+    await db.close().timeout(const Duration(seconds: 5), onTimeout: () {});
   });
 
   HealthSyncService service(_FakeHealth health) => HealthSyncService(
@@ -75,8 +75,8 @@ void main() {
   test('disabled: nothing is written and Health is never asked for permission', () async {
     final health = _FakeHealth();
 
-    final ok = await service(health).syncFinishedWorkout(
-        workoutLogId: 'wl-1', healthSyncEnabled: false, start: start, end: end);
+    final ok = await service(health)
+        .syncFinishedWorkout(workoutLogId: 'wl-1', healthSyncEnabled: false, start: start, end: end);
 
     expect(ok, isFalse);
     expect(health.authRequests, 0);
@@ -88,8 +88,8 @@ void main() {
   test('enabled: writes one strength-training workout with the real start and end', () async {
     final health = _FakeHealth();
 
-    final ok = await service(health).syncFinishedWorkout(
-        workoutLogId: 'wl-1', healthSyncEnabled: true, start: start, end: end);
+    final ok = await service(health)
+        .syncFinishedWorkout(workoutLogId: 'wl-1', healthSyncEnabled: true, start: start, end: end);
 
     expect(ok, isTrue);
     expect(health.writes.single.start, start);
@@ -97,8 +97,8 @@ void main() {
   });
 
   test('success sets workout_logs.synced_to_health locally and queues the server update', () async {
-    await service(_FakeHealth()).syncFinishedWorkout(
-        workoutLogId: 'wl-1', healthSyncEnabled: true, start: start, end: end);
+    await service(_FakeHealth())
+        .syncFinishedWorkout(workoutLogId: 'wl-1', healthSyncEnabled: true, start: start, end: end);
 
     expect(await syncedFlag(), isTrue);
     expect(await queuedPayloads(), [
@@ -109,8 +109,8 @@ void main() {
   test('permission denied: no write, flag stays false, no error', () async {
     final health = _FakeHealth(authorized: false);
 
-    final ok = await service(health).syncFinishedWorkout(
-        workoutLogId: 'wl-1', healthSyncEnabled: true, start: start, end: end);
+    final ok = await service(health)
+        .syncFinishedWorkout(workoutLogId: 'wl-1', healthSyncEnabled: true, start: start, end: end);
 
     expect(ok, isFalse);
     expect(health.writes, isEmpty);
@@ -118,8 +118,8 @@ void main() {
   });
 
   test('the platform reports failure: flag stays false, no error', () async {
-    final ok = await service(_FakeHealth(writeResult: false)).syncFinishedWorkout(
-        workoutLogId: 'wl-1', healthSyncEnabled: true, start: start, end: end);
+    final ok = await service(_FakeHealth(writeResult: false))
+        .syncFinishedWorkout(workoutLogId: 'wl-1', healthSyncEnabled: true, start: start, end: end);
 
     expect(ok, isFalse);
     expect(await syncedFlag(), isFalse);
@@ -127,8 +127,8 @@ void main() {
   });
 
   test('the platform throws: the call completes normally and returns false', () async {
-    final ok = await service(_FakeHealth(throwOnWrite: true)).syncFinishedWorkout(
-        workoutLogId: 'wl-1', healthSyncEnabled: true, start: start, end: end);
+    final ok = await service(_FakeHealth(throwOnWrite: true))
+        .syncFinishedWorkout(workoutLogId: 'wl-1', healthSyncEnabled: true, start: start, end: end);
 
     expect(ok, isFalse);
     expect(await syncedFlag(), isFalse);
@@ -137,8 +137,8 @@ void main() {
   test('the platform never answers: gives up after the timeout instead of blocking', () async {
     final sw = Stopwatch()..start();
 
-    final ok = await service(_FakeHealth(hang: true)).syncFinishedWorkout(
-        workoutLogId: 'wl-1', healthSyncEnabled: true, start: start, end: end);
+    final ok = await service(_FakeHealth(hang: true))
+        .syncFinishedWorkout(workoutLogId: 'wl-1', healthSyncEnabled: true, start: start, end: end);
 
     expect(ok, isFalse);
     expect(sw.elapsed, lessThan(const Duration(seconds: 2)));

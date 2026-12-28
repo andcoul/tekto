@@ -53,7 +53,7 @@ CREATE TABLE public.exercises (
 
 -- ── 3. plans ─────────────────────────────────────────────────────────────
 CREATE TABLE public.plans (
-  id              uuid PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id         uuid NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
   name            text NOT NULL,
   status          plan_status NOT NULL DEFAULT 'active',
@@ -74,7 +74,7 @@ CREATE UNIQUE INDEX unique_active_plan_per_user
 
 -- ── 4. sessions ──────────────────────────────────────────────────────────
 CREATE TABLE public.sessions (
-  id              uuid PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   plan_id         uuid NOT NULL REFERENCES public.plans(id) ON DELETE CASCADE,
   week_number     int NOT NULL,
   day_of_week     int NOT NULL CHECK (day_of_week BETWEEN 1 AND 7), -- 1=Mon
@@ -87,7 +87,7 @@ CREATE TABLE public.sessions (
 
 -- ── 5. plan_exercises ────────────────────────────────────────────────────
 CREATE TABLE public.plan_exercises (
-  id                  uuid PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id                  uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   session_id          uuid NOT NULL REFERENCES public.sessions(id) ON DELETE CASCADE,
   exercise_slug       text NOT NULL REFERENCES public.exercises(slug),
   sort_order          int NOT NULL DEFAULT 0,
@@ -102,7 +102,7 @@ CREATE TABLE public.plan_exercises (
 
 -- ── 6. workout_logs ──────────────────────────────────────────────────────
 CREATE TABLE public.workout_logs (
-  id              uuid PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id         uuid NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
   session_id      uuid NOT NULL REFERENCES public.sessions(id),
   started_at      timestamptz NOT NULL DEFAULT now(),
@@ -115,7 +115,7 @@ CREATE TABLE public.workout_logs (
 
 -- ── 7. set_logs ──────────────────────────────────────────────────────────
 CREATE TABLE public.set_logs (
-  id                  uuid PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id                  uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   workout_log_id      uuid NOT NULL REFERENCES public.workout_logs(id) ON DELETE CASCADE,
   plan_exercise_id    uuid NOT NULL REFERENCES public.plan_exercises(id),
   set_number          int NOT NULL,
@@ -128,7 +128,7 @@ CREATE TABLE public.set_logs (
 
 -- ── 8. personal_records ──────────────────────────────────────────────────
 CREATE TABLE public.personal_records (
-  id              uuid PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id         uuid NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
   exercise_slug   text NOT NULL REFERENCES public.exercises(slug),
   best_weight_kg  numeric(6,2) NOT NULL,
@@ -140,7 +140,7 @@ CREATE TABLE public.personal_records (
 
 -- ── 9. coach_conversations ────────────────────────────────────────────────
 CREATE TABLE public.coach_conversations (
-  id          uuid PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id     uuid NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
   plan_id     uuid REFERENCES public.plans(id),
   created_at  timestamptz NOT NULL DEFAULT now(),
@@ -149,7 +149,7 @@ CREATE TABLE public.coach_conversations (
 
 -- ── 10. coach_messages ───────────────────────────────────────────────────
 CREATE TABLE public.coach_messages (
-  id                      uuid PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id                      uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   conversation_id         uuid NOT NULL REFERENCES public.coach_conversations(id) ON DELETE CASCADE,
   role                    coach_message_role NOT NULL,
   content                 text NOT NULL,
@@ -174,7 +174,7 @@ CREATE TABLE public.coach_quota_usage (
 
 -- ── 12. form_check_sessions ──────────────────────────────────────────────
 CREATE TABLE public.form_check_sessions (
-  id                  uuid PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id                  uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id             uuid NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
   exercise_slug       text NOT NULL REFERENCES public.exercises(slug),
   workout_log_id      uuid REFERENCES public.workout_logs(id),
@@ -189,7 +189,7 @@ CREATE TABLE public.form_check_sessions (
 
 -- ── 13. subscriptions ────────────────────────────────────────────────────
 CREATE TABLE public.subscriptions (
-  id                      uuid PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id                      uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id                 uuid NOT NULL UNIQUE REFERENCES public.users(id) ON DELETE CASCADE,
   tier                    subscription_tier NOT NULL DEFAULT 'free',
   is_trial                bool NOT NULL DEFAULT false,
@@ -203,7 +203,7 @@ CREATE TABLE public.subscriptions (
 
 -- ── 14. exercise_video_downloads ─────────────────────────────────────────
 CREATE TABLE public.exercise_video_downloads (
-  id              uuid PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id         uuid NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
   exercise_slug   text NOT NULL REFERENCES public.exercises(slug),
   plan_id         uuid NOT NULL REFERENCES public.plans(id) ON DELETE CASCADE,

@@ -46,6 +46,12 @@
     <!-- Privacy -->
     <key>NSCameraUsageDescription</key>
     <string>Tekto uses the camera to analyze your exercise form and count reps in real time. No video is recorded or transmitted.</string>
+    <!-- Plain http only for *.local and link-local hosts (the development backend) -->
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSAllowsLocalNetworking</key>
+        <true/>
+    </dict>
     <key>NSHealthShareUsageDescription</key>
     <string>Tekto reads and writes workout data to Apple Health to keep your fitness history in sync.</string>
     <key>NSHealthUpdateUsageDescription</key>

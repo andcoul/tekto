@@ -40,11 +40,12 @@ void main() {
 
   tearDown(() async {
     queue.dispose();
-    await db.close();
+    await db.close().timeout(const Duration(seconds: 5), onTimeout: () {});
   });
 
   test('saves the summary locally with flagged reps and the free-try flag', () async {
-    final id = await repo.saveSession(userId: 'u1', exerciseSlug: 'barbell-back-squat', summary: _summary, wasFreeTry: true);
+    final id =
+        await repo.saveSession(userId: 'u1', exerciseSlug: 'barbell-back-squat', summary: _summary, wasFreeTry: true);
 
     final row = await (db.select(db.formCheckSessions)..where((f) => f.id.equals(id))).getSingle();
     expect(row.userId, 'u1');
@@ -57,7 +58,8 @@ void main() {
   });
 
   test('queues a server insert with a UUID id and user_shared = false', () async {
-    final id = await repo.saveSession(userId: 'u1', exerciseSlug: 'barbell-back-squat', summary: _summary, wasFreeTry: false, workoutLogId: 'log-1');
+    final id = await repo.saveSession(
+        userId: 'u1', exerciseSlug: 'barbell-back-squat', summary: _summary, wasFreeTry: false, workoutLogId: 'log-1');
 
     final queued = await db.select(db.syncQueueTable).getSingle();
     expect(queued.operation, 'insert');
@@ -76,9 +78,11 @@ void main() {
   test('never stores image data: only summary fields are written', () async {
     await repo.saveSession(userId: 'u1', exerciseSlug: 'barbell-back-squat', summary: _summary, wasFreeTry: false);
     final payload = jsonDecode((await db.select(db.syncQueueTable).getSingle()).payload) as Map<String, dynamic>;
-    expect(payload.keys, unorderedEquals([
-      'id', 'user_id', 'exercise_slug', 'workout_log_id', 'rep_count', 'form_score', 'cues_shown', //
-      'flagged_reps', 'top_tip_en', 'top_tip_fr', 'was_free_try', 'user_shared', 'created_at',
-    ]));
+    expect(
+        payload.keys,
+        unorderedEquals([
+          'id', 'user_id', 'exercise_slug', 'workout_log_id', 'rep_count', 'form_score', 'cues_shown', //
+          'flagged_reps', 'top_tip_en', 'top_tip_fr', 'was_free_try', 'user_shared', 'created_at',
+        ]));
   });
 }

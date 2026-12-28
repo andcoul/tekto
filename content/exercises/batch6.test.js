@@ -7,7 +7,9 @@ import { expandBatch6 } from './pending-batch-6.js';
 import { promoteEntry } from './promote.js';
 
 const library = JSON.parse(readFileSync(new URL('./exercises.json', import.meta.url), 'utf8'));
-const pending = expandBatch6();
+const all = expandBatch6();
+// Promoted entries stay in pending-batch-6.js (promote.js skips them), so compare only those still waiting.
+const pending = all.filter((e) => !library.some((l) => l.slug === e.slug));
 const okClip = { checks: { ok: true, durationSec: 6.8 } };
 
 test('no pending exercise duplicates a library slug or name', () => {

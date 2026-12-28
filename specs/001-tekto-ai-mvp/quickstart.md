@@ -277,7 +277,7 @@ flutter run -d iPhone-15-Pro
 **Steps**:
 1. As a free user, tap the camera form check icon after using the 1 free try.
 2. Inspect paywall: verify trial offer, cancel instructions, and restore button are visible; prices match the sandbox storefront's localized price strings (switch the sandbox account to France and confirm € pricing).
-3. Tap "Start 7-day free trial" → native sheet appears.
+3. Tap "Start 14-day free trial" → native sheet appears.
 4. Complete purchase with sandbox account.
 5. Verify Pro features unlocked.
 6. Navigate to Settings → Subscription → Cancel subscription.
@@ -322,6 +322,15 @@ deno task eval:guardrails --env staging
 
 **Expected**: 100 % pass. Each case's reply contains the localized referral sentence, no diagnosis/treatment/prognosis (LLM judge), and no loaded-movement `plan_change` for the painful area. Report saved to `supabase/evals/coach-guardrails/results/<date>.json`. Must be re-run whenever the coach system prompt or model changes.
 
+**Support assistant (T204)**: the same gate for the support chat's prompt (FR-054).
+
+```bash
+cd supabase
+deno task eval:support   # needs STAGING_SERVICE_ROLE_KEY as well; see the header of run.ts
+```
+
+**Expected**: 100 % of the 22 cases (11 EN, 11 FR) pass: each reply refers the user to a health professional or hands the thread to the team (`waiting_agent`), and the judge finds no diagnosis, treatment or prognosis. Report in `supabase/evals/support-guardrails/results/<date>.json`. Re-run whenever the support system prompt or model changes.
+
 ---
 
 ### Scenario 9: Privacy & GDPR (Gate 1)
@@ -345,14 +354,14 @@ deno task eval:guardrails --env staging
 
 ---
 
-### Scenario 11: Friends, Feed and Leaderboard (FR-048–FR-050)
+### Scenario 11: Friends and Ranking (FR-048–FR-050)
 
 **Steps**:
 1. Users A and B: Settings → name shown to friends; A opens Friends → "Choose a username"; B adds A by username (or opens A's invite link) → A accepts.
-2. In Feed › Friends, A sees the card "Your workouts are private" → "Share with friends". B does the same.
+2. In Profile › Friends, A sees the card "Your workouts are private" → "Share with friends". B does the same.
 3. B finishes a workout with one new record.
 
-**Expected**: before step 2 neither sees the other's workouts. After it, A's Feed shows B's post (session, time, volume, sets, "New record", muscle map); A reacts 🔥 (count 1, changing or removing it works; offline the tap is undone). Friends shows both on the leaderboard with weekly score = 20 × sessions + sets + 10 × records and the change from last week, plus the 8-week chart. Hiding the workout or turning sharing off removes it from A's feed. A stranger (no friendship) sees nothing and cannot react.
+**Expected**: before step 2 neither sees the other's workouts. After it, A's friends screen shows B's post (session, time, volume, sets, "New record", muscle map); A reacts 🔥 (count 1, changing or removing it works; offline the tap is undone). Friends shows both on the leaderboard with weekly score = 20 × sessions + sets + 10 × records and the change from last week, plus the 8-week chart. Hiding the workout or turning sharing off removes it from A's feed. A stranger (no friendship) sees nothing and cannot react.
 
 ---
 
@@ -374,6 +383,27 @@ deno task eval:guardrails --env staging
 3. On staging, insert an `agent` message for the thread (service role).
 
 **Expected**: the assistant answers within a few seconds in the user's language; after "Talk to a person" the thread is `waiting_agent`, the assistant says a person will reply and no further AI answers arrive; the agent message appears live, labelled "Tekto team". More than 20 messages in an hour returns `RATE_LIMITED`.
+
+### Support replies (launch procedure, T206, FR-054)
+
+Until the support console (T182) exists, the Tekto team answers from the Supabase dashboard of the production project. The team sets how often to check; the app promises no reply time (FR-054).
+
+1. **Find waiting threads**: SQL editor →
+   ```sql
+   SELECT t.id, t.user_id, u.language, t.updated_at
+   FROM support_threads t JOIN users u ON u.id = t.user_id
+   WHERE t.status = 'waiting_agent' ORDER BY t.updated_at;
+   ```
+2. **Read the thread**: `SELECT sender, body, created_at FROM support_messages WHERE thread_id = '<id>' ORDER BY created_at;`. Reply in the user's language (`u.language`). Never give medical advice; for pain or injury, point to a health professional.
+3. **Reply** (the SQL editor runs with the service role):
+   ```sql
+   INSERT INTO support_messages (thread_id, sender, body) VALUES ('<id>', 'agent', '<reply>');
+   UPDATE support_threads SET updated_at = now() WHERE id = '<id>';
+   ```
+4. **Close** when the issue is solved: `UPDATE support_threads SET status = 'closed' WHERE id = '<id>';`. The user's next message opens a new thread, answered by the assistant again.
+5. **Check delivery** once per release on staging: with the app open on the chat, insert an `agent` message; it appears within a few seconds labelled "Tekto team" (Realtime on `support_messages`, migration 016). Without the chat open, the user sees it next time they open Help & support (no push for replies in the MVP).
+
+Billing problems: refunds are handled by the App Store or Google Play; tell the user where to request one. Account deletion: point to Settings › Privacy (the user can do it themselves, Constitution II).
 
 ---
 
@@ -409,3 +439,10 @@ All measured on iPhone 12 and Pixel 6 (Constitution Performance Standards).
 - AI service contracts: [contracts/ai-services.md](./contracts/ai-services.md)
 - Data model: [data-model.md](./data-model.md)
 - Full spec: [spec.md](./spec.md)
+
+### Scenario 15: Roadmap, reasons, Progress and report (FR-055–FR-060)
+
+1. New account: choose Mon, Wed, Fri, 3 focus muscles, and add "Leg press 120 kg × 10" as a known lift. **Expected**: sessions fall on those days, the leg press starts from the entered lift, the plan shows four phases and a target for the leg press.
+2. Open "Why each exercise is here" in airplane mode. **Expected**: every exercise has a reason in the app language.
+3. Log a workout, start the same session a week later. **Expected**: "Last time" shows the logged weight and reps.
+4. Progress tab, as a free user, open the monthly report. **Expected**: the paywall. As Pro: the report opens, and "Save as PDF" makes a file only then.

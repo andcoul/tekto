@@ -13,8 +13,7 @@ abstract class CoachConversationModel with _$CoachConversationModel {
     required DateTime updatedAt,
   }) = _CoachConversationModel;
 
-  factory CoachConversationModel.fromJson(Map<String, dynamic> json) =>
-      _$CoachConversationModelFromJson(json);
+  factory CoachConversationModel.fromJson(Map<String, dynamic> json) => _$CoachConversationModelFromJson(json);
 }
 
 @freezed
@@ -32,8 +31,7 @@ abstract class CoachMessageModel with _$CoachMessageModel {
     required DateTime createdAt,
   }) = _CoachMessageModel;
 
-  factory CoachMessageModel.fromJson(Map<String, dynamic> json) =>
-      _$CoachMessageModelFromJson(json);
+  factory CoachMessageModel.fromJson(Map<String, dynamic> json) => _$CoachMessageModelFromJson(json);
 }
 
 @freezed
@@ -45,6 +43,5 @@ abstract class CoachQuotaUsageModel with _$CoachQuotaUsageModel {
     required DateTime updatedAt,
   }) = _CoachQuotaUsageModel;
 
-  factory CoachQuotaUsageModel.fromJson(Map<String, dynamic> json) =>
-      _$CoachQuotaUsageModelFromJson(json);
+  factory CoachQuotaUsageModel.fromJson(Map<String, dynamic> json) => _$CoachQuotaUsageModelFromJson(json);
 }

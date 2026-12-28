@@ -4,7 +4,7 @@
 CREATE EXTENSION IF NOT EXISTS vector;
 
 CREATE TABLE public.coach_response_cache (
-  id              uuid PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   question_hash   text UNIQUE NOT NULL,          -- SHA-256 of normalized question text
   embedding       vector(1536) NOT NULL,          -- text-embedding-ada-002 or equivalent
   response_content text NOT NULL,

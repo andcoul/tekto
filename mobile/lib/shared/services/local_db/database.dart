@@ -27,8 +27,9 @@ class Users extends Table {
   BoolColumn get healthSyncEnabled => boolean().withDefault(const Constant(false))();
   DateTimeColumn get consentAt => dateTime().nullable()();
   TextColumn get consentVersion => text().nullable()();
-  TextColumn get strengthEstimates => text().nullable()(); // JSON {squat|bench_press|deadlift: {weight_kg, reps}}
-  TextColumn get focusMuscles => text().withDefault(const Constant('[]'))(); // JSON array, ≤ 2 (FR-052)
+  TextColumn get strengthEstimates => text().nullable()(); // JSON {lift key or exercise slug: {weight_kg, reps}}
+  TextColumn get focusMuscles => text().withDefault(const Constant('[]'))(); // JSON array, ≤ 3 (FR-052)
+  TextColumn get trainingDays => text().nullable()(); // JSON array of weekdays, 1 = Monday (FR-055). v6
   BoolColumn get shareWorkouts => boolean().withDefault(const Constant(false))(); // FR-049, off until opted in
   TextColumn get displayName => text().nullable()();
   TextColumn get username => text().nullable()();
@@ -83,6 +84,9 @@ class Plans extends Table {
   TextColumn get generatedBy => text().withDefault(const Constant('ai'))();
   TextColumn get rationaleEn => text().nullable()();
   TextColumn get rationaleFr => text().nullable()();
+  TextColumn get phases => text().withDefault(const Constant('[]'))(); // JSON [{key, from_week, to_week}] (FR-057). v6
+  TextColumn get targets =>
+      text().withDefault(const Constant('[]'))(); // JSON [{exercise_slug, now_kg, low_kg, high_kg}] (FR-057). v6
   TextColumn get adaptationLog => text().withDefault(const Constant('[]'))(); // JSON
   /// Device-only: the newest adaptation week whose card the user dismissed or opened (T086). v3.
   IntColumn get adaptationSeenWeek => integer().withDefault(const Constant(0))();
@@ -122,6 +126,8 @@ class PlanExercises extends Table {
   IntColumn get rirTarget => integer().nullable()();
   IntColumn get restSec => integer().withDefault(const Constant(90))();
   RealColumn get suggestedWeightKg => real().nullable()();
+  TextColumn get reasonEn => text().nullable()(); // why it is in the plan (FR-058). v6
+  TextColumn get reasonFr => text().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -316,13 +322,22 @@ class AppDatabase extends _$AppDatabase {
   /// v2 (2026-11-15): plan_exercises.rir_target, body_weight_entries.
   /// v3 (2026-11-16): plans.adaptation_seen_week (device-only).
   /// v4 (2026-11-20): users.equipment remapped to the new vocabulary (migration 014, T150).
+  /// v6 (2026-12-26): training days, plan phases and targets, exercise reasons (migration 017, T221).
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) => m.createAll(),
         onUpgrade: (m, from, to) async {
+          // v6: also before the v4 step, for the same reason.
+          if (from < 6) {
+            await m.addColumn(users, users.trainingDays);
+            await m.addColumn(plans, plans.phases);
+            await m.addColumn(plans, plans.targets);
+            await m.addColumn(planExercises, planExercises.reasonEn);
+            await m.addColumn(planExercises, planExercises.reasonFr);
+          }
           // v5 (FR-049, FR-052): first, because the v4 step below reads whole user rows.
           if (from < 5) {
             await m.addColumn(users, users.focusMuscles);

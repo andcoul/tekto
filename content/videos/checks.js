@@ -65,6 +65,14 @@ export function judgeClip(c) {
 }
 
 /** Output frame rate: the source rate, capped at 30. Raising 24 fps to 30 repeats frames and judders. */
+// Human review folders inside design/videos (T141): the reviewer sorts each clip into one of them.
+export function reviewStatusForFolder(folder) {
+  const f = (folder ?? '').toLowerCase().replace(/[^a-z]/g, '');
+  if (f === 'passed') return 'passed';
+  if (f === 'needfix') return 'needs_fix';
+  return null;
+}
+
 export const outputFps = (fps) => Math.min(fps, 30);
 
 /**

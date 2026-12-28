@@ -23,8 +23,8 @@
     {
       "ref": "A",
       "day_of_week": 1,
-      "name_en": "Full Body A — Push Focus",
-      "name_fr": "Corps Complet A — Focus Poussée",
+      "name_en": "Full body, chest and shoulders",
+      "name_fr": "Corps entier, pectoraux et épaules",
       "exercises": [
         {
           "exercise_slug": "goblet-squat",
@@ -63,8 +63,8 @@
     {
       "ref": "B",
       "day_of_week": 3,
-      "name_en": "Full Body B — Pull Focus",
-      "name_fr": "Corps Complet B — Focus Tirage",
+      "name_en": "Full body, back and glutes",
+      "name_fr": "Corps entier, dos et fessiers",
       "exercises": [
         {
           "exercise_slug": "dumbbell-row",
@@ -103,8 +103,8 @@
     {
       "ref": "C",
       "day_of_week": 5,
-      "name_en": "Full Body C — Strength",
-      "name_fr": "Corps Complet C — Force",
+      "name_en": "Full body strength",
+      "name_fr": "Force du corps entier",
       "exercises": [
         {
           "exercise_slug": "goblet-squat",

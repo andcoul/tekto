@@ -1,28 +1,27 @@
-import 'package:tekto/features/onboarding/ui/focus_muscles_picker.dart';
 import 'dart:convert';
-import 'package:tekto/shared/models/equipment.dart';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:tekto/features/settings/domain/settings_service.dart';
 
 import '../../../core/di/providers.dart';
 import '../../../core/l10n/gen/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../shared/models/equipment.dart';
+import '../../../shared/models/muscle_groups.dart';
+import '../../../shared/widgets/tek.dart';
+import '../../settings/domain/settings_service.dart';
 import '../domain/onboarding_controller.dart';
+import 'quiz_steps.dart';
 
-/// Onboarding quiz (FR-001, T039). Step order: language, goal, level, days, session length,
-/// equipment, limitations, optional strength check.
-///
-/// TODO(T094): step labels below use an inline EN/FR helper; move them to the ARB files.
+/// Onboarding quiz (FR-001, T039, T221): goal, level, days and length, equipment, focus muscles,
+/// sore areas and known lifts. The last three can be skipped.
 class OnboardingQuizScreen extends ConsumerStatefulWidget {
   const OnboardingQuizScreen({super.key, this.editProfile = false});
 
-  /// Settings → "Edit my training profile" (FR-046, T131): starts prefilled from the saved
-  /// profile, skips the language step (it has its own setting), saves instead of building a
-  /// plan, then offers "Regenerate my plan". The active plan is untouched until confirmed.
+  /// Training preferences (FR-046, T131): the saved answers as a list, each opening its own
+  /// question. Saves instead of building a plan, then offers to rebuild. The active plan is
+  /// untouched until confirmed.
   final bool editProfile;
 
   @override
@@ -30,23 +29,23 @@ class OnboardingQuizScreen extends ConsumerStatefulWidget {
 }
 
 class _OnboardingQuizScreenState extends ConsumerState<OnboardingQuizScreen> {
-  late int _step = _firstStep;
+  int _step = 0;
   bool _saving = false;
+  String _unit = 'kg';
 
-  int get _firstStep => widget.editProfile ? 1 : 0;
+  static const _optional = {4, 5, 6};
 
   @override
   void initState() {
     super.initState();
-    if (widget.editProfile) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _prefill());
-      return;
-    }
-    // Pre-select the device language (en/fr) the first time the quiz opens.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || ref.read(onboardingControllerProvider).language != null) return;
-      final device = Localizations.localeOf(context).languageCode;
-      _setLanguage(device == 'fr' ? 'fr' : 'en');
+      if (widget.editProfile) {
+        _prefill();
+      } else if (mounted && ref.read(onboardingControllerProvider).language == null) {
+        // The language chosen on the welcome screen, or the phone's.
+        final code = Localizations.localeOf(context).languageCode;
+        ref.read(onboardingControllerProvider.notifier).setLanguage(code == 'fr' ? 'fr' : 'en');
+      }
     });
   }
 
@@ -56,7 +55,7 @@ class _OnboardingQuizScreenState extends ConsumerState<OnboardingQuizScreen> {
     final db = ref.read(appDatabaseProvider);
     final user = await (db.select(db.users)..where((u) => u.id.equals(userId))).getSingleOrNull();
     if (user == null || !mounted) return;
-    List<String> list(String? json) => json == null ? const [] : (jsonDecode(json) as List).cast<String>();
+    List<T> list<T>(String? json) => json == null ? const [] : (jsonDecode(json) as List).cast<T>();
     final strength = <String, ({double weightKg, int reps})>{};
     if (user.strengthEstimates case final raw?) {
       for (final MapEntry(:key, :value) in (jsonDecode(raw) as Map<String, dynamic>).entries) {
@@ -68,6 +67,7 @@ class _OnboardingQuizScreenState extends ConsumerState<OnboardingQuizScreen> {
           goal: user.goal,
           level: user.level,
           daysPerWeek: user.daysPerWeek,
+          trainingDays: list(user.trainingDays),
           sessionLengthMin: user.sessionLengthMin,
           equipment: list(user.equipment),
           limitations: list(user.limitations),
@@ -75,9 +75,10 @@ class _OnboardingQuizScreenState extends ConsumerState<OnboardingQuizScreen> {
           limitationsNote: user.limitationsNote,
           strength: strength,
         );
+    setState(() => _unit = user.unit);
   }
 
-  /// Edit mode: save the answers, then offer to regenerate the plan (never automatically).
+  /// Saves the answers, then offers to rebuild the plan (never automatically).
   Future<void> _saveEdits() async {
     final settings = ref.read(settingsServiceProvider);
     if (settings == null) return;
@@ -89,9 +90,9 @@ class _OnboardingQuizScreenState extends ConsumerState<OnboardingQuizScreen> {
       if (mounted) setState(() => _saving = false);
     }
     if (!mounted) return;
-    final regenerate = await showDialog<bool>(
+    final regenerate = await showAdaptiveDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => AlertDialog.adaptive(
         title: Text(l.settingsRegeneratePlan),
         content: Text(l.profileEditRegenerateBody),
         actions: [
@@ -111,385 +112,154 @@ class _OnboardingQuizScreenState extends ConsumerState<OnboardingQuizScreen> {
     if (mounted) context.canPop() ? context.pop() : context.go('/settings');
   }
 
-  void _setLanguage(String code) {
-    ref.read(onboardingControllerProvider.notifier).setLanguage(code);
-    ref.read(appLocaleProvider.notifier).set(code);
+  void _next() {
+    if (_step < OnboardingState.stepCount - 1) {
+      setState(() => _step++);
+    } else {
+      ref.read(onboardingControllerProvider.notifier).submit();
+      context.go('/onboarding/generating');
+    }
   }
 
+  void _openStep(int step) => Navigator.of(context).push<void>(
+        MaterialPageRoute(builder: (_) => _SingleQuestion(step: step, unit: _unit)),
+      );
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => widget.editProfile ? _preferences(context) : _quiz(context);
+
+  Widget _quiz(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final state = ref.watch(onboardingControllerProvider);
-    final ctrl = ref.read(onboardingControllerProvider.notifier);
-    final isLast = _step == OnboardingState.stepCount - 1;
-
-    final step = switch (_step) {
-      0 => _ChoiceStep(
-          title: AppLocalizations.of(context).onboardingLanguageTitle,
-          options: const {'en': 'English', 'fr': 'Français'},
-          selected: state.language,
-          onSelect: _setLanguage,
+    const total = OnboardingState.stepCount;
+    final last = _step == total - 1;
+    final (title, body) = quizHeading(l, _step);
+    return PopScope(
+      canPop: _step == 0,
+      onPopInvokedWithResult: (popped, _) {
+        if (!popped) setState(() => _step--);
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          automaticallyImplyLeading: false,
+          leading: _step == 0
+              ? null
+              : IconButton(
+                  icon: const Icon(CupertinoIcons.back),
+                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                  onPressed: () => setState(() => _step--),
+                ),
+          title: SizedBox(
+              width: 190, child: ProgressLine((_step + 1) / total, semanticLabel: l.quizProgress(_step + 1, total))),
+          actions: [
+            if (_optional.contains(_step)) TextButton(onPressed: _next, child: Text(l.skipButton)),
+          ],
         ),
-      1 => _ChoiceStep(
-          title: AppLocalizations.of(context).quizGoalTitle,
-          options: {
-            'muscle': AppLocalizations.of(context).quizGoalMuscle,
-            'strength': AppLocalizations.of(context).quizGoalStrength,
-            'fat_loss': AppLocalizations.of(context).quizGoalFatLoss,
-            'general_fitness': AppLocalizations.of(context).quizGoalGeneral,
-          },
-          selected: state.goal,
-          onSelect: ctrl.setGoal,
-        ),
-      2 => _ChoiceStep(
-          title: AppLocalizations.of(context).quizLevelTitle,
-          options: {
-            'beginner': AppLocalizations.of(context).quizLevelBeginner,
-            'intermediate': AppLocalizations.of(context).quizLevelIntermediate,
-            'advanced': AppLocalizations.of(context).quizLevelAdvanced,
-          },
-          selected: state.level,
-          onSelect: ctrl.setLevel,
-        ),
-      3 => _SliderStep(
-          title: AppLocalizations.of(context).quizDaysTitle,
-          value: state.daysPerWeek,
-          min: 1,
-          max: 7,
-          label: '${state.daysPerWeek}',
-          onChanged: ctrl.setDaysPerWeek,
-        ),
-      4 => _SliderStep(
-          title: AppLocalizations.of(context).quizSessionTitle,
-          value: state.sessionLengthMin,
-          min: 15,
-          max: 120,
-          divisions: 21,
-          label: '${state.sessionLengthMin} min',
-          onChanged: ctrl.setSessionLength,
-        ),
-      5 => _MultiStep(
-          title: AppLocalizations.of(context).quizEquipmentTitle,
-          // Bodyweight is always included, so it is not a choice (FR-001, clarified 2026-11-20).
-          lead: _OptionCard(
-            label: AppLocalizations.of(context).quizEquipmentGym,
-            selected: kEquipmentChoices.every(state.equipment.contains),
-            onTap: ctrl.toggleGym,
+        bottomNavigationBar: Dock(children: [
+          ElevatedButton(
+            onPressed: state.canProceed(_step) ? _next : null,
+            child: Text(last
+                ? l.quizBuildPlan
+                : _step == 4 && state.focusMuscles.isNotEmpty
+                    ? l.quizFocusCount(state.focusMuscles.length)
+                    : l.quizNext),
           ),
-          options: {
-            'barbell': AppLocalizations.of(context).quizEquipmentBarbell,
-            'dumbbell': AppLocalizations.of(context).quizEquipmentDumbbell,
-            'cable': AppLocalizations.of(context).quizEquipmentCable,
-            'machine': AppLocalizations.of(context).quizEquipmentMachine,
-            'bands': AppLocalizations.of(context).quizEquipmentBands,
-            'pull_up_bar': AppLocalizations.of(context).quizEquipmentPullUpBar,
-            'dip_station': AppLocalizations.of(context).quizEquipmentDipStation,
-            'bench': AppLocalizations.of(context).quizEquipmentBench,
-            'smith_machine': AppLocalizations.of(context).quizEquipmentSmithMachine,
-            'trap_bar': AppLocalizations.of(context).quizEquipmentTrapBar,
-            'suspension': AppLocalizations.of(context).quizEquipmentSuspension,
-          },
-          selected: state.equipment,
-          onToggle: ctrl.toggleEquipment,
-        ),
-      6 => FocusMusclesPicker(selected: state.focusMuscles, onToggle: ctrl.toggleFocus),
-      7 => _LimitationsStep(
-          selected: state.limitations,
-          note: state.limitationsNote,
-          onToggle: ctrl.toggleLimitation,
-          onNote: ctrl.setLimitationsNote,
-        ),
-      _ => _StrengthStep(values: state.strength, onChanged: ctrl.setStrength),
-    };
+        ]),
+        body: _QuestionBody(key: ValueKey(_step), title: title, body: body, child: QuizStep(step: _step, unit: _unit)),
+      ),
+    );
+  }
 
+  Widget _preferences(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final lang = Localizations.localeOf(context).languageCode;
+    final s = ref.watch(onboardingControllerProvider);
+    final short = weekdayShort(l);
+    final kit = s.equipment.where((e) => e != kBodyweight).length;
     return Scaffold(
       appBar: AppBar(
-        automaticallyImplyLeading: false,
-        leading: _step > _firstStep
-            ? IconButton(
-                icon: const Icon(Icons.arrow_back),
-                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                onPressed: () => setState(() => _step--),
-              )
-            : (widget.editProfile ? const CloseButton() : null),
-        title: LinearProgressIndicator(
-          value: (_step + 1 - _firstStep) / (OnboardingState.stepCount - _firstStep),
-          backgroundColor: AppColors.deep,
-          valueColor: const AlwaysStoppedAnimation<Color>(AppColors.glacier),
-        ),
+        leading: CloseButton(onPressed: () => context.canPop() ? context.pop() : context.go('/settings')),
+        title: Text(l.trainingTitle),
+        actions: [TextButton(onPressed: _saving ? null : _saveEdits, child: Text(l.profileEditSave))],
       ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(child: step),
-              const SizedBox(height: AppSpacing.lg),
-              ElevatedButton(
-                onPressed: state.canProceed(_step) && !_saving
-                    ? () {
-                        if (isLast && widget.editProfile) {
-                          _saveEdits();
-                        } else if (isLast) {
-                          ctrl.submit();
-                          context.go('/onboarding/generating');
-                        } else {
-                          setState(() => _step++);
-                        }
-                      }
-                    : null,
-                child: Text(isLast
-                    ? (widget.editProfile
-                        ? AppLocalizations.of(context).profileEditSave
-                        : AppLocalizations.of(context).quizBuildPlan)
-                    : AppLocalizations.of(context).quizNext),
-              ),
-            ],
-          ),
-        ),
+        child: ListView(padding: const EdgeInsets.fromLTRB(20, 12, 20, 32), children: [
+          TekGroup(header: l.trainingPlan, children: [
+            TekRow(
+                title: l.trainingGoal, value: s.goal == null ? null : goalLabel(l, s.goal!), onTap: () => _openStep(0)),
+            TekRow(
+                title: l.trainingLevel,
+                value: s.level == null ? null : levelLabel(l, s.level!),
+                onTap: () => _openStep(1)),
+            TekRow(
+                title: l.trainingDays,
+                value: s.trainingDays.map((d) => short[d - 1]).join(', '),
+                onTap: () => _openStep(2)),
+            TekRow(title: l.trainingTime, value: l.quizMinutes(s.sessionLengthMin), onTap: () => _openStep(2)),
+          ]),
+          const SizedBox(height: 24),
+          TekGroup(header: l.trainingTitle, children: [
+            TekRow(title: l.trainingEquipment, value: l.trainingEquipmentCount(kit), onTap: () => _openStep(3)),
+            TekRow(
+                title: l.trainingFocus,
+                value: s.focusMuscles.isEmpty
+                    ? l.trainingNone
+                    : s.focusMuscles.map((g) => muscleGroupLabel(g, lang)).join(', '),
+                onTap: () => _openStep(4)),
+          ]),
+          const SizedBox(height: 24),
+          TekGroup(header: l.trainingBody, footer: l.trainingNote, children: [
+            TekRow(
+                title: l.trainingCareful,
+                value: s.limitations.isEmpty
+                    ? l.quizLimitationsNothing
+                    : s.limitations.map((t) => limitationLabel(l, t)).join(', '),
+                onTap: () => _openStep(5)),
+            TekRow(title: l.trainingLifts, value: l.trainingLiftsCount(s.strength.length), onTap: () => _openStep(6)),
+          ]),
+        ]),
       ),
     );
   }
 }
 
-class _ChoiceStep extends StatelessWidget {
-  const _ChoiceStep({required this.title, required this.options, required this.selected, required this.onSelect});
-  final String title;
-  final Map<String, String> options;
-  final String? selected;
-  final ValueChanged<String> onSelect;
+/// One question on its own, opened from Training preferences.
+class _SingleQuestion extends ConsumerWidget {
+  const _SingleQuestion({required this.step, required this.unit});
+  final int step;
+  final String unit;
 
   @override
-  Widget build(BuildContext context) => ListView(
-        children: [
-          Text(title, style: Theme.of(context).textTheme.headlineMedium),
-          const SizedBox(height: AppSpacing.lg),
-          for (final MapEntry(:key, :value) in options.entries)
-            _OptionCard(label: value, selected: selected == key, onTap: () => onSelect(key)),
-        ],
-      );
-}
-
-class _MultiStep extends StatelessWidget {
-  const _MultiStep(
-      {required this.title, required this.options, required this.selected, required this.onToggle, this.lead});
-  final String title;
-  final Widget? lead;
-  final Map<String, String> options;
-  final List<String> selected;
-  final ValueChanged<String> onToggle;
-
-  @override
-  Widget build(BuildContext context) => ListView(
-        children: [
-          Text(title, style: Theme.of(context).textTheme.headlineMedium),
-          const SizedBox(height: AppSpacing.lg),
-          if (lead != null) lead!,
-          for (final MapEntry(:key, :value) in options.entries)
-            _OptionCard(label: value, selected: selected.contains(key), onTap: () => onToggle(key)),
-        ],
-      );
-}
-
-class _SliderStep extends StatelessWidget {
-  const _SliderStep({
-    required this.title,
-    required this.value,
-    required this.min,
-    required this.max,
-    required this.label,
-    required this.onChanged,
-    this.divisions,
-  });
-  final String title;
-  final int value;
-  final int min;
-  final int max;
-  final int? divisions;
-  final String label;
-  final ValueChanged<int> onChanged;
-
-  @override
-  Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(title, style: Theme.of(context).textTheme.headlineMedium),
-          const SizedBox(height: AppSpacing.xl),
-          Text(label, style: Theme.of(context).textTheme.displayMedium, textAlign: TextAlign.center),
-          Slider(
-            value: value.toDouble(),
-            min: min.toDouble(),
-            max: max.toDouble(),
-            divisions: divisions ?? (max - min),
-            label: label,
-            onChanged: (v) => onChanged(v.round()),
-          ),
-        ],
-      );
-}
-
-class _LimitationsStep extends StatelessWidget {
-  const _LimitationsStep({required this.selected, required this.note, required this.onToggle, required this.onNote});
-  final List<String> selected;
-  final String note;
-  final ValueChanged<String> onToggle;
-  final ValueChanged<String> onNote;
-
-  static final _labels = <String, String Function(AppLocalizations)>{
-    'knee': (l) => l.limitationKnee,
-    'lower_back': (l) => l.limitationLowerBack,
-    'shoulder': (l) => l.limitationShoulder,
-    'wrist': (l) => l.limitationWrist,
-    'elbow': (l) => l.limitationElbow,
-    'hip': (l) => l.limitationHip,
-    'ankle': (l) => l.limitationAnkle,
-    'neck': (l) => l.limitationNeck,
-  };
-
-  @override
-  Widget build(BuildContext context) => ListView(
-        children: [
-          Text(AppLocalizations.of(context).quizLimitationsTitle, style: Theme.of(context).textTheme.headlineMedium),
-          const SizedBox(height: AppSpacing.sm),
-          Text(AppLocalizations.of(context).quizLimitationsBody),
-          const SizedBox(height: AppSpacing.lg),
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: [
-              for (final tag in kLimitationTags)
-                FilterChip(
-                  label: Text(_labels[tag]!(AppLocalizations.of(context))),
-                  selected: selected.contains(tag),
-                  onSelected: (_) => onToggle(tag),
-                ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          TextFormField(
-            initialValue: note,
-            onChanged: onNote,
-            maxLines: 3,
-            decoration: InputDecoration(labelText: AppLocalizations.of(context).quizLimitationsNote),
-          ),
-        ],
-      );
-}
-
-/// Optional strength check: a recent working weight and reps per lift, or "I don't know".
-class _StrengthStep extends StatelessWidget {
-  const _StrengthStep({required this.values, required this.onChanged});
-  final Map<String, ({double weightKg, int reps})> values;
-  final void Function(String lift, ({double weightKg, int reps})? value) onChanged;
-
-  static final _labels = <String, String Function(AppLocalizations)>{
-    'squat': (l) => l.liftSquat,
-    'bench_press': (l) => l.liftBenchPress,
-    'deadlift': (l) => l.liftDeadlift,
-  };
-
-  @override
-  Widget build(BuildContext context) => ListView(
-        children: [
-          Text(AppLocalizations.of(context).quizStrengthTitle, style: Theme.of(context).textTheme.headlineMedium),
-          const SizedBox(height: AppSpacing.sm),
-          Text(AppLocalizations.of(context).quizStrengthBody),
-          const SizedBox(height: AppSpacing.lg),
-          for (final lift in kStrengthLifts)
-            _LiftRow(
-              label: _labels[lift]!(AppLocalizations.of(context)),
-              value: values[lift],
-              onChanged: (v) => onChanged(lift, v),
-            ),
-        ],
-      );
-}
-
-class _LiftRow extends StatefulWidget {
-  const _LiftRow({required this.label, required this.value, required this.onChanged});
-  final String label;
-  final ({double weightKg, int reps})? value;
-  final ValueChanged<({double weightKg, int reps})?> onChanged;
-
-  @override
-  State<_LiftRow> createState() => _LiftRowState();
-}
-
-class _LiftRowState extends State<_LiftRow> {
-  late final _weight = TextEditingController(text: widget.value?.weightKg.toString() ?? '');
-  late final _reps = TextEditingController(text: widget.value?.reps.toString() ?? '');
-
-  void _emit() {
-    final w = double.tryParse(_weight.text.replaceAll(',', '.'));
-    final r = int.tryParse(_reps.text);
-    widget.onChanged(w != null && r != null ? (weightKg: w, reps: r) : null);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final (title, body) = quizHeading(l, step);
+    return Scaffold(
+      appBar: AppBar(),
+      bottomNavigationBar:
+          Dock(children: [ElevatedButton(onPressed: () => Navigator.pop(context), child: Text(l.doneButton))]),
+      body: _QuestionBody(title: title, body: body, child: QuizStep(step: step, unit: unit)),
+    );
   }
-
-  @override
-  void dispose() {
-    _weight.dispose();
-    _reps.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: AppSpacing.base),
-        child: Row(children: [
-          Expanded(flex: 3, child: Text(widget.label)),
-          Expanded(
-            flex: 2,
-            child: TextField(
-              controller: _weight,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(labelText: 'kg'),
-              onChanged: (_) => _emit(),
-            ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            flex: 2,
-            child: TextField(
-              controller: _reps,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: InputDecoration(labelText: AppLocalizations.of(context).quizReps),
-              onChanged: (_) => _emit(),
-            ),
-          ),
-        ]),
-      );
 }
 
-class _OptionCard extends StatelessWidget {
-  const _OptionCard({required this.label, required this.selected, required this.onTap});
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
+class _QuestionBody extends StatelessWidget {
+  const _QuestionBody({super.key, required this.title, required this.body, required this.child});
+  final String title, body;
+  final Widget child;
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-        child: Material(
-          color: selected ? AppColors.glacier.withValues(alpha: 0.15) : AppColors.deep,
-          borderRadius: BorderRadius.circular(AppSizes.borderRadius),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(AppSizes.borderRadius),
-            onTap: onTap,
-            child: Container(
-              constraints: const BoxConstraints(minHeight: AppSizes.minTapTarget + 8),
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.base),
-              alignment: Alignment.centerLeft,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(AppSizes.borderRadius),
-                border: Border.all(color: selected ? AppColors.glacier : Colors.transparent, width: 2),
-              ),
-              child: Row(children: [
-                Expanded(child: Text(label, style: Theme.of(context).textTheme.titleMedium)),
-                if (selected) const Icon(Icons.check_circle, color: AppColors.glacier),
-              ]),
-            ),
-          ),
+  Widget build(BuildContext context) => SafeArea(
+        bottom: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Semantics(header: true, child: Text(title, style: context.t.headlineMedium)),
+            const SizedBox(height: 6),
+            Text(body, style: context.t.bodyLarge!.copyWith(color: context.c.text2)),
+            const SizedBox(height: 20),
+            child,
+          ]),
         ),
       );
 }

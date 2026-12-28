@@ -52,10 +52,12 @@ class _FakeApi implements TektoDioClient {
       _handle<T>('POST', path, data);
 
   @override
-  Future<Response<T>> patch<T>(String path, {Object? data, Map<String, dynamic>? queryParameters}) => _handle<T>('PATCH', path, data);
+  Future<Response<T>> patch<T>(String path, {Object? data, Map<String, dynamic>? queryParameters}) =>
+      _handle<T>('PATCH', path, data);
 
   @override
-  Future<Response<T>> delete<T>(String path, {Object? data, Map<String, dynamic>? queryParameters}) => _handle<T>('DELETE', path, data);
+  Future<Response<T>> delete<T>(String path, {Object? data, Map<String, dynamic>? queryParameters}) =>
+      _handle<T>('DELETE', path, data);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -79,24 +81,67 @@ class _FakeHistoryServer implements TektoDioClient {
   static final _rows = <String, List<Map<String, dynamic>>>{
     'workout_logs': [
       for (var i = 1; i <= 3; i++)
-        {'id': 'w$i', 'user_id': 'u1', 'session_id': 's1', 'started_at': '2026-11-0${i}T18:00:00Z',
-          'finished_at': '2026-11-0${i}T19:00:00Z', 'effort_rating': 7, 'total_volume_kg': 1000.0 * i, 'synced_to_health': false},
+        {
+          'id': 'w$i',
+          'user_id': 'u1',
+          'session_id': 's1',
+          'started_at': '2026-11-0${i}T18:00:00Z',
+          'finished_at': '2026-11-0${i}T19:00:00Z',
+          'effort_rating': 7,
+          'total_volume_kg': 1000.0 * i,
+          'synced_to_health': false
+        },
     ],
     'set_logs': [
-      {'id': 'sl1', 'workout_log_id': 'w1', 'plan_exercise_id': 'pe1', 'set_number': 1, 'weight_kg': 20, 'reps': 10,
-        'rpe_actual': null, 'is_pr': true, 'logged_at': '2026-11-01T18:10:00Z'},
+      {
+        'id': 'sl1',
+        'workout_log_id': 'w1',
+        'plan_exercise_id': 'pe1',
+        'set_number': 1,
+        'weight_kg': 20,
+        'reps': 10,
+        'rpe_actual': null,
+        'is_pr': true,
+        'logged_at': '2026-11-01T18:10:00Z'
+      },
     ],
     'sessions': [
-      {'id': 's1', 'plan_id': 'p-old', 'week_number': 1, 'day_of_week': 1, 'name_en': 'Full Body A', 'name_fr': 'Corps entier A',
-        'muscle_groups': ['quads'], 'estimated_duration_min': 45},
+      {
+        'id': 's1',
+        'plan_id': 'p-old',
+        'week_number': 1,
+        'day_of_week': 1,
+        'name_en': 'Full Body A',
+        'name_fr': 'Corps entier A',
+        'muscle_groups': ['quads'],
+        'estimated_duration_min': 45
+      },
     ],
     'plan_exercises': [
-      {'id': 'pe1', 'session_id': 's1', 'exercise_slug': 'goblet-squat', 'sort_order': 0, 'sets': 3, 'reps_min': 8,
-        'reps_max': 12, 'rpe_target': 7, 'rir_target': null, 'rest_sec': 90, 'suggested_weight_kg': 20},
+      {
+        'id': 'pe1',
+        'session_id': 's1',
+        'exercise_slug': 'goblet-squat',
+        'sort_order': 0,
+        'sets': 3,
+        'reps_min': 8,
+        'reps_max': 12,
+        'rpe_target': 7,
+        'rir_target': null,
+        'rest_sec': 90,
+        'suggested_weight_kg': 20
+      },
     ],
     'personal_records': [
-      {'id': 'pr1', 'user_id': 'u1', 'exercise_slug': 'goblet-squat', 'best_weight_kg': 20, 'best_reps': 10,
-        'best_e1rm': 26.67, 'achieved_at': '2026-11-01T18:10:00Z'},
+      {
+        'id': 'pr1',
+        'user_id': 'u1',
+        'exercise_slug': 'goblet-squat',
+        'best_weight_kg': 20,
+        'best_reps': 10,
+        'best_e1rm': 26.67,
+        'achieved_at': '2026-11-01T18:10:00Z'
+      },
     ],
     'body_weight_entries': [
       {'id': 'bw1', 'user_id': 'u1', 'weight_kg': 80.5, 'measured_on': '2026-11-01'},
@@ -171,7 +216,7 @@ void main() {
 
     tearDown(() async {
       await connectivity.close();
-      await db.close();
+      await db.close().timeout(const Duration(seconds: 5), onTimeout: () {});
     });
 
     Future<List<SyncQueueTableData>> rows() =>
@@ -326,25 +371,42 @@ void main() {
           data: {'email': email, 'password': password, 'email_confirm': true});
       userId = created.data!['id'] as String;
 
-      final login = await Dio(BaseOptions(baseUrl: url!, headers: {'apikey': anonKey}))
-          .post<Map<String, dynamic>>('/auth/v1/token?grant_type=password', data: {'email': email, 'password': password});
+      final login = await Dio(BaseOptions(baseUrl: url!, headers: {'apikey': anonKey})).post<Map<String, dynamic>>(
+          '/auth/v1/token?grant_type=password',
+          data: {'email': email, 'password': password});
       final accessToken = login.data!['access_token'] as String;
 
       final planId = uuid.v4(), sessionId = uuid.v4(), planExerciseId = uuid.v4();
       await admin.post<dynamic>('/rest/v1/users', data: {
-        'id': userId, 'goal': 'muscle', 'level': 'beginner', 'days_per_week': 3, 'session_length_min': 45,
+        'id': userId,
+        'goal': 'muscle',
+        'level': 'beginner',
+        'days_per_week': 3,
+        'session_length_min': 45,
       });
       await admin.post<dynamic>('/rest/v1/plans', data: {
-        'id': planId, 'user_id': userId, 'name': 'Sync test', 'weeks_total': 4,
-        'start_date': '2026-11-09', 'source': 'ai',
+        'id': planId,
+        'user_id': userId,
+        'name': 'Sync test',
+        'weeks_total': 4,
+        'start_date': '2026-11-09',
+        'source': 'ai',
       });
       await admin.post<dynamic>('/rest/v1/sessions', data: {
-        'id': sessionId, 'plan_id': planId, 'week_number': 1, 'day_of_week': 1,
-        'name_en': 'Full Body A', 'name_fr': 'Corps entier A',
+        'id': sessionId,
+        'plan_id': planId,
+        'week_number': 1,
+        'day_of_week': 1,
+        'name_en': 'Full Body A',
+        'name_fr': 'Corps entier A',
       });
       await admin.post<dynamic>('/rest/v1/plan_exercises', data: {
-        'id': planExerciseId, 'session_id': sessionId, 'exercise_slug': 'goblet-squat',
-        'sets': 3, 'reps_min': 8, 'reps_max': 10,
+        'id': planExerciseId,
+        'session_id': sessionId,
+        'exercise_slug': 'goblet-squat',
+        'sets': 3,
+        'reps_min': 8,
+        'reps_max': 10,
       });
 
       // ---- Act 1: airplane mode — log a workout and 3 sets ----
@@ -355,13 +417,20 @@ void main() {
 
       final workoutLogId = uuid.v4();
       await queue.enqueue(operation: 'INSERT', tableName: 'workout_logs', payload: {
-        'id': workoutLogId, 'user_id': userId, 'session_id': sessionId,
+        'id': workoutLogId,
+        'user_id': userId,
+        'session_id': sessionId,
         'started_at': DateTime.now().toUtc().toIso8601String(),
       });
       for (var i = 1; i <= 3; i++) {
         await queue.enqueue(operation: 'INSERT', tableName: 'set_logs', payload: {
-          'id': uuid.v4(), 'workout_log_id': workoutLogId, 'plan_exercise_id': planExerciseId,
-          'set_number': i, 'weight_kg': 20.0 + i, 'reps': 8, 'rpe_actual': 7.5,
+          'id': uuid.v4(),
+          'workout_log_id': workoutLogId,
+          'plan_exercise_id': planExerciseId,
+          'set_number': i,
+          'weight_kg': 20.0 + i,
+          'reps': 8,
+          'rpe_actual': 7.5,
           'logged_at': DateTime.now().toUtc().toIso8601String(),
         });
       }
@@ -388,7 +457,7 @@ void main() {
 
       queue.dispose();
       await connectivity.close();
-      await db.close();
+      await db.close().timeout(const Duration(seconds: 5), onTimeout: () {});
     }, skip: skipServer, timeout: const Timeout(Duration(seconds: 60)));
   });
 }

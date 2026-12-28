@@ -9,7 +9,6 @@ import 'package:tekto/core/l10n/gen/app_localizations.dart';
 import 'package:tekto/features/onboarding/ui/focus_muscles_picker.dart';
 import 'package:tekto/features/settings/domain/settings_service.dart';
 import 'package:tekto/features/social/data/social_api.dart';
-import 'package:tekto/features/social/ui/feed_screen.dart';
 import 'package:tekto/features/social/ui/friends_screen.dart';
 import 'package:tekto/features/support/data/support_api.dart';
 import 'package:tekto/features/support/ui/support_chat_screen.dart';
@@ -95,10 +94,11 @@ Widget _app(Widget home, List overrides) => ProviderScope(
       ),
     );
 
-void main() {
-  setUp(() {});
+/// The number shown on a reaction.
+Finder _count(String key, String n) => find.descendant(of: find.byKey(ValueKey(key)), matching: find.textContaining(n));
 
-  testWidgets('focus picker: 15 tiles, at most 2 selected', (tester) async {
+void main() {
+  testWidgets('focus picker: 15 tiles, at most 3 selected', (tester) async {
     tester.view.physicalSize = const Size(1080, 2600);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -106,30 +106,35 @@ void main() {
     await tester.pumpWidget(_app(
         StatefulBuilder(
           builder: (context, setState) => Scaffold(
-            body: FocusMusclesPicker(
+            body: SingleChildScrollView(
+                child: FocusMusclesPicker(
+              isPro: true,
               selected: selected,
               onToggle: (g) => setState(() {
                 if (selected.contains(g)) {
                   selected = [...selected]..remove(g);
-                } else if (selected.length < 2) {
+                } else if (selected.length < 3) {
                   selected = [...selected, g];
                 }
               }),
-            ),
+            )),
           ),
         ),
         const []));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('focus-chest')), findsOneWidget);
-    expect(find.text('1 / 2 selected'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('focus-chest')));
+    await tester.tap(find.byKey(const ValueKey('focus-back')));
     await tester.pump();
-    expect(find.text('2 / 2 selected'), findsOneWidget);
+    expect(selected, ['glutes', 'chest', 'back']);
+    await tester.tap(find.byKey(const ValueKey('focus-biceps')));
+    await tester.pump();
+    expect(selected, hasLength(3), reason: 'the fourth is not added');
   });
 
-  testWidgets('feed: a friend post shows stats and a record; reacting calls the API', (tester) async {
+  testWidgets('friends, workouts: a friend post shows stats and a record; reacting calls the API', (tester) async {
     final social = _FakeSocial();
-    await tester.pumpWidget(_app(const FeedScreen(), [
+    await tester.pumpWidget(_app(const FriendsScreen(), [
       socialApiProvider.overrideWithValue(social),
       currentUserIdProvider.overrideWithValue('me'),
       userPrefsProvider.overrideWith((ref) async => throw UnimplementedError()),
@@ -137,18 +142,17 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Maya Koné'), findsOneWidget);
-    expect(find.text('21'), findsOneWidget);
-    expect(find.text('New record'), findsOneWidget);
-    expect(find.text('You are #2 of 2'), findsOneWidget);
+    expect(find.text('21 sets'), findsOneWidget);
+    expect(find.textContaining('record'), findsWidgets);
     await tester.tap(find.byKey(const ValueKey('react-w1-🔥')));
     await tester.pump();
     expect(social.reacted, [('w1', '🔥')]);
-    expect(find.text('🔥 1'), findsOneWidget);
+    expect(_count('react-w1-🔥', '1'), findsOneWidget);
   });
 
-  testWidgets('feed: a failed reaction is undone', (tester) async {
+  testWidgets('friends, workouts: a failed reaction is undone', (tester) async {
     final social = _FakeSocial()..failReact = true;
-    await tester.pumpWidget(_app(const FeedScreen(), [
+    await tester.pumpWidget(_app(const FriendsScreen(), [
       socialApiProvider.overrideWithValue(social),
       currentUserIdProvider.overrideWithValue('me'),
       userPrefsProvider.overrideWith((ref) async => throw UnimplementedError()),
@@ -158,7 +162,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('react-w1-💪')));
     await tester.pump();
     await tester.pump();
-    expect(find.text('💪 2'), findsOneWidget);
+    expect(_count('react-w1-💪', '2'), findsOneWidget);
   });
 
   testWidgets('friends: leaderboard with weekly change, and adding by username', (tester) async {
@@ -172,12 +176,15 @@ void main() {
     ]));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
-    expect(find.text('#1'), findsOneWidget);
-    expect(find.text('+14 this week'), findsOneWidget);
-    expect(find.text('Compare progress'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('friends-ranking')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('board-maya')), findsOneWidget);
+    expect(find.text('268'), findsOneWidget);
+    expect(find.text('+14'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('friends-add')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const ValueKey('friend-username')), 'Maya');
+    await tester.pump();
     await tester.tap(find.text('Send request'));
     await tester.pumpAndSettle();
     expect(social.added, ['Maya']);

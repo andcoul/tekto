@@ -20,6 +20,7 @@ class WorkoutState {
     this.sessionId,
     this.currentExerciseIndex = 0,
     this.restSecondsRemaining = 0,
+    this.restTotalSeconds = 0,
     this.isWorkoutActive = false,
     this.logged = const {},
   });
@@ -29,6 +30,9 @@ class WorkoutState {
   final String? sessionId;
   final int currentExerciseIndex;
   final int restSecondsRemaining;
+
+  /// Length of the running rest, for the ring.
+  final int restTotalSeconds;
 
   /// True from start until the workout is completed; the paywall reads this so it
   /// never interrupts a workout (FR-030).
@@ -45,6 +49,7 @@ class WorkoutState {
     String? sessionId,
     int? currentExerciseIndex,
     int? restSecondsRemaining,
+    int? restTotalSeconds,
     bool? isWorkoutActive,
     Map<String, List<LoggedSet>>? logged,
   }) =>
@@ -54,6 +59,7 @@ class WorkoutState {
         sessionId: sessionId ?? this.sessionId,
         currentExerciseIndex: currentExerciseIndex ?? this.currentExerciseIndex,
         restSecondsRemaining: restSecondsRemaining ?? this.restSecondsRemaining,
+        restTotalSeconds: restTotalSeconds ?? this.restTotalSeconds,
         isWorkoutActive: isWorkoutActive ?? this.isWorkoutActive,
         logged: logged ?? this.logged,
       );
@@ -102,15 +108,25 @@ class WorkoutController extends _$WorkoutController {
       state = state.copyWith(logged: logged, phase: WorkoutPhase.active, restSecondsRemaining: 0);
       return;
     }
-    state = state.copyWith(logged: logged, phase: WorkoutPhase.resting, restSecondsRemaining: restSec);
+    state = state.copyWith(
+        logged: logged, phase: WorkoutPhase.resting, restSecondsRemaining: restSec, restTotalSeconds: restSec);
     _restTimer = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
+  }
+
+  /// Replaces a saved set, for example when its effort is added during the rest.
+  void updateSet(LoggedSet set) {
+    state = state.copyWith(logged: {
+      ...state.logged,
+      set.planExerciseId: [for (final s in state.setsFor(set.planExerciseId)) s.id == set.id ? set : s],
+    });
   }
 
   /// Changes the running rest by [deltaSec], kept within 15–600 s. Affects this rest only.
   void adjustRest(int deltaSec) {
     if (state.phase != WorkoutPhase.resting) return;
     final next = (state.restSecondsRemaining + deltaSec).clamp(kRestMinSec, kRestMaxSec);
-    state = state.copyWith(restSecondsRemaining: next);
+    state = state.copyWith(
+        restSecondsRemaining: next, restTotalSeconds: next > state.restTotalSeconds ? next : state.restTotalSeconds);
   }
 
   void skipRest() {

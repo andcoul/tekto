@@ -91,3 +91,26 @@ final kBadges = List<BadgeDef>.unmodifiable([
 ]);
 
 List<BadgeDef> earnedBadges(BadgeStats s) => kBadges.where((b) => b.earned(s)).toList();
+
+num? _have(BadgeDef b, BadgeStats s) => switch (b.kind) {
+      BadgeKind.streak => s.bestStreakWeeks,
+      BadgeKind.workouts => s.workouts,
+      BadgeKind.friends => s.friends,
+      BadgeKind.volume => s.totalVolumeKg,
+      BadgeKind.record => null,
+    };
+
+/// 1 when reached, else how far along (0 for a record not set yet).
+double badgeProgress(BadgeDef b, BadgeStats s) {
+  if (b.earned(s)) return 1;
+  final have = _have(b, s);
+  return have == null ? 0 : (have / b.threshold).clamp(0, 0.99).toDouble();
+}
+
+/// What is left, in the badge's own unit (tonnes for volume); null for a record.
+int? badgeRemaining(BadgeDef b, BadgeStats s) {
+  final have = _have(b, s);
+  if (have == null) return null;
+  final left = b.threshold - have;
+  return b.kind == BadgeKind.volume ? (left / 1000).ceil() : left.ceil();
+}

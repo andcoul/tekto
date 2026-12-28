@@ -5,9 +5,11 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../features/auth/data/auth_service.dart';
 import '../iap/revenuecat_service.dart';
 import '../../shared/services/api/supabase_client.dart';
 import '../../shared/services/local_db/database.dart';
+import '../../shared/services/sync/profile_sync_service.dart';
 import '../../shared/services/sync/sync_queue.dart';
 
 part 'providers.g.dart';
@@ -20,7 +22,11 @@ SupabaseClient supabaseClient(Ref ref) {
 }
 
 /// The signed-in user's id, or null when signed out. Overridden in widget tests.
-final currentUserIdProvider = Provider<String?>((ref) => Supabase.instance.client.auth.currentUser?.id);
+/// Follows sign-in and sign-out; a token refresh changes nothing here.
+final currentUserIdProvider = Provider<String?>((ref) {
+  ref.watch(authStateProvider.select((s) => s.value?.id));
+  return Supabase.instance.client.auth.currentUser?.id;
+});
 
 /// Wall clock, injectable so "today" can be fixed in tests.
 final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
@@ -56,6 +62,10 @@ SyncQueue syncQueue(Ref ref) {
   final dio = ref.watch(dioClientProvider);
   return SyncQueue(db: db, dio: dio);
 }
+
+/// Copies the user's profile to the device (Settings and swaps read it there).
+final profileSyncServiceProvider = Provider<ProfileSyncService>(
+    (ref) => ProfileSyncService(db: ref.watch(appDatabaseProvider), api: ref.watch(dioClientProvider)));
 
 // ── RevenueCat ────────────────────────────────────────────────────────────
 

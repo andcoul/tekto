@@ -2,17 +2,25 @@
 // Pure apart from the injected AI call and clock, so every branch is unit-tested.
 import { findSubstitute, isAllowed } from '../_shared/exercise-substitution.ts';
 import type { DraftPlan, Library } from '../_shared/plan-draft.ts';
-import { validatePlan } from '../_shared/plan-validator.ts';
-import { startingWeightKg } from '../_shared/starting-weights.ts';
+import { MAX_SESSIONS_PER_WEEK, validatePlan } from '../_shared/plan-validator.ts';
 import {
   type BuilderProfile,
   buildProgramPlan,
   buildTemplatePlan,
+  focusLibraryMuscles,
+  phaseWeightKg,
   type PlanTemplateDef,
 } from '../_shared/template-plan-builder.ts';
+import { withReasons } from '../_shared/exercise-reasons.ts';
+import { phaseOf, phasesFor, type PlanPhase, type PlanTarget, targetsFor } from '../_shared/plan-roadmap.ts';
 import type { PlanSource } from '../_shared/types.ts';
 
-export type AiPlan = DraftPlan & { rationale_en: string; rationale_fr: string };
+export type AiPlan = DraftPlan & {
+  rationale_en: string;
+  rationale_fr: string;
+  /** One per distinct exercise (FR-058); missing ones get the rule-based text. */
+  exercise_reasons?: { exercise_slug: string; reason_en: string; reason_fr: string }[];
+};
 
 export interface FlowInput {
   profile: BuilderProfile;
@@ -27,8 +35,11 @@ export interface FlowInput {
 export interface FlowDeps {
   templates: PlanTemplateDef[];
   library: Library;
-  /** One Claude attempt. `previousErrors` is null on the first attempt. Throws when unavailable. */
-  generateAiPlan: (previousErrors: string[] | null) => Promise<AiPlan>;
+  /**
+   * One Claude attempt for `profile` (days already capped at MAX_SESSIONS_PER_WEEK).
+   * `previousErrors` is null on the first attempt. Throws when unavailable.
+   */
+  generateAiPlan: (previousErrors: string[] | null, profile: BuilderProfile) => Promise<AiPlan>;
   nowMs: () => number;
 }
 
@@ -38,6 +49,8 @@ export type FlowResult =
     plan: DraftPlan;
     source: PlanSource;
     template_slug: string | null;
+    phases: PlanPhase[];
+    targets: PlanTarget[];
     rationale_en: string;
     rationale_fr: string;
     fallback_notice: boolean;
@@ -70,6 +83,13 @@ export async function runGeneratePlan(input: FlowInput, deps: FlowDeps): Promise
   if (input.programSlug) return programResult(input, input.programSlug, deps);
   if (!input.isPro) return templateResult(input, deps, 'template', 0);
 
+  // At least one rest day per week (FR-002a): a Pro user who chose 7 days gets 6 sessions and a note.
+  const notices: string[] = [];
+  if (input.profile.days_per_week > MAX_SESSIONS_PER_WEEK) {
+    input = { ...input, profile: { ...input.profile, days_per_week: MAX_SESSIONS_PER_WEEK } };
+    notices.push('pro_plan_days_capped');
+  }
+
   const started = deps.nowMs();
   let previousErrors: string[] | null = null;
   let attempts = 0;
@@ -78,7 +98,7 @@ export async function runGeneratePlan(input: FlowInput, deps: FlowDeps): Promise
     attempts++;
     let ai: AiPlan;
     try {
-      ai = await deps.generateAiPlan(previousErrors);
+      ai = await deps.generateAiPlan(previousErrors, input.profile);
     } catch (err) {
       console.log(JSON.stringify({ event: 'plan_ai_unavailable', attempts, error: String(err) }));
       break;
@@ -87,10 +107,13 @@ export async function runGeneratePlan(input: FlowInput, deps: FlowDeps): Promise
     const plan = withStartingWeights(substituteDisallowed(ai, input.profile, deps.library), input.profile, deps.library);
     const result = validatePlan(plan, input.profile, deps.library, 'ai');
     if (result.valid) {
+      const reasons = new Map((ai.exercise_reasons ?? []).map((r) => [r.exercise_slug, r]));
       return {
-        ok: true, plan, source: 'ai', template_slug: null,
+        ok: true, source: 'ai', template_slug: null,
+        plan: withReasons(plan, deps.library, { focusMuscles: focusLibraryMuscles(input.profile), limitations: input.profile.limitations }, reasons),
+        phases: phasesFor(plan.weeks_total), targets: targetsFor(plan, input.profile.strength_estimates),
         rationale_en: ai.rationale_en, rationale_fr: ai.rationale_fr,
-        fallback_notice: false, notices: [], attempts,
+        fallback_notice: false, notices, attempts,
       };
     }
     previousErrors = result.errors.map((e) => e.message);
@@ -120,6 +143,7 @@ function programResult(input: FlowInput, slug: string, deps: FlowDeps): FlowResu
   }
   return {
     ok: true, plan: t.plan, source: 'template', template_slug: t.template_slug,
+    phases: t.phases, targets: targetsFor(t.plan, input.profile.strength_estimates),
     rationale_en: t.rationale_en, rationale_fr: t.rationale_fr,
     fallback_notice: false, notices: [], attempts: 0,
   };
@@ -132,6 +156,8 @@ function templateResult(input: FlowInput, deps: FlowDeps, source: PlanSource, at
     plan: t.plan,
     source,
     template_slug: t.template_slug,
+    phases: t.phases,
+    targets: targetsFor(t.plan, input.profile.strength_estimates),
     rationale_en: t.rationale_en,
     rationale_fr: t.rationale_fr,
     fallback_notice: source === 'template_fallback',
@@ -162,7 +188,7 @@ function substituteDisallowed(plan: AiPlan, profile: BuilderProfile, library: Li
         const sub = findSubstitute(e.exercise_slug, profile, library, { exclude: used });
         if (!sub) return { ...e };
         used.add(sub.slug);
-        return { ...e, exercise_slug: sub.slug };
+        return { ...e, exercise_slug: sub.slug, replaced_slug: e.exercise_slug };
       });
       return { ...s, exercises };
     }),
@@ -171,6 +197,7 @@ function substituteDisallowed(plan: AiPlan, profile: BuilderProfile, library: Li
 
 /** Fills `suggested_weight_kg` where the AI left it empty (US1 scenario 3). */
 function withStartingWeights(plan: DraftPlan, profile: BuilderProfile, library: Library): DraftPlan {
+  const phases = phasesFor(plan.weeks_total);
   return {
     ...plan,
     sessions: plan.sessions.map((s) => ({
@@ -178,7 +205,7 @@ function withStartingWeights(plan: DraftPlan, profile: BuilderProfile, library: 
       exercises: s.exercises.map((e) => {
         const ex = library.get(e.exercise_slug);
         if (!ex || typeof e.suggested_weight_kg === 'number') return e;
-        return { ...e, suggested_weight_kg: startingWeightKg(ex, e, profile.level, profile.strength_estimates) };
+        return { ...e, suggested_weight_kg: phaseWeightKg(ex, e, phaseOf(phases, s.week_number), profile) };
       }),
     })),
   };

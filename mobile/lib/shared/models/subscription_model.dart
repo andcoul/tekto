@@ -28,8 +28,7 @@ abstract class SubscriptionModel with _$SubscriptionModel {
     return false;
   }
 
-  factory SubscriptionModel.fromJson(Map<String, dynamic> json) =>
-      _$SubscriptionModelFromJson(json);
+  factory SubscriptionModel.fromJson(Map<String, dynamic> json) => _$SubscriptionModelFromJson(json);
 }
 
 @freezed
@@ -42,16 +41,17 @@ abstract class FormCheckSessionModel with _$FormCheckSessionModel {
     required int repCount,
     int? formScore,
     required List<String> cuesShown,
+
     /// 1-based reps with at least one cue (FR-024).
     @Default([]) List<int> flaggedReps,
     String? topTipEn,
     String? topTipFr,
+
     /// Free tier: one try per lift (FR-029).
     @Default(false) bool wasFreeTry,
     required bool userShared, // always false unless user explicitly shares
     required DateTime createdAt,
   }) = _FormCheckSessionModel;
 
-  factory FormCheckSessionModel.fromJson(Map<String, dynamic> json) =>
-      _$FormCheckSessionModelFromJson(json);
+  factory FormCheckSessionModel.fromJson(Map<String, dynamic> json) => _$FormCheckSessionModelFromJson(json);
 }

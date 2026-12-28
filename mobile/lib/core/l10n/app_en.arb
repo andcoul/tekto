@@ -18,7 +18,7 @@
   "errorPlanValidationFailed": "We had trouble building your plan. Retrying with adjustments…",
   "healthDisclaimerTitle": "Before we start",
   "healthDisclaimerBody": "Tekto provides AI-generated training plans for educational purposes only. Always consult a qualified healthcare professional before starting any exercise program, especially if you have a pre-existing condition, injury, or health concern. Stop exercising and seek medical advice if you experience pain, dizziness, or unusual symptoms.",
-  "healthDisclaimerAcknowledge": "I understand — let's go",
+  "healthDisclaimerAcknowledge": "I understand",
   "onboardingGoalTitle": "What's your main goal?",
   "goalMuscle": "Build muscle",
   "goalStrength": "Get stronger",
@@ -57,11 +57,11 @@
   "equipmentBands": "Resistance bands",
   "onboardingLimitationsTitle": "Any limitations we should know?",
   "onboardingLimitationsHint": "e.g. lower back injury, bad knees… (optional)",
-  "generatingPlanTitle": "Building your plan…",
-  "generatingPlanSubtitle": "Analysing your profile and selecting the best exercises for you.",
+  "generatingPlanTitle": "Building your plan",
+  "generatingPlanSubtitle": "Usually under 30 seconds.",
   "trialOfferTitle": "Start your free trial",
   "trialOfferSubtitle": "Get unlimited AI coaching, form check, and adaptive plans.",
-  "trialOfferCta": "Start 7-day free trial",
+  "trialOfferCta": "Start 14-day free trial",
   "trialOfferSkip": "Not now — start for free",
   "trialOfferCancelAnytime": "Cancel anytime. No charge until trial ends.",
   "homeTitle": "Today",
@@ -95,7 +95,7 @@
   "workoutDone": "Done",
   "workoutRestTimerLabel": "Rest",
   "workoutSkipRest": "Skip rest",
-  "workoutNewPR": "New PR! 🎉",
+  "workoutNewPR": "New record",
   "workoutFinish": "Finish workout",
   "workoutEffortPrompt": "How hard was that session overall?",
   "workoutSummaryTitle": "Workout complete",
@@ -219,8 +219,8 @@
   "coachChangeApplied": "Change applied",
   "coachChangeDismissed": "Change dismissed",
   "formCheckTitle": "Form Check",
-  "formCheckPlacementTitle": "Position your phone",
-  "formCheckPlacementInstructions": "Place your phone on the floor about 2 m away, facing you. Make sure your whole body is visible in the frame.",
+  "formCheckPlacementTitle": "Put your phone on the floor",
+  "formCheckPlacementInstructions": "Stand it up facing you, about 2 metres away, with your whole body in view.",
   "formCheckStartButton": "Start form check",
   "formCheckAdjustLighting": "Adjust lighting — room is too dark to track your form.",
   "formCheckReps": "{reps} reps",
@@ -234,9 +234,6 @@
   "formCheckScoreLabel": "Form score",
   "formCheckTopTipLabel": "Top tip",
   "progressTitle": "Progress",
-  "progressTabHistory": "History",
-  "progressTabRecords": "Records",
-  "progressTabVolume": "Volume",
   "settingsTitle": "Settings",
   "settingsPreferences": "Preferences",
   "settingsLanguage": "Language",
@@ -255,7 +252,7 @@
   "paywallMonthly": "Monthly",
   "paywallAnnual": "Annual",
   "paywallAnnualSavings": "Save 49%",
-  "paywallTrialCta": "Start 7-day free trial",
+  "paywallTrialCta": "Start 14-day free trial",
   "paywallRestore": "Restore purchases",
   "paywallCancelAnytime": "Cancel anytime",
   "paywallNotNow": "Not now",
@@ -297,6 +294,7 @@
   "onboardingLanguageTitle": "Choose your language",
   "planFallbackNotice": "We built you a starter plan. You can regenerate it later in Settings.",
   "freePlanDaysCapped": "Your free plan has 4 sessions a week. Tekto Pro builds programs for 5 or more days.",
+  "proPlanDaysCapped": "Your plan has 6 sessions a week: one rest day per week keeps your progress safe.",
   "coachUnavailable": "The coach is temporarily unavailable. Your plan still works — try again in a moment.",
   "proUnavailableInRegion": "Tekto Pro is not yet available in your region.",
   "adaptationSessionsCompleted": "{done} of {total} sessions completed",
@@ -314,11 +312,11 @@
   "adaptationWhyLabel": "Why",
   "formCheckFreeTryUsed": "You've used your free form check for this lift.",
   "libraryVideoUnavailable": "Video unavailable",
-  "trialStart": "Start 7-day free trial",
-  "trialSkip": "Skip for now",
+  "trialStart": "Start 14-day free trial",
+  "trialSkip": "Not now",
   "paywallPurchaseFailed": "Purchase failed. Please try again.",
-  "trialTitle": "Your plan is ready",
-  "trialSubtitle": "Try Tekto Pro free for 7 days: unlimited coach, camera form check, weekly plan updates and offline video.",
+  "trialTitle": "Try Pro free for 14 days",
+  "trialSubtitle": "Your plan is yours either way.",
   "workoutNextExercise": "Next exercise",
   "workoutPreviousExercise": "Previous exercise",
   "workoutFinishShort": "Finish",
@@ -403,9 +401,8 @@
     }
   },
   "welcomeTitle": "Build your strength",
-  "welcomeBody": "Your plan, real video for every move, form feedback and a coach — in one app.",
+  "welcomeBody": "Your plan, real video for every move, form feedback and a coach, in one app.",
   "welcomeGetStarted": "Get started",
-  "welcomeSkip": "Skip",
   "swapTitle": "Swap exercise",
   "swapNoAlternatives": "No alternative fits your equipment and limitations.",
   "swapNotAllowed": "This exercise can't replace the current one.",
@@ -429,10 +426,10 @@
       }
     }
   },
-  "platesTitle": "Plate calculator",
+  "platesTitle": "Plates per side",
   "platesWeightLabel": "Weight",
   "platesPerSide": "Per side",
-  "platesEmptyBar": "Empty bar",
+  "platesEmptyBar": "Just the bar",
   "platesBar": "Bar: {bar}",
   "@platesBar": {
     "placeholders": {
@@ -452,7 +449,6 @@
       }
     }
   },
-  "progressTabBodyWeight": "Body weight",
   "progressLimited": "Showing the last 4 weeks",
   "progressProCard": "Tekto Pro shows your full history and muscle balance.",
   "progressProCardAction": "See Pro",
@@ -477,14 +473,6 @@
       }
     }
   },
-  "progressWeeklySets": "Sets per muscle — week of {date}",
-  "@progressWeeklySets": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "progressSets": "{count} sets",
   "@progressSets": {
     "placeholders": {
@@ -493,9 +481,8 @@
       }
     }
   },
-  "progressE1rmTrend": "e1RM trend",
   "progressBalanceTitle": "Muscle balance",
-  "progressBalance": "Push {push} · Pull {pull}",
+  "progressBalance": "Push {push}, pull {pull}",
   "@progressBalance": {
     "placeholders": {
       "push": {
@@ -521,9 +508,9 @@
   "paywallContinueWorkout": "Continue workout",
   "paywallRestoreFailed": "Couldn't restore purchases. Try again later.",
   "paywallFeatureFormCheck": "Real-time form feedback on your key lifts.",
-  "paywallFeatureCoach": "Unlimited questions to your AI coach.",
-  "paywallFeatureAdaptivePlan": "A plan that adapts to you every week.",
-  "paywallFeatureGeneral": "AI plans, coach, form check and offline video.",
+  "paywallFeatureCoach": "Unlimited questions, answered from your own plan and workouts.",
+  "paywallFeatureAdaptivePlan": "Weights and sets change every week, with the reason.",
+  "paywallFeatureGeneral": "A plan that adapts, unlimited coaching, form checks and monthly reports.",
   "formCheckBeta": "Beta",
   "formCheckBetaNote": "Form check is in beta: it can miss a rep or misjudge one.",
   "formCheckPrivacy": "The camera image stays on your phone and is never saved or sent.",
@@ -608,7 +595,7 @@
   "@settingsExportFailed": {
     "description": "Settings (T091)"
   },
-  "settingsRegeneratePlan": "Regenerate my plan",
+  "settingsRegeneratePlan": "Rebuild my plan",
   "@settingsRegeneratePlan": {
     "description": "Settings (T091)"
   },
@@ -616,7 +603,7 @@
   "@settingsRegeneratePlanBody": {
     "description": "Settings (T091)"
   },
-  "settingsRegenerateConfirm": "Regenerate",
+  "settingsRegenerateConfirm": "Rebuild",
   "@settingsRegenerateConfirm": {
     "description": "Settings (T091)"
   },
@@ -660,7 +647,7 @@
   "@profileEditSave": {
     "description": "Edit training profile from Settings (FR-046, T131)"
   },
-  "profileEditRegenerateBody": "Your answers are saved. Build a new plan from them now? Your current plan stays until you do.",
+  "profileEditRegenerateBody": "Your answers are saved. A new plan replaces this one. Your history stays.",
   "@profileEditRegenerateBody": {
     "description": "Edit training profile from Settings (FR-046, T131)"
   },
@@ -668,7 +655,7 @@
   "@profileEditNotNow": {
     "description": "Edit training profile from Settings (FR-046, T131)"
   },
-  "quizGoalTitle": "What is your main goal?",
+  "quizGoalTitle": "What are you here for?",
   "@quizGoalTitle": {
     "description": "T094 localization audit"
   },
@@ -688,31 +675,31 @@
   "@quizGoalGeneral": {
     "description": "T094 localization audit"
   },
-  "quizLevelTitle": "Your training level",
+  "quizLevelTitle": "How much have you lifted?",
   "@quizLevelTitle": {
     "description": "T094 localization audit"
   },
-  "quizLevelBeginner": "Beginner",
+  "quizLevelBeginner": "Just starting",
   "@quizLevelBeginner": {
     "description": "T094 localization audit"
   },
-  "quizLevelIntermediate": "Intermediate",
+  "quizLevelIntermediate": "A few years in",
   "@quizLevelIntermediate": {
     "description": "T094 localization audit"
   },
-  "quizLevelAdvanced": "Advanced",
+  "quizLevelAdvanced": "Seasoned",
   "@quizLevelAdvanced": {
     "description": "T094 localization audit"
   },
-  "quizDaysTitle": "Days per week",
+  "quizDaysTitle": "Which days suit you?",
   "@quizDaysTitle": {
     "description": "T094 localization audit"
   },
-  "quizSessionTitle": "Session length",
+  "quizSessionTitle": "How long each time?",
   "@quizSessionTitle": {
     "description": "T094 localization audit"
   },
-  "quizEquipmentTitle": "Your equipment",
+  "quizEquipmentTitle": "What can you use?",
   "@quizEquipmentTitle": {
     "description": "T094 localization audit"
   },
@@ -720,7 +707,7 @@
   "@quizEquipmentBarbell": {
     "description": "T094 localization audit"
   },
-  "quizEquipmentDumbbell": "Dumbbells / kettlebells",
+  "quizEquipmentDumbbell": "Dumbbells",
   "@quizEquipmentDumbbell": {
     "description": "T094 localization audit"
   },
@@ -732,7 +719,7 @@
   "@quizEquipmentBodyweight": {
     "description": "T094 localization audit"
   },
-  "quizEquipmentBands": "Resistance bands",
+  "quizEquipmentBands": "Bands",
   "@quizEquipmentBands": {
     "description": "T094 localization audit"
   },
@@ -760,23 +747,23 @@
   "@quizEquipmentTrapBar": {
     "description": "Quiz/library equipment option: hexagonal trap bar."
   },
-  "quizEquipmentSuspension": "Suspension straps",
+  "quizEquipmentSuspension": "Suspension",
   "@quizEquipmentSuspension": {
     "description": "Quiz/library equipment option: suspension trainer straps."
   },
-  "quizEquipmentGym": "Gym",
+  "quizEquipmentGym": "I go to a full gym",
   "@quizEquipmentGym": {
     "description": "T152 equipment choices (FR-001)"
   },
-  "quizLimitationsTitle": "Any injuries or limitations?",
+  "quizLimitationsTitle": "Anything that hurts?",
   "@quizLimitationsTitle": {
     "description": "T094 localization audit"
   },
-  "quizLimitationsNote": "Anything else? (optional)",
+  "quizLimitationsNote": "Tell us more (optional)",
   "@quizLimitationsNote": {
     "description": "T094 localization audit"
   },
-  "quizStrengthTitle": "Strength check (optional)",
+  "quizStrengthTitle": "What have you lifted lately?",
   "@quizStrengthTitle": {
     "description": "T094 localization audit"
   },
@@ -792,11 +779,11 @@
   "@quizReps": {
     "description": "T094 localization audit"
   },
-  "quizLimitationsBody": "Optional. We will avoid exercises that stress these areas.",
+  "quizLimitationsBody": "Tap it and we leave out moves that stress it.",
   "@quizLimitationsBody": {
     "description": "T094 localization audit"
   },
-  "quizStrengthBody": "A recent weight (kg) you lifted and for how many reps. Leave empty if you don't know — we start conservatively.",
+  "quizStrengthBody": "Add any lift you know. Skip it and we start light.",
   "@quizStrengthBody": {
     "description": "T094 localization audit"
   },
@@ -922,8 +909,8 @@
   "@planGenCheckConnection": {
     "description": "T094 localization audit"
   },
-  "planGenAiDown": "AI is temporarily unavailable.",
-  "@planGenAiDown": {
+  "planGenFailed": "We couldn't create your plan.",
+  "@planGenFailed": {
     "description": "T094 localization audit"
   },
   "planGenTryLater": "Please try again in a moment.",
@@ -942,7 +929,7 @@
   "@authGoogle": {
     "description": "T094 localization audit"
   },
-  "authEmail": "Sign in with email",
+  "authEmail": "Continue with email",
   "@authEmail": {
     "description": "T094 localization audit"
   },
@@ -970,7 +957,7 @@
   "@programLibraryTitle": {
     "description": "Plan library (FR-047)"
   },
-  "programLibraryHeadline": "Pick a classic",
+  "programLibraryHeadline": "Find your next plan",
   "@programLibraryHeadline": {
     "description": "Plan library (FR-047)"
   },
@@ -1042,7 +1029,7 @@
   "@programStatLength": {
     "description": "Plan library (FR-047)"
   },
-  "programYourWeek": "YOUR WEEK",
+  "programYourWeek": "Your week",
   "@programYourWeek": {
     "description": "Plan library (FR-047)"
   },
@@ -1311,11 +1298,11 @@
   "@recoveryTitle": {
     "description": "Feed, friends, recovery, profile, support (FR-048–FR-054)"
   },
-  "recoveryNext": "NEXT WORKOUT",
+  "recoveryNext": "In your next workout",
   "@recoveryNext": {
     "description": "Feed, friends, recovery, profile, support (FR-048–FR-054)"
   },
-  "recoveryOther": "OTHER MUSCLES",
+  "recoveryOther": "Other muscles",
   "@recoveryOther": {
     "description": "Feed, friends, recovery, profile, support (FR-048–FR-054)"
   },
@@ -1387,7 +1374,7 @@
   "@profileBadges": {
     "description": "Feed, friends, recovery, profile, support (FR-048–FR-054)"
   },
-  "profileBadgesNone": "Finish your first workout to earn a badge.",
+  "profileBadgesNone": "Finish your first workout to reach a milestone.",
   "@profileBadgesNone": {
     "description": "Feed, friends, recovery, profile, support (FR-048–FR-054)"
   },
@@ -1443,7 +1430,7 @@
   "@supportHumanMessage": {
     "description": "Feed, friends, recovery, profile, support (FR-048–FR-054)"
   },
-  "supportWaiting": "A member of the Tekto team will reply here as soon as possible. You'll get a notification.",
+  "supportWaiting": "A member of the Tekto team will reply here as soon as possible.",
   "@supportWaiting": {
     "description": "Feed, friends, recovery, profile, support (FR-048–FR-054)"
   },
@@ -1459,11 +1446,15 @@
   "@supportError": {
     "description": "Feed, friends, recovery, profile, support (FR-048–FR-054)"
   },
-  "quizFocusTitle": "Focus muscles",
+  "quizFocusTitle": "Any muscles to focus on?",
   "@quizFocusTitle": {
     "description": "Feed, friends, recovery, profile, support (FR-048–FR-054)"
   },
-  "quizFocusBody": "Pick up to 2. Your coach gives them a little extra work each week, within safe limits for your level.",
+  "quizFocusBody": "Pick up to 3. Pro plans give them extra weekly work, within safe limits.",
+  "focusProNote": "Your focus muscles shape your plan with Pro.",
+  "@focusProNote": {
+    "description": "Non-blocking note under the focus-muscle picker for free users (FR-052)"
+  },
   "@quizFocusBody": {
     "description": "Feed, friends, recovery, profile, support (FR-048–FR-054)"
   },
@@ -1705,7 +1696,7 @@
       }
     }
   },
-  "quizFocusCount": "{n} / 2 selected",
+  "quizFocusCount": "Next, with {n} of 3",
   "@quizFocusCount": {
     "description": "Feed, friends, recovery, profile, support (FR-048–FR-054)",
     "placeholders": {
@@ -1725,5 +1716,2033 @@
   "shareOptInButton": "Share with friends",
   "@shareOptInButton": {
     "description": "Feed sharing opt-in (FR-049, Constitution II)"
-  }
+  },
+  "@welcomeTitle": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "@welcomeBody": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "welcomeHaveAccount": "I have an account",
+  "@welcomeHaveAccount": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "welcomeLanguage": "Language: English",
+  "@welcomeLanguage": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "authTitle": "Save your progress",
+  "@authTitle": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "authBody": "Sign in so your plan and workouts stay safe if you change phone.",
+  "@authBody": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "authCreateTitle": "Create your account",
+  "@authCreateTitle": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "authSignInTitle": "Welcome back",
+  "@authSignInTitle": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "authEmailLabel": "Email",
+  "@authEmailLabel": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "authPasswordLabel": "Password",
+  "@authPasswordLabel": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "authCreate": "Create account",
+  "@authCreate": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "authSignIn": "Sign in",
+  "@authSignIn": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "authHaveAccount": "I already have an account",
+  "@authHaveAccount": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "authNew": "New to Tekto? Create an account",
+  "@authNew": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "authPasswordRule": "Use at least 8 characters.",
+  "@authPasswordRule": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "authPasswordShort": "Use at least 8 characters. You have {n}.",
+  "@authPasswordShort": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "authAppleFailed": "Apple sign-in failed. Try again.",
+  "@authAppleFailed": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "authGoogleFailed": "Google sign-in failed. Try again.",
+  "@authGoogleFailed": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "authCreateFailed": "We could not create the account. Check the email and password, then try again.",
+  "@authCreateFailed": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "authInvalid": "That email or password is not right.",
+  "@authInvalid": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "@healthDisclaimerAcknowledge": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "quizProgress": "Question {n} of {total}",
+  "@quizProgress": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "n": {},
+      "total": {}
+    }
+  },
+  "quizGoalBody": "It decides your sets, reps and rest.",
+  "@quizGoalBody": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "quizLevelBody": "It sets your starting weights.",
+  "@quizLevelBody": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "quizLevelBeginnerSub": "Less than a year of steady training",
+  "@quizLevelBeginnerSub": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "quizLevelIntermediateSub": "1 to 3 years of steady training",
+  "@quizLevelIntermediateSub": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "quizLevelAdvancedSub": "More than 3 years, comfortable with big lifts",
+  "@quizLevelAdvancedSub": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "quizDaysBody": "Tap the days to load your week.",
+  "@quizDaysBody": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "quizDaysCount": "{n, plural, =1{day a week} other{days a week}}",
+  "@quizDaysCount": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "quizDaysFull": "Keep one day free. Muscle grows on the day off, so six is the most.",
+  "@quizDaysFull": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "quizDaysPro": "{n} days needs Pro. Free plans use up to 4 of them.",
+  "@quizDaysPro": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "quizDaysRow": "Three in a row is fine. We will train different muscles each day.",
+  "@quizDaysRow": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "quizDaysOne": "One day counts. We will train your whole body.",
+  "@quizDaysOne": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "quizDaysGood": "A good rhythm: enough work to progress, enough rest to recover.",
+  "@quizDaysGood": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "quizMinutes": "{n} min",
+  "@quizMinutes": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "quizEquipmentBody": "Bodyweight is always included.",
+  "@quizEquipmentBody": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "quizEquipmentGymSub": "Select everything",
+  "@quizEquipmentGymSub": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "quizLimitationsNothing": "Nothing",
+  "@quizLimitationsNothing": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "quizStrengthNone": "No problem. We will find your weights together in week one.",
+  "@quizStrengthNone": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "quizAddLift": "Add a lift",
+  "@quizAddLift": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "quizAddLiftBody": "Any exercise with a weight",
+  "@quizAddLiftBody": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "quizRemoveLift": "Remove {name}",
+  "@quizRemoveLift": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "quizLiftWeight": "{name}, weight",
+  "@quizLiftWeight": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "quizLiftReps": "{name}, reps",
+  "@quizLiftReps": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "quizLiftsUnavailable": "The exercise list needs a connection. You can add lifts later in Training preferences.",
+  "@quizLiftsUnavailable": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "@generatingPlanTitle": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "@generatingPlanSubtitle": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "buildStepRead": "Reading your answers",
+  "@buildStepRead": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "buildStepFit": "{n, plural, =1{Fitting 1 day} other{Fitting {n} days}} of {min} minutes",
+  "@buildStepFit": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "min": {}
+    }
+  },
+  "buildStepSafe": "Checking every exercise is safe for you",
+  "@buildStepSafe": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "buildStepWeights": "Setting your first weights",
+  "@buildStepWeights": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "planGenAnswersKept": "Your answers are saved. Check your connection and try again.",
+  "@planGenAnswersKept": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "planReadyTitle": "Your plan is ready",
+  "@planReadyTitle": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "planReadyMeta": "{weeks} weeks, {n, plural, =1{1 day} other{{n} days}} a week, {min} min",
+  "@planReadyMeta": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "weeks": {},
+      "n": {
+        "type": "int"
+      },
+      "min": {}
+    }
+  },
+  "planTargetsTitle": "Where it takes you",
+  "@planTargetsTitle": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "planTargetNow": "{weight} {unit} now",
+  "@planTargetNow": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "weight": {},
+      "unit": {}
+    }
+  },
+  "planTargetRange": "{low} to {high} {unit}",
+  "@planTargetRange": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "low": {},
+      "high": {},
+      "unit": {}
+    }
+  },
+  "planTargetNote": "Estimated one-rep max in week {week}, from your answers. An estimate, not a promise.",
+  "@planTargetNote": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "week": {}
+    }
+  },
+  "planTargetNone": "We set your targets after week one, from what you lift.",
+  "@planTargetNone": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "planPhasesTitle": "Your {n} weeks",
+  "@planPhasesTitle": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "phaseFind": "Find your weights",
+  "@phaseFind": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "phaseBuild": "Build: more sets",
+  "@phaseBuild": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "phasePush": "Push: heavier sets",
+  "@phasePush": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "phaseDeload": "Lighter week, then retest",
+  "@phaseDeload": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "phaseWeeks": "Weeks {from} to {to}",
+  "@phaseWeeks": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "from": {},
+      "to": {}
+    }
+  },
+  "phaseWeek": "Week {n}",
+  "@phaseWeek": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "planFirstWeek": "Your first week",
+  "@planFirstWeek": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "planThisWeek": "This week",
+  "@planThisWeek": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "planWhyLink": "Why each exercise is here",
+  "@planWhyLink": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "planWhyBody": "Chosen from your goal, your equipment and what to avoid for you.",
+  "@planWhyBody": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "planWhyMissing": "Choose “Rebuild my plan” in Settings to see the reasons.",
+  "@planWhyMissing": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "planAskCoach": "Ask about my plan",
+  "@planAskCoach": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "planDayAbout": "{day}, about {min} min",
+  "@planDayAbout": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "day": {},
+      "min": {}
+    }
+  },
+  "planDayDone": "{day}. Done",
+  "@planDayDone": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "day": {}
+    }
+  },
+  "planTodayAbout": "Today, about {min} min",
+  "@planTodayAbout": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "min": {}
+    }
+  },
+  "planNextPhase": "{now}. From week {week}: {next}",
+  "@planNextPhase": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "now": {},
+      "week": {},
+      "next": {}
+    }
+  },
+  "trainingDaysAdjusted": "We moved some sessions to nearby days, so your muscles can recover.",
+  "@trainingDaysAdjusted": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "weekBarLabel": "{n, plural, =1{1 training day} other{{n} training days}}, {done} done",
+  "@weekBarLabel": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "done": {}
+    }
+  },
+  "@trialTitle": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "@trialSubtitle": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "@trialStart": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "@trialOfferCta": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "@paywallTrialCta": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "@trialSkip": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "trialHow": "How it works",
+  "@trialHow": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "trialToday": "Today",
+  "@trialToday": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "trialTodayBody": "Pro opens. You pay nothing.",
+  "@trialTodayBody": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "trialBefore": "Any day before day 14",
+  "@trialBefore": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "trialBeforeBody": "Cancel in Settings and you are not charged.",
+  "@trialBeforeBody": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "trialDay14": "Day 14",
+  "@trialDay14": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "trialDay14Body": "{price}, unless you cancelled.",
+  "@trialDay14Body": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "price": {}
+    }
+  },
+  "trialAdds": "What Pro adds",
+  "@trialAdds": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "proAdapt": "Your plan changes with your results",
+  "@proAdapt": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "proAdaptSub": "Every week, with the reason",
+  "@proAdaptSub": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "proForm": "Form check on every set",
+  "@proForm": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "proCoach": "Ask your coach anything",
+  "@proCoach": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "proReport": "A training report each month",
+  "@proReport": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "proOffline": "Videos that work offline",
+  "@proOffline": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "priceYearly": "Yearly, {price}",
+  "@priceYearly": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "price": {}
+    }
+  },
+  "priceMonthly": "Monthly, {price}",
+  "@priceMonthly": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "price": {}
+    }
+  },
+  "priceYearlySub": "Billed once a year",
+  "@priceYearlySub": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "priceMonthlySub": "Billed every month",
+  "@priceMonthlySub": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "priceAfterTrial": "14 days free, then {price} a year. Cancel anytime.",
+  "@priceAfterTrial": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "price": {}
+    }
+  },
+  "priceAfterTrialMonth": "14 days free, then {price} a month. Cancel anytime.",
+  "@priceAfterTrialMonth": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "price": {}
+    }
+  },
+  "trainingTitle": "Training",
+  "@trainingTitle": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "trainingPlan": "Plan",
+  "@trainingPlan": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "trainingGoal": "Goal",
+  "@trainingGoal": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "trainingLevel": "Level",
+  "@trainingLevel": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "trainingDays": "Days",
+  "@trainingDays": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "trainingTime": "Time per session",
+  "@trainingTime": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "trainingEquipment": "Equipment",
+  "@trainingEquipment": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "trainingEquipmentCount": "{n, plural, =0{Bodyweight} =1{1 selected} other{{n} selected}}",
+  "@trainingEquipmentCount": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "trainingFocus": "Focus muscles",
+  "@trainingFocus": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "trainingBody": "Your body",
+  "@trainingBody": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "trainingCareful": "Careful with",
+  "@trainingCareful": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "trainingLifts": "Known lifts",
+  "@trainingLifts": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "trainingLiftsCount": "{n, plural, =0{None} =1{1 lift} other{{n} lifts}}",
+  "@trainingLiftsCount": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "trainingNone": "None",
+  "@trainingNone": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "trainingNote": "Your current plan stays until you choose to rebuild it.",
+  "@trainingNote": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "closeLabel": "Close",
+  "@closeLabel": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "paywallFormTitle": "Check your form on every set",
+  "@paywallFormTitle": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "paywallFormBody": "You have used your free check. This is what it found.",
+  "@paywallFormBody": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "paywallCoachTitle": "Ask your coach anything",
+  "@paywallCoachTitle": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "paywallAdaptTitle": "A plan that changes with you",
+  "@paywallAdaptTitle": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "paywallGeneralTitle": "Train with Tekto Pro",
+  "@paywallGeneralTitle": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "paywallYourLift": "{name}, {n, plural, =1{1 rep} other{{n} reps}}",
+  "@paywallYourLift": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "name": {},
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "paywallOutOf": "of 100",
+  "@paywallOutOf": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "paywallRepsLabel": "{n} reps counted, to review: {reps}",
+  "@paywallRepsLabel": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "n": {},
+      "reps": {}
+    }
+  },
+  "paywallAlso": "Pro also has",
+  "@paywallAlso": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "@paywallFeatureFormCheck": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "@paywallFeatureCoach": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "@paywallFeatureAdaptivePlan": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "@paywallFeatureGeneral": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "paywallTerms": "Terms",
+  "@paywallTerms": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "paywallPrivacy": "Privacy",
+  "@paywallPrivacy": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "homeSessionMeta": "{n, plural, =1{1 exercise} other{{n} exercises}}, about {min} min.",
+  "@homeSessionMeta": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "min": {}
+    }
+  },
+  "homeSessionCount": "{n, plural, =1{1 exercise} other{{n} exercises}}",
+  "@homeSessionCount": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "homeSeeExercises": "See the exercises",
+  "@homeSeeExercises": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "homeRestTitle": "Rest is where you grow",
+  "@homeRestTitle": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "homeDoneTitle": "Done for today",
+  "@homeDoneTitle": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "homeDoneBody": "{name} is finished. Rest well.",
+  "@homeDoneBody": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "homeNext": "Next",
+  "@homeNext": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "homeNextDay": "{day}, about {min} min",
+  "@homeNextDay": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "day": {},
+      "min": {}
+    }
+  },
+  "homeToGo": "{n, plural, =0{Week complete} =1{1 session to go} other{{n} sessions to go}}",
+  "@homeToGo": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "homeStreak": "{n, plural, =0{Start your streak} =1{1 week in a row} other{{n} weeks in a row}}",
+  "@homeStreak": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "homeReady": "Ready to train",
+  "@homeReady": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "homeReadyMuscles": "{names} ready",
+  "@homeReadyMuscles": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "names": {}
+    }
+  },
+  "homeRecovering": "{names} still recovering",
+  "@homeRecovering": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "names": {}
+    }
+  },
+  "homeRecoveryLocked": "Muscle recovery",
+  "@homeRecoveryLocked": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "homeRecoveryLockedSub": "See it with Pro",
+  "@homeRecoveryLockedSub": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "homeWeekLink": "Week {week} of {total}",
+  "@homeWeekLink": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "week": {},
+      "total": {}
+    }
+  },
+  "previewSwapHint": "Swap an exercise with the button on its right.",
+  "@previewSwapHint": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "previewToday": "Today",
+  "@previewToday": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "planWarmTitle": "My plan",
+  "@planWarmTitle": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "planOptions": "More",
+  "@planOptions": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "workoutOneOf": "{current} of {total}",
+  "@workoutOneOf": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "current": {},
+      "total": {}
+    }
+  },
+  "workoutSetAim": "Set {n} of {total}. Aim for {reps}",
+  "@workoutSetAim": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "n": {},
+      "total": {},
+      "reps": {}
+    }
+  },
+  "workoutLeftInTank": "{n, plural, =0{to your limit} =1{with 1 left in the tank} other{with {n} left in the tank}}",
+  "@workoutLeftInTank": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutLastTime": "Last time {weight} {unit} × {reps}.",
+  "@workoutLastTime": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "weight": {},
+      "unit": {},
+      "reps": {}
+    }
+  },
+  "workoutLastTimeReps": "Last time {reps} reps.",
+  "@workoutLastTimeReps": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "reps": {}
+    }
+  },
+  "workoutWhyHigher": "You were ready for more, so today is {weight} {unit}.",
+  "@workoutWhyHigher": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "weight": {},
+      "unit": {}
+    }
+  },
+  "workoutWhySame": "Same weight today. Add a rep if you can.",
+  "@workoutWhySame": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "workoutWhyLower": "Today is {weight} {unit}, so every rep stays clean.",
+  "@workoutWhyLower": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "weight": {},
+      "unit": {}
+    }
+  },
+  "workoutWhyLighter": "This is your lighter week, so today is {weight} {unit}.",
+  "@workoutWhyLighter": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "weight": {},
+      "unit": {}
+    }
+  },
+  "workoutLogSet": "Log set {n}",
+  "@workoutLogSet": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "workoutSetN": "Set {n}",
+  "@workoutSetN": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "workoutWeightLabel": "Weight",
+  "@workoutWeightLabel": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "workoutLessWeight": "{step} {unit} less",
+  "@workoutLessWeight": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "step": {},
+      "unit": {}
+    }
+  },
+  "workoutMoreWeight": "{step} {unit} more",
+  "@workoutMoreWeight": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "step": {},
+      "unit": {}
+    }
+  },
+  "workoutRepsWord": "{n, plural, =1{rep} other{reps}}",
+  "@workoutRepsWord": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutSwap": "Swap",
+  "@workoutSwap": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "workoutPlates": "Plates",
+  "@workoutPlates": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "workoutTechnique": "Technique",
+  "@workoutTechnique": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "@workoutNewPR": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "workoutRestLess": "15 s less",
+  "@workoutRestLess": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "workoutRestMore": "15 s more",
+  "@workoutRestMore": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "workoutEffortQuestion": "How hard was that set?",
+  "@workoutEffortQuestion": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "workoutEffortHint": "8 means two more reps were possible. Optional.",
+  "@workoutEffortHint": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "workoutEffortOther": "Other",
+  "@workoutEffortOther": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "workoutEffortValue": "Effort {n} out of 10",
+  "@workoutEffortValue": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "workoutNextUp": "Next",
+  "@workoutNextUp": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "workoutNextSet": "Set {n}: {weight} {unit} × {reps}",
+  "@workoutNextSet": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "n": {},
+      "weight": {},
+      "unit": {},
+      "reps": {}
+    }
+  },
+  "workoutLogged": "{weight} {unit} × {reps} logged",
+  "@workoutLogged": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "weight": {},
+      "unit": {},
+      "reps": {}
+    }
+  },
+  "workoutPraise": "Good set",
+  "@workoutPraise": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "workoutPraiseRecord": "New record",
+  "@workoutPraiseRecord": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "summaryTitleLine": "{name}, {min} min",
+  "@summaryTitleLine": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "name": {},
+      "min": {}
+    }
+  },
+  "summaryLifted": "{n, plural, =1{lifted in 1 set} other{lifted across {n} sets}}",
+  "@summaryLifted": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "summaryReps": "{n, plural, =1{1 set done} other{{n} sets done}}",
+  "@summaryReps": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "summaryRecordSub": "Estimated max {kg} {unit}",
+  "@summaryRecordSub": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "kg": {},
+      "unit": {}
+    }
+  },
+  "summaryOverall": "How was it overall?",
+  "@summaryOverall": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "summaryEasy": "Easy",
+  "@summaryEasy": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "summaryRight": "Right",
+  "@summaryRight": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "summaryHard": "Hard",
+  "@summaryHard": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "summaryTooHard": "Too hard",
+  "@summaryTooHard": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "summaryMostWork": "Most work",
+  "@summaryMostWork": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "summarySome": "Some",
+  "@summarySome": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "summaryNone": "None",
+  "@summaryNone": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "summaryMuscles": "Muscles worked",
+  "@summaryMuscles": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "summarySets": "{n, plural, =1{1 set} other{{n} sets}}",
+  "@summarySets": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "summaryWeek": "{done} of {total} sessions done this week",
+  "@summaryWeek": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "done": {},
+      "total": {}
+    }
+  },
+  "swapFor": "Swap {name}",
+  "@swapFor": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "swapSame": "Same muscles, and you have the equipment.",
+  "@swapSame": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "swapFree": "Free for everyone. Your plan stays valid.",
+  "@swapFree": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "swapOffline": "Connect to swap an exercise.",
+  "@swapOffline": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "@platesTitle": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "platesBarWeight": "{bar} bar",
+  "@platesBarWeight": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "bar": {}
+    }
+  },
+  "platesEach": "{n} each side",
+  "@platesEach": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "@platesEmptyBar": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "adaptHeadUp": "You got stronger",
+  "@adaptHeadUp": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "adaptHeadSame": "Steady week",
+  "@adaptHeadSame": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "adaptHeadDown": "A lighter step",
+  "@adaptHeadDown": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "adaptWeek": "Last week: {done} of {total} sessions.",
+  "@adaptWeek": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "done": {},
+      "total": {}
+    }
+  },
+  "adaptUp": "More",
+  "@adaptUp": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "adaptDown": "Less",
+  "@adaptDown": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "programCurrentAi": "Your plan now",
+  "@programCurrentAi": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "programFits": "Fits your week",
+  "@programFits": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "programMeta": "{days, plural, =1{1 day} other{{days} days}}, {level}",
+  "@programMeta": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "level": {}
+    }
+  },
+  "programFoot": "Ready-made plans come with Pro. Your coach sets the weights from your logs, and every plan passes the same safety check.",
+  "@programFoot": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "programNone": "No plan matches.",
+  "@programNone": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "videoPlay": "Play the video",
+  "@videoPlay": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "videoPause": "Pause the video",
+  "@videoPause": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "videoCaptionsOn": "Turn captions on",
+  "@videoCaptionsOn": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "videoCaptionsOff": "Turn captions off",
+  "@videoCaptionsOff": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "summaryRecordTitle": "{name}: new record",
+  "@summaryRecordTitle": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "progressLiftMax": "{name}, estimated max",
+  "@progressLiftMax": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "progressChangeLift": "Change lift",
+  "@progressChangeLift": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "progressUp": "Up {n} {unit} in {weeks, plural, =1{1 week} other{{weeks} weeks}}",
+  "@progressUp": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "n": {},
+      "unit": {},
+      "weeks": {
+        "type": "int"
+      }
+    }
+  },
+  "progressLevel": "Level over {weeks, plural, =1{1 week} other{{weeks} weeks}}",
+  "@progressLevel": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "weeks": {
+        "type": "int"
+      }
+    }
+  },
+  "progressDown": "Down {n} {unit} in {weeks, plural, =1{1 week} other{{weeks} weeks}}",
+  "@progressDown": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "n": {},
+      "unit": {},
+      "weeks": {
+        "type": "int"
+      }
+    }
+  },
+  "progressOnePoint": "One workout so far. The line starts with the next one.",
+  "@progressOnePoint": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "progressChartLabel": "Estimated max from {from} to {to} {unit}",
+  "@progressChartLabel": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "from": {},
+      "to": {},
+      "unit": {}
+    }
+  },
+  "progressToday": "Today",
+  "@progressToday": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "progressEmptyTitle": "Your progress starts here",
+  "@progressEmptyTitle": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "progressEmptyBody": "Finish a workout to see your strength and muscle balance.",
+  "@progressEmptyBody": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "progressSetsWeek": "Sets per muscle, this week",
+  "@progressSetsWeek": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "progressSetsWeekOf": "Sets per muscle, week of {date}",
+  "@progressSetsWeekOf": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "progressRecordsTitle": "Records",
+  "@progressRecordsTitle": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "progressMoreTitle": "More",
+  "@progressMoreTitle": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "progressRecovery": "Muscle recovery",
+  "@progressRecovery": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "progressHistory": "Workout history",
+  "@progressHistory": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "progressBodyWeight": "Body weight",
+  "@progressBodyWeight": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "progressHistoryLimit": "Free accounts see the last 4 weeks. Pro shows everything.",
+  "@progressHistoryLimit": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "progressAllRecords": "All records",
+  "@progressAllRecords": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "historyThisWeek": "This week",
+  "@historyThisWeek": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "historyLastWeek": "Last week",
+  "@historyLastWeek": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "historyWeekOf": "Week of {date}",
+  "@historyWeekOf": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "weightLast": "Last: {weight} on {date}",
+  "@weightLast": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "weight": {},
+      "date": {}
+    }
+  },
+  "weightPrivate": "Only you can see this.",
+  "@weightPrivate": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "weightLess": "0.1 {unit} less",
+  "@weightLess": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "unit": {}
+    }
+  },
+  "weightMore": "0.1 {unit} more",
+  "@weightMore": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "unit": {}
+    }
+  },
+  "weightEntries": "Entries",
+  "@weightEntries": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "reportRow": "{month} report",
+  "@reportRow": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "month": {}
+    }
+  },
+  "reportRowSub": "Strength, muscle balance and what comes next",
+  "@reportRowSub": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "reportRowPro": "See it with Pro",
+  "@reportRowPro": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "reportKicker": "Monthly report",
+  "@reportKicker": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "reportIntroPlanned": "You trained {done} of {planned} planned sessions.",
+  "@reportIntroPlanned": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "done": {},
+      "planned": {}
+    }
+  },
+  "reportIntro": "{n, plural, =1{You finished 1 session.} other{You finished {n} sessions.}}",
+  "@reportIntro": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "reportLiftsUp": "{n, plural, =0{} =1{One lift went up.} other{{n} lifts went up.}}",
+  "@reportLiftsUp": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "reportStrength": "Strength",
+  "@reportStrength": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "reportStrengthSub": "Estimated one-rep max, start and end of the month",
+  "@reportStrengthSub": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "reportStrengthNone": "Do a loaded exercise on two days of a month to see how it changes.",
+  "@reportStrengthNone": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "reportFromTo": "{from} to {to} {unit}",
+  "@reportFromTo": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "from": {},
+      "to": {},
+      "unit": {}
+    }
+  },
+  "reportLevel": "Level",
+  "@reportLevel": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "reportBalance": "Muscle balance",
+  "@reportBalance": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "reportBalanceSub": "Average sets a week. The band is your target, {min} to {max}.",
+  "@reportBalanceSub": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "min": {},
+      "max": {}
+    }
+  },
+  "reportUnder": "{name} under target.",
+  "@reportUnder": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "reportUnderBody": "You did {n} a week. Aim for at least {min}.",
+  "@reportUnderBody": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "n": {},
+      "min": {}
+    }
+  },
+  "reportNext": "For {month}",
+  "@reportNext": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "month": {}
+    }
+  },
+  "reportAddSets": "More sets for {name}",
+  "@reportAddSets": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "reportAddSetsBody": "Pick it as a focus muscle in Training preferences.",
+  "@reportAddSetsBody": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "reportKeepUp": "{name} keeps climbing",
+  "@reportKeepUp": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "reportKeepUpBody": "Weight goes up in small steps when every rep is done with some left.",
+  "@reportKeepUpBody": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "reportHold": "{name} stays at this weight",
+  "@reportHold": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "reportHoldBody": "Add a rep first, then the weight.",
+  "@reportHoldBody": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "reportShowUp": "Protect your training days",
+  "@reportShowUp": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "reportShowUpBody": "Fewer than three in four sessions were done. Fewer days may suit you better.",
+  "@reportShowUpBody": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "reportPdf": "Save as PDF",
+  "@reportPdf": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "reportNote": "Written from your logged workouts. It is a training summary, not a medical report.",
+  "@reportNote": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "reportNone": "Your first report comes after your first full month.",
+  "@reportNone": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "reportPdfFailed": "The PDF could not be made. Try again.",
+  "@reportPdfFailed": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "reportOther": "Other months",
+  "@reportOther": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "recoveryHeadReady": "Your muscles are ready",
+  "@recoveryHeadReady": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "recoveryHeadTired": "{names} still recovering",
+  "@recoveryHeadTired": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "names": {}
+    }
+  },
+  "recoveryStill": "Still recovering",
+  "@recoveryStill": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "friendsTabWorkouts": "Workouts",
+  "@friendsTabWorkouts": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "friendsTabRanking": "Ranking",
+  "@friendsTabRanking": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "friendsWeek": "This week",
+  "@friendsWeek": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "friendsScoreNote": "20 points a session, 1 a set, 10 a record. The small number is the change from last week.",
+  "@friendsScoreNote": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "friendsChange": "Change from last week: {n}",
+  "@friendsChange": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "friendsPostMeta": "{session}, {when}",
+  "@friendsPostMeta": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "session": {},
+      "when": {}
+    }
+  },
+  "friendsReactStrong": "Strong",
+  "@friendsReactStrong": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "friendsReactFire": "On fire",
+  "@friendsReactFire": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "friendsReactClap": "Well done",
+  "@friendsReactClap": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "friendsReactLabel": "{name}, {n}",
+  "@friendsReactLabel": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "name": {},
+      "n": {}
+    }
+  },
+  "friendsFindUser": "Or find a username",
+  "@friendsFindUser": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "friendsAcceptNote": "You become friends once both of you accept.",
+  "@friendsAcceptNote": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "friendsShareInvite": "Copy my invite link",
+  "@friendsShareInvite": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "friendsInviteBodyNew": "You become friends and see each other on the weekly ranking. Workouts are only shared if you turn that on.",
+  "@friendsInviteBodyNew": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "friendsNotNow": "Not now",
+  "@friendsNotNow": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "profileProTrial": "Pro trial until {date}",
+  "@profileProTrial": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "profileProActive": "Tekto Pro",
+  "@profileProActive": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "profileFreePlan": "Free plan",
+  "@profileFreePlan": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "profileStatWorkouts": "{n, plural, =1{workout} other{workouts}}",
+  "@profileStatWorkouts": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "profileStatWeeks": "{n, plural, =1{week in a row} other{weeks in a row}}",
+  "@profileStatWeeks": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "profileStatRecords": "{n, plural, =1{record} other{records}}",
+  "@profileStatRecords": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "profileHeatTitle": "Your training since {month}",
+  "@profileHeatTitle": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "month": {}
+    }
+  },
+  "profileHeatLabel": "{n, plural, =1{1 workout} other{{n} workouts}} since {month}. A stronger colour means more volume.",
+  "@profileHeatLabel": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "month": {}
+    }
+  },
+  "profileGoal": "Goal",
+  "@profileGoal": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "profileDays": "Days",
+  "@profileDays": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "profileDaysCount": "{n, plural, =1{1 day a week} other{{n} days a week}}",
+  "@profileDaysCount": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "profileCareful": "Careful with",
+  "@profileCareful": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "profileEditTraining": "Edit training preferences",
+  "@profileEditTraining": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "milestonesTitle": "Milestones",
+  "@milestonesTitle": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "milestonesHead": "{n, plural, =0{No milestones yet} =1{1 milestone reached} other{{n} milestones reached}}",
+  "@milestonesHead": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "milestonesNext": "Next: {name}",
+  "@milestonesNext": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "milestonesToGo": "{n} to go",
+  "@milestonesToGo": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "milestonesNotYet": "Not yet",
+  "@milestonesNotYet": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "milestoneUnitWorkouts": "{n, plural, =1{workout} other{workouts}}",
+  "@milestoneUnitWorkouts": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "milestoneUnitWeeks": "{n, plural, =1{week} other{weeks}}",
+  "@milestoneUnitWeeks": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "milestoneUnitFriends": "{n, plural, =1{friend} other{friends}}",
+  "@milestoneUnitFriends": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "milestoneUnitTonnes": "tonnes",
+  "@milestoneUnitTonnes": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "milestoneNew": "New",
+  "@milestoneNew": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "settingsFriends": "Friends",
+  "@settingsFriends": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "settingsPrivacy": "Privacy",
+  "@settingsPrivacy": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "settingsHealthNote": "Health note",
+  "@settingsHealthNote": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "settingsLogOut": "Log out",
+  "@settingsLogOut": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "settingsLogOutConfirm": "Your plan and workouts are kept for your next sign-in.",
+  "@settingsLogOutConfirm": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "settingsLogOutPending": "Connect to the internet first, so your last changes are saved.",
+  "@settingsLogOutPending": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "settingsHealthSyncShort": "Sync with Apple Health or Health Connect",
+  "@settingsHealthSyncShort": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "settingsLanguageName": "English",
+  "@settingsLanguageName": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "deleteHead": "This cannot be undone",
+  "@deleteHead": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "deleteIntro": "We delete these from our servers and this phone:",
+  "@deleteIntro": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "deleteWorkouts": "Your workouts and records",
+  "@deleteWorkouts": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "deletePlan": "Your plan and coach messages",
+  "@deletePlan": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "deleteFriends": "Friends and milestones",
+  "@deleteFriends": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "deleteStoreNote": "Pro is billed by the App Store or Google Play. Deleting your account does not cancel it: do that in Subscription first.",
+  "@deleteStoreNote": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "deleteButton": "Delete my account",
+  "@deleteButton": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "deleteKeep": "Keep my account",
+  "@deleteKeep": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "deleteExportFirst": "Export my data first",
+  "@deleteExportFirst": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "subTrialHead": "Your free trial",
+  "@subTrialHead": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "subDaysLeft": "{n, plural, =0{Ends today} =1{1 day left} other{{n} days left}}",
+  "@subDaysLeft": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "subProHead": "Tekto Pro is active",
+  "@subProHead": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "subFreeHead": "You use the free plan",
+  "@subFreeHead": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "subSeePro": "See Tekto Pro",
+  "@subSeePro": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "subEnds": "Ends",
+  "@subEnds": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "subRenews": "Renews",
+  "@subRenews": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "subManage": "Manage or cancel",
+  "@subManage": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "subLegal": "Legal",
+  "@subLegal": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "@formCheckPlacementTitle": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "@formCheckPlacementInstructions": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "formCheckTwoMetres": "2 metres",
+  "@formCheckTwoMetres": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "formCheckPlacementLabel": "Phone on the floor, two metres in front of you",
+  "@formCheckPlacementLabel": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "formCheckRepsShort": "{n, plural, =0{reps} =1{rep} other{reps}}",
+  "@formCheckRepsShort": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "formCheckFinishSet": "Finish set",
+  "@formCheckFinishSet": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "formCheckHeadGood": "Solid set",
+  "@formCheckHeadGood": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "formCheckHeadOk": "Good base",
+  "@formCheckHeadOk": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "formCheckHeadLow": "Something to work on",
+  "@formCheckHeadLow": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "formCheckOutOf": "out of 100",
+  "@formCheckOutOf": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "formCheckNextSet": "Next set",
+  "@formCheckNextSet": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "formCheckAgain": "Check another set",
+  "@formCheckAgain": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "libraryNav": "Library",
+  "@libraryNav": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "librarySearchCount": "Search {n} exercises",
+  "@librarySearchCount": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "librarySeeAll": "All {n}",
+  "@librarySeeAll": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "librarySeeAllLabel": "See all {name}, {n} exercises",
+  "@librarySeeAllLabel": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "name": {},
+      "n": {}
+    }
+  },
+  "libraryFilter": "Filter by muscle or equipment",
+  "@libraryFilter": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "libraryFilterTitle": "Filter",
+  "@libraryFilterTitle": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "libraryFilterClear": "Clear",
+  "@libraryFilterClear": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "libraryFilterShow": "{n, plural, =0{No exercises} =1{Show 1 exercise} other{Show {n} exercises}}",
+  "@libraryFilterShow": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryEmptyBody": "Try another word or remove a filter.",
+  "@libraryEmptyBody": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "libraryMuscles": "Muscles",
+  "@libraryMuscles": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "libraryAlso": "Also {names}",
+  "@libraryAlso": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "names": {}
+    }
+  },
+  "libraryCheckForm": "Check my form",
+  "@libraryCheckForm": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "libraryHowTo": "How to do it",
+  "@libraryHowTo": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "progressRecordSub": "{date}, estimated max {value}",
+  "@progressRecordSub": {
+    "description": "MVP tour, confirmed 2026-12-26",
+    "placeholders": {
+      "date": {},
+      "value": {}
+    }
+  },
+  "settingsLogOutAnyway": "Log out anyway",
+  "@settingsLogOutAnyway": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "coachStarterShorten": "Shorten my next workout",
+  "@coachStarterShorten": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "coachStarterWhy": "Explain my plan",
+  "@coachStarterWhy": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "coachStarterLighter": "Make this week lighter",
+  "@coachStarterLighter": {
+    "description": "MVP tour, confirmed 2026-12-26"
+  },
+  "effortNoneLeft": "No more reps were possible",
+  "@effortNoneLeft": {
+    "description": "Phone test fixes, 2026-12-28"
+  },
+  "effortLeft": "{n, plural, =1{1 more rep was possible} other{{n} more reps were possible}}",
+  "@effortLeft": {
+    "description": "Phone test fixes, 2026-12-28",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "effortEasy": "Easy, many reps left",
+  "@effortEasy": {
+    "description": "Phone test fixes, 2026-12-28"
+  },
+  "settingsHealthApple": "Sync with Apple Health",
+  "@settingsHealthApple": {
+    "description": "Phone test fixes, 2026-12-28"
+  },
+  "settingsHealthAndroid": "Sync with Health Connect",
+  "@settingsHealthAndroid": {
+    "description": "Phone test fixes, 2026-12-28"
+  },
+  "settingsHealthDenied": "Tekto can't write to your health app. Allow it in your phone's settings.",
+  "@settingsHealthDenied": {
+    "description": "Phone test fixes, 2026-12-28"
+  },
+  "settingsSaveFailed": "Couldn't save this. Check your connection and try again.",
+  "@settingsSaveFailed": {
+    "description": "Phone test fixes, 2026-12-28"
+  },
+  "testStoreNote": "Test purchase, nothing is charged.",
+  "@testStoreNote": {
+    "description": "Phone test fixes, 2026-12-28"
+  },
+  "authCheckEmail": "We sent a link to {email}. Open it to confirm your account, then sign in here.",
+  "@authCheckEmail": {
+    "description": "After sign-up when the server asks for email confirmation",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "planDayNumber": "Day {n}",
+  "@planDayNumber": {"description": "Session of the week in the day timeline", "placeholders": {"n": {"type": "int"}}},
+  "workoutVideoFull": "Show the whole video",
+  "@workoutVideoFull": {"description": "Live workout: hides the controls"},
+  "workoutVideoBack": "Back to the set",
+  "@workoutVideoBack": {"description": "Live workout: shows the controls again"},
+  "workoutPlates": "Plates",
+  "@workoutPlates": {"description": "Opens the plate calculator"},
+  "programMore": "More plans",
+  "@programMore": {"description": "Plan library section"},
+  "programStats": "{days, plural, =1{1 day} other{{days} days}} a week, {weeks} weeks",
+  "@programStats": {"description": "Plan card", "placeholders": {"days": {"type": "int"}, "weeks": {"type": "int"}}},
+  "homeMorning": "Good morning",
+  "@homeMorning": {"description": "Home hero"},
+  "homeAfternoon": "Good afternoon",
+  "@homeAfternoon": {"description": "Home hero"},
+  "homeEvening": "Good evening",
+  "@homeEvening": {"description": "Home hero"},
+  "homeHello": "{hello}, {name}",
+  "@homeHello": {"description": "Home hero", "placeholders": {"hello": {}, "name": {}}},
+  "homeRestDayOther": "No workout planned for this day.",
+  "@homeRestDayOther": {"description": "Home hero"},
+  "homeDayDone": "workout done",
+  "@homeDayDone": {"description": "Home hero"},
+  "homeDayWorkout": "workout planned",
+  "@homeDayWorkout": {"description": "Home hero"}
 }

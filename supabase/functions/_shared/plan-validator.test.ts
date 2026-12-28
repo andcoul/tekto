@@ -46,6 +46,17 @@ Deno.test('two consecutive days training the same muscle group are rejected', ()
   assertEquals(validatePlan(differentMuscles, p, LIBRARY, 'template').valid, true);
 });
 
+Deno.test('every week needs at least one rest day: 7 sessions are rejected, 6 pass (T208, FR-002a)', () => {
+  // Alternating chest and back days: no primary muscle on consecutive days, so only the weekly rule applies.
+  const day = (i: number) => (i % 2 === 0 ? [ex('bench-press', { sets: 2 })] : [ex('dumbbell-row', { sets: 2 })]);
+  const seven = plan([0, 1, 2, 3, 4, 5, 6].map(day), { days: [1, 2, 3, 4, 5, 6, 7] });
+  const result = validatePlan(seven, p, LIBRARY, 'template');
+  assertEquals(codes(result), ['REST_DAYS']);
+  assert(result.errors.some((e) => e.message.includes('no rest day')));
+  const six = plan([0, 1, 2, 3, 4, 5].map(day), { days: [1, 2, 3, 4, 5, 6] });
+  assertEquals(validatePlan(six, p, LIBRARY, 'template').valid, true);
+});
+
 Deno.test('sessions longer than session_length_min + 10 are rejected', () => {
   // Each exercise: 3 sets × (45 s work + 90 s rest) = 6.75 min. Limit for 15 min = 25 min.
   const short = profile({ session_length_min: 15 });

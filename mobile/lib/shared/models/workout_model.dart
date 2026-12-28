@@ -17,8 +17,7 @@ abstract class WorkoutLogModel with _$WorkoutLogModel {
     required DateTime createdAt,
   }) = _WorkoutLogModel;
 
-  factory WorkoutLogModel.fromJson(Map<String, dynamic> json) =>
-      _$WorkoutLogModelFromJson(json);
+  factory WorkoutLogModel.fromJson(Map<String, dynamic> json) => _$WorkoutLogModelFromJson(json);
 }
 
 @freezed
@@ -35,8 +34,7 @@ abstract class SetLogModel with _$SetLogModel {
     required DateTime loggedAt,
   }) = _SetLogModel;
 
-  factory SetLogModel.fromJson(Map<String, dynamic> json) =>
-      _$SetLogModelFromJson(json);
+  factory SetLogModel.fromJson(Map<String, dynamic> json) => _$SetLogModelFromJson(json);
 }
 
 @freezed
@@ -51,6 +49,5 @@ abstract class PersonalRecordModel with _$PersonalRecordModel {
     required DateTime achievedAt,
   }) = _PersonalRecordModel;
 
-  factory PersonalRecordModel.fromJson(Map<String, dynamic> json) =>
-      _$PersonalRecordModelFromJson(json);
+  factory PersonalRecordModel.fromJson(Map<String, dynamic> json) => _$PersonalRecordModelFromJson(json);
 }

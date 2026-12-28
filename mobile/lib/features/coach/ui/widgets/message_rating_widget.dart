@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tekto/core/l10n/gen/app_localizations.dart';
@@ -34,7 +35,8 @@ class _MessageRatingWidgetState extends ConsumerState<MessageRatingWidget> {
         label: _rated! ? l.coachRateHelpful : l.coachRateNotHelpful,
         child: Padding(
           padding: const EdgeInsets.only(top: 4),
-          child: Icon(_rated! ? Icons.thumb_up : Icons.thumb_down, size: 16, color: AppColors.mist),
+          child: Icon(_rated! ? CupertinoIcons.hand_thumbsup_fill : CupertinoIcons.hand_thumbsdown_fill,
+              size: 16, color: context.c.text2),
         ),
       );
     }
@@ -43,12 +45,12 @@ class _MessageRatingWidgetState extends ConsumerState<MessageRatingWidget> {
       mainAxisSize: MainAxisSize.min,
       children: [
         _RateButton(
-          icon: Icons.thumb_up_outlined,
+          icon: CupertinoIcons.hand_thumbsup,
           tooltip: l.coachRateHelpful,
           onPressed: () => _rate(thumbsUp: true),
         ),
         _RateButton(
-          icon: Icons.thumb_down_outlined,
+          icon: CupertinoIcons.hand_thumbsdown,
           tooltip: l.coachRateNotHelpful,
           onPressed: () => _rate(thumbsUp: false),
         ),
@@ -76,7 +78,7 @@ class _RateButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => IconButton(
         icon: Icon(icon, size: 18),
-        color: AppColors.mist,
+        color: context.c.text2,
         tooltip: tooltip,
         constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
         onPressed: onPressed,

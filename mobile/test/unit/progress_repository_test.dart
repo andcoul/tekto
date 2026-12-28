@@ -20,29 +20,73 @@ Future<void> seedHistory(AppDatabase db) async {
   await seedWorkoutFixture(db);
   await db.batch((b) {
     b.insertAll(db.workoutLogs, [
-      WorkoutLogsCompanion.insert(id: 'w-recent', userId: kUserId, sessionId: kSessionId,
-          startedAt: Value(kWednesday), finishedAt: Value(kWednesday.add(const Duration(minutes: 45)))),
-      WorkoutLogsCompanion.insert(id: 'w-old', userId: kUserId, sessionId: kSessionId,
-          startedAt: Value(DateTime(2026, 9, 30, 18)), finishedAt: Value(DateTime(2026, 9, 30, 19))),
+      WorkoutLogsCompanion.insert(
+          id: 'w-recent',
+          userId: kUserId,
+          sessionId: kSessionId,
+          startedAt: Value(kWednesday),
+          finishedAt: Value(kWednesday.add(const Duration(minutes: 45)))),
+      WorkoutLogsCompanion.insert(
+          id: 'w-old',
+          userId: kUserId,
+          sessionId: kSessionId,
+          startedAt: Value(DateTime(2026, 9, 30, 18)),
+          finishedAt: Value(DateTime(2026, 9, 30, 19))),
       // Unfinished workouts never appear in history.
       WorkoutLogsCompanion.insert(id: 'w-open', userId: kUserId, sessionId: kSessionId, startedAt: Value(kNow)),
     ]);
     b.insertAll(db.setLogs, [
-      SetLogsCompanion.insert(id: 's1', workoutLogId: 'w-recent', planExerciseId: 'pe-squat', setNumber: 1, weightKg: 20, reps: 10, loggedAt: Value(kWednesday)),
-      SetLogsCompanion.insert(id: 's2', workoutLogId: 'w-recent', planExerciseId: 'pe-squat', setNumber: 2, weightKg: 22, reps: 8, loggedAt: Value(kWednesday)),
-      SetLogsCompanion.insert(id: 's3', workoutLogId: 'w-recent', planExerciseId: 'pe-pushup', setNumber: 1, weightKg: 0, reps: 12, loggedAt: Value(kWednesday)),
-      SetLogsCompanion.insert(id: 's4', workoutLogId: 'w-old', planExerciseId: 'pe-squat', setNumber: 1, weightKg: 18, reps: 10, loggedAt: Value(DateTime(2026, 9, 30, 18))),
+      SetLogsCompanion.insert(
+          id: 's1',
+          workoutLogId: 'w-recent',
+          planExerciseId: 'pe-squat',
+          setNumber: 1,
+          weightKg: 20,
+          reps: 10,
+          loggedAt: Value(kWednesday)),
+      SetLogsCompanion.insert(
+          id: 's2',
+          workoutLogId: 'w-recent',
+          planExerciseId: 'pe-squat',
+          setNumber: 2,
+          weightKg: 22,
+          reps: 8,
+          loggedAt: Value(kWednesday)),
+      SetLogsCompanion.insert(
+          id: 's3',
+          workoutLogId: 'w-recent',
+          planExerciseId: 'pe-pushup',
+          setNumber: 1,
+          weightKg: 0,
+          reps: 12,
+          loggedAt: Value(kWednesday)),
+      SetLogsCompanion.insert(
+          id: 's4',
+          workoutLogId: 'w-old',
+          planExerciseId: 'pe-squat',
+          setNumber: 1,
+          weightKg: 18,
+          reps: 10,
+          loggedAt: Value(DateTime(2026, 9, 30, 18))),
     ]);
-    b.insert(db.personalRecords, PersonalRecordsCompanion.insert(
-        id: 'pr1', userId: kUserId, exerciseSlug: 'goblet-squat', bestWeightKg: 22, bestReps: 8, bestE1rm: 27.87,
-        achievedAt: Value(kWednesday)));
+    b.insert(
+        db.personalRecords,
+        PersonalRecordsCompanion.insert(
+            id: 'pr1',
+            userId: kUserId,
+            exerciseSlug: 'goblet-squat',
+            bestWeightKg: 22,
+            bestReps: 8,
+            bestE1rm: 27.87,
+            achievedAt: Value(kWednesday)));
   });
 }
 
 /// Fails on any network use: progress must work offline.
 class _OfflineApi implements TektoDioClient {
   @override
-  dynamic noSuchMethod(Invocation invocation) => throw StateError('network used while offline: ${invocation.memberName}');
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw StateError('network used while offline: ${invocation.memberName}');
 }
 
 void main() {
@@ -58,7 +102,7 @@ void main() {
   });
   tearDown(() async {
     queue.dispose();
-    await db.close();
+    await db.close().timeout(const Duration(seconds: 5), onTimeout: () {});
   });
 
   group('free user: last 4 weeks, no muscle balance', () {

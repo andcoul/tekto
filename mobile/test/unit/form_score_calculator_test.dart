@@ -141,8 +141,8 @@ void main() {
   });
 
   group('flaggedReps (FR-024)', () {
-    FormFrameResult frame(int rep, {List<String> cues = const [], double confidence = 0.9}) =>
-        FormFrameResult(activeCues: cues, repDetected: false, jointAngleSnapshot: const {}, confidence: confidence, repIndex: rep);
+    FormFrameResult frame(int rep, {List<String> cues = const [], double confidence = 0.9}) => FormFrameResult(
+        activeCues: cues, repDetected: false, jointAngleSnapshot: const {}, confidence: confidence, repIndex: rep);
 
     test('lists the 1-based reps that had at least one cue, in order', () {
       final frames = [
@@ -157,7 +157,11 @@ void main() {
     });
 
     test('a rep with several cue frames is listed once', () {
-      final frames = [frame(1, cues: ['knee_cave']), frame(1, cues: ['depth_too_shallow']), frame(2)];
+      final frames = [
+        frame(1, cues: ['knee_cave']),
+        frame(1, cues: ['depth_too_shallow']),
+        frame(2)
+      ];
       final summary = calculator.calculate(frames: frames, liftKey: 'squat', language: 'en', repCount: 2);
       expect(summary.flaggedReps, [1]);
     });

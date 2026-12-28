@@ -63,14 +63,34 @@ void main() {
     await db.batch((b) {
       b.insert(db.plans, PlansCompanion.insert(id: 'plan-1', userId: 'u-1', name: 'Plan', weeksTotal: 4));
       for (final (i, day) in [1, 3].indexed) {
-        b.insert(db.sessions, SessionsCompanion.insert(
-          id: 'w1-s$i', planId: 'plan-1', weekNumber: 1, dayOfWeek: day, nameEn: 'A', nameFr: 'A', muscleGroups: '[]'));
-        b.insert(db.workoutLogs, WorkoutLogsCompanion.insert(
-          id: 'wl-$i', userId: 'u-1', sessionId: 'w1-s$i',
-          finishedAt: Value(finished[i] ? DateTime(2026, 11, 4 + 2 * i, 19) : null)));
+        b.insert(
+            db.sessions,
+            SessionsCompanion.insert(
+                id: 'w1-s$i',
+                planId: 'plan-1',
+                weekNumber: 1,
+                dayOfWeek: day,
+                nameEn: 'A',
+                nameFr: 'A',
+                muscleGroups: '[]'));
+        b.insert(
+            db.workoutLogs,
+            WorkoutLogsCompanion.insert(
+                id: 'wl-$i',
+                userId: 'u-1',
+                sessionId: 'w1-s$i',
+                finishedAt: Value(finished[i] ? DateTime(2026, 11, 4 + 2 * i, 19) : null)));
       }
-      b.insert(db.sessions, SessionsCompanion.insert(
-          id: 'w2-s0', planId: 'plan-1', weekNumber: 2, dayOfWeek: 1, nameEn: 'A', nameFr: 'A', muscleGroups: '[]'));
+      b.insert(
+          db.sessions,
+          SessionsCompanion.insert(
+              id: 'w2-s0',
+              planId: 'plan-1',
+              weekNumber: 2,
+              dayOfWeek: 1,
+              nameEn: 'A',
+              nameFr: 'A',
+              muscleGroups: '[]'));
     });
   }
 

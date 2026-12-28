@@ -95,7 +95,9 @@ void main() {
         ..setLanguage('fr')
         ..setGoal('muscle')
         ..setLevel('intermediate')
-        ..setDaysPerWeek(6)
+        ..toggleDay(2)
+        ..toggleDay(4)
+        ..toggleDay(6)
         ..setSessionLength(45)
         ..toggleEquipment('dumbbell')
         ..toggleLimitation('knee')
@@ -105,11 +107,9 @@ void main() {
       await ctrl.submit();
 
       expect(api.saved, {
-        'goal': 'muscle', 'level': 'intermediate', 'days_per_week': 6, 'session_length_min': 45,
-        'equipment': [
-          'dumbbell',
-          'bodyweight'
-        ], // bodyweight is always added (FR-001)
+        'goal': 'muscle', 'level': 'intermediate', 'days_per_week': 6, 'training_days': [1, 2, 3, 4, 5, 6],
+        'session_length_min': 45,
+        'equipment': ['dumbbell', 'bodyweight'], // bodyweight is always added (FR-001)
         'focus_muscles': <String>[],
         'limitations': ['knee'], 'limitations_note': 'old ACL surgery',
         'language': 'fr', 'timezone': 'Europe/Paris', 'consent_at': '2026-11-10T09:00:00.000Z',
@@ -161,12 +161,12 @@ void main() {
     expect(find.byType(OnboardingQuizScreen), findsOneWidget);
   });
 
-  testWidgets('the quiz starts with language, pre-selected from the device locale', (tester) async {
+  testWidgets('the quiz takes its language from the app and starts with the goal', (tester) async {
     final c = ProviderContainer(overrides: [onboardingApiProvider.overrideWithValue(FakeApi())]);
     addTearDown(c.dispose);
     await tester.pumpWidget(app(c, initial: '/onboarding/quiz', locale: const Locale('fr')));
     await tester.pumpAndSettle();
-    expect(find.text('Choisissez votre langue'), findsOneWidget);
+    expect(find.text('Que cherchez-vous ?'), findsOneWidget);
     expect(c.read(onboardingControllerProvider).language, 'fr');
   });
 }

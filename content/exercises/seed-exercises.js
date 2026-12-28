@@ -65,7 +65,8 @@ async function main() {
 
   await ensureBucket();
   const rows = [];
-  for (const e of exercises) {
+  for (const { video_review: _review, ...e } of exercises) {
+    // video_review is content-pipeline metadata (T141), not a database column.
     rows.push({
       ...e,
       captions_en_url: await uploadCaption(e.captions_en_url),

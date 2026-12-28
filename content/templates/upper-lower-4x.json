@@ -26,8 +26,8 @@
     {
       "ref": "upper-a",
       "day_of_week": 1,
-      "name_en": "Upper A",
-      "name_fr": "Haut A",
+      "name_en": "Upper body, bench press first",
+      "name_fr": "Haut du corps, développé couché en premier",
       "exercises": [
         {
           "exercise_slug": "bench-press",
@@ -82,8 +82,8 @@
     {
       "ref": "lower-a",
       "day_of_week": 2,
-      "name_en": "Lower A",
-      "name_fr": "Bas A",
+      "name_en": "Lower body, squat first",
+      "name_fr": "Bas du corps, squat en premier",
       "exercises": [
         {
           "exercise_slug": "barbell-squat",
@@ -130,8 +130,8 @@
     {
       "ref": "upper-b",
       "day_of_week": 4,
-      "name_en": "Upper B",
-      "name_fr": "Haut B",
+      "name_en": "Upper body, shoulders first",
+      "name_fr": "Haut du corps, épaules en premier",
       "exercises": [
         {
           "exercise_slug": "overhead-press",
@@ -178,8 +178,8 @@
     {
       "ref": "lower-b",
       "day_of_week": 5,
-      "name_en": "Lower B",
-      "name_fr": "Bas B",
+      "name_en": "Lower body, deadlift first",
+      "name_fr": "Bas du corps, soulevé de terre en premier",
       "exercises": [
         {
           "exercise_slug": "deadlift",

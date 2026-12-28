@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:tekto/features/subscription/domain/entitlement_provider.dart';
 import 'package:tekto/core/di/providers.dart';
 import 'package:tekto/core/l10n/gen/app_localizations.dart';
 import 'package:tekto/features/onboarding/ui/onboarding_quiz_screen.dart';
@@ -42,7 +43,7 @@ void main() {
 
   tearDown(() async {
     queue.dispose();
-    await db.close();
+    await db.close().timeout(const Duration(seconds: 5), onTimeout: () {});
   });
 
   Future<void> seed() => db.into(db.users).insert(UsersCompanion.insert(
@@ -70,6 +71,7 @@ void main() {
       overrides: [
         appDatabaseProvider.overrideWithValue(db),
         currentUserIdProvider.overrideWithValue('u-1'),
+        entitlementProvider.overrideWith((ref) => Stream.value(EntitlementState.free)),
         settingsServiceProvider.overrideWithValue(SettingsService(
           db: db,
           queue: queue,
@@ -92,12 +94,19 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// Walks to the last step with "Next" and taps the final button.
-  Future<void> finish(WidgetTester tester) async {
-    for (var i = 0; i < 10 && find.text('Save').evaluate().isEmpty; i++) {
-      await tester.tap(find.text('Next'));
-      await tester.pumpAndSettle();
-    }
+  /// Opens one answer from the overview.
+  Future<void> open(WidgetTester tester, String row) async {
+    await tester.ensureVisible(find.text(row).first);
+    await tester.tap(find.text(row).first);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> done(WidgetTester tester) async {
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Done'));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> save(WidgetTester tester) async {
     await tester.tap(find.text('Save'));
     for (var i = 0; i < 5; i++) {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
@@ -111,21 +120,24 @@ void main() {
           if (r.tableName_ == 'users') jsonDecode(r.payload) as Map<String, dynamic>,
       ];
 
-  testWidgets('starts at the goal step (no language step), prefilled from the profile', (tester) async {
+  testWidgets('every answer is listed with its saved value, and there is no language row', (tester) async {
     await tester.runAsync(seed);
     await pump(tester);
-    expect(find.text('What is your main goal?'), findsOneWidget);
+    for (final value in ['Build muscle', 'Just starting', '45 min', '1 selected']) {
+      expect(find.text(value), findsOneWidget, reason: value);
+    }
     expect(find.text('English'), findsNothing);
-    expect(find.byIcon(Icons.check_circle), findsOneWidget, reason: 'the saved goal is selected');
   });
 
   testWidgets('saving updates the profile and queues it; regenerate is offered; cancel leaves the plan',
       (tester) async {
     await tester.runAsync(seed);
     await pump(tester);
+    await open(tester, 'Goal');
     await tester.tap(find.text('Get stronger'));
     await tester.pumpAndSettle();
-    await finish(tester);
+    await done(tester);
+    await save(tester);
 
     final user = (await tester.runAsync(() => db.select(db.users).getSingle()))!;
     expect(user.goal, 'strength');
@@ -138,7 +150,7 @@ void main() {
     expect(q.single.containsKey('language'), isFalse, reason: 'language has its own setting');
     expect(q.single.containsKey('consent_at'), isFalse, reason: 'editing limitations needs no new consent');
 
-    expect(find.text('Regenerate my plan'), findsWidgets);
+    expect(find.text('Rebuild my plan'), findsWidgets);
     await tester.tap(find.text('Not now'));
     await tester.pumpAndSettle();
     expect(api.regenerations, 0, reason: 'the current plan stays until the user confirms');
@@ -148,8 +160,8 @@ void main() {
   testWidgets('confirming regenerates the plan', (tester) async {
     await tester.runAsync(seed);
     await pump(tester);
-    await finish(tester);
-    await tester.tap(find.text('Regenerate'));
+    await save(tester);
+    await tester.tap(find.text('Rebuild'));
     for (var i = 0; i < 5; i++) {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
       await tester.pump();
@@ -159,32 +171,26 @@ void main() {
   });
 
   // T144 — equipment choices (FR-001, clarified 2026-11-20).
-  Future<void> toEquipmentStep(WidgetTester tester) async {
-    for (var i = 0; i < 10 && find.text('Your equipment').evaluate().isEmpty; i++) {
-      await tester.tap(find.text('Next'));
-      await tester.pumpAndSettle();
-    }
-  }
-
   const choices = [
-    'Barbell', 'Dumbbells / kettlebells', 'Cable', 'Machines', 'Resistance bands', 'Pull-up bar', 'Dip station',
-    'Bench', 'Smith machine', 'Trap bar', 'Suspension straps', //
+    'Barbell', 'Dumbbells', 'Cable', 'Machines', 'Bands', 'Pull-up bar', 'Dip station', 'Bench', //
+    'Smith machine', 'Trap bar', 'Suspension',
   ];
 
   testWidgets('the equipment step lists the eleven choices and a Gym shortcut, with no Bodyweight option',
       (tester) async {
     await tester.runAsync(seed);
     await pump(tester);
-    await toEquipmentStep(tester);
+    await open(tester, 'Equipment');
     for (final label in choices) {
       await tester.scrollUntilVisible(find.text(label), 100, scrollable: find.byType(Scrollable).last);
       expect(find.text(label), findsOneWidget, reason: label);
     }
     expect(find.text('Bodyweight'), findsNothing, reason: 'bodyweight is always included');
-    await tester.scrollUntilVisible(find.text('Gym'), -100, scrollable: find.byType(Scrollable).last);
-    await tester.tap(find.text('Gym'));
+    await tester.scrollUntilVisible(find.text('I go to a full gym'), -100, scrollable: find.byType(Scrollable).last);
+    await tester.tap(find.text('I go to a full gym'));
     await tester.pumpAndSettle();
-    await finish(tester);
+    await done(tester);
+    await save(tester);
     final user = (await tester.runAsync(() => db.select(db.users).getSingle()))!;
     expect(
       (jsonDecode(user.equipment) as List).toSet(),
@@ -198,10 +204,11 @@ void main() {
   testWidgets('a user with no equipment can continue and is saved as bodyweight only', (tester) async {
     await tester.runAsync(seed);
     await pump(tester);
-    await toEquipmentStep(tester);
-    await tester.tap(find.text('Dumbbells / kettlebells'));
+    await open(tester, 'Equipment');
+    await tester.tap(find.text('Dumbbells'));
     await tester.pumpAndSettle();
-    await finish(tester);
+    await done(tester);
+    await save(tester);
     final user = (await tester.runAsync(() => db.select(db.users).getSingle()))!;
     expect(jsonDecode(user.equipment), ['bodyweight']);
   });

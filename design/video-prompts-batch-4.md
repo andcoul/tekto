@@ -1,6 +1,7 @@
 # Tekto video prompt pack: batch 4
 
-Status: **14 of 23 delivered** (2026-11-20): 78, 81, 82, 83, 85, 86, 87, 88, 89, 90, 92, 93, 96, 97. Still to do: 80 (T-bar row: 7 failed tries, needs real footage) and 79, 84, 91, 94, 95, 98, 99, 100 (women-led). About 15 Flow credits left (resets Dec 17).
+> **Current work (2026-11-23):** clips still to make are in [`videos-to-generate.md`](videos-to-generate.md); clips to redo after the human review are in [`videos-to-fix.md`](videos-to-fix.md). This file is the history of batch 4: the prompts and what happened to each take. The **Now** column shows each clip's state after the human review of 2026-11-23.
+
 - [`video-prompts.md`](video-prompts.md) (batch 1) and [`video-prompts-batch-2.md`](video-prompts-batch-2.md) (batch 2) are done and frozen;
 - [`video-prompts-batch-3.md`](video-prompts-batch-3.md) (batch 3) is still to generate.
 
@@ -48,31 +49,31 @@ Batch 4 has 23 clips, numbered 78–100. They are the exercises gym members use 
 
 ## Tracker
 
-| # | File | Equipment | Lead | In library | Status |
+| # | File | Equipment | Lead | Now (11-23) | Status |
 |---|---|---|---|---|---|
-| 78 | `chest-decline-bench-press.mp4` | barbell | Black man | yes | Delivered (2026-11-19) with Veo 3.1 Fast from a start frame at the hardest point; sped to 6.8 s |
-| 79 | `chest-machine-chest-press.mp4` | machine | white woman | no | Redo — start frame made by editing a batch-3 woman photo (2026-11-19), but the Veo take failed: turned into a fly, not a press |
-| 80 | `back-t-bar-row.mp4` | machine | Black man | no | **Redo** (user review 2026-11-20): the chest-supported machine take was rejected as very bad; pulled. Seven Veo tries in total (5 landmine, 2 machine; the 2nd machine take split the lever and sent a second set of plates flying past his head). Needs real footage (T022) |
-| 81 | `back-back-extension.mp4` | bodyweight | Latina woman | yes | Delivered (2026-11-19): start frame made by EDITING an existing batch-3 photo of a woman (new women-led prompts were refused that day); Veo 3.1 Fast; sped to 6.8 s |
-| 82 | `shoulders-reverse-pec-deck.mp4` | machine | Black man | yes | Delivered early (2026-11-19) from the batch 3 pec deck clip, at the user's request; not the prompt below — coach check: he sits with his back to the pad rather than chest on the pad. Review 5 (2026-11-19): replaced with a proper reverse pec deck (Veo 3.1 Fast): facing the machine, chest on the pad, arms opening wide; sped to 6.8 s. Review 6 (2026-11-19): straight-behind symmetric take; both arms come forward and open to a T together. Review 7 (2026-11-19): starts with hands together in front and opens only to a T in line with the shoulders (no over-stretch); hands stay on the handles |
-| 83 | `shoulders-arnold-press.mp4` | dumbbell | South Asian man | yes | Delivered (2026-11-19) on redo: take 1 had no wrist rotation (plain shoulder press); redo from a palms-facing-in start frame (Nano Banana 2.1) rotates correctly; sped to 6.8 s |
-| 84 | `shoulders-upright-row.mp4` | barbell | Black woman | no | Redo — start frame made by editing a batch-3 woman photo (2026-11-19), but the Veo take failed: she squats and the bar tilts |
-| 85 | `arms-barbell-curl.mp4` | barbell | Black man | yes | Delivered (2026-11-19) with Veo 3.1 Fast from a start frame at the hardest point; sped to 6.8 s (front three-quarter view) |
-| 86 | `arms-preacher-curl.mp4` | barbell (EZ bar) | East Asian man | yes | Delivered (2026-11-19) with Veo 3.1 Fast from a start frame at the hardest point; sped to 6.8 s |
-| 87 | `arms-concentration-curl.mp4` | dumbbell | Black woman | yes | Delivered (2026-11-19): start frame made by EDITING an existing batch-3 photo of a woman (new women-led prompts were refused that day); Veo 3.1 Fast; sped to 6.8 s |
-| 88 | `arms-incline-db-curl.mp4` | dumbbell | Middle Eastern man | yes | Delivered (2026-11-19) with Veo 3.1 Fast from a start frame at the hardest point; sped to 6.8 s |
-| 89 | `arms-triceps-pushdown.mp4` | cable | Black man | **no — merged** | Removed from the library on 2026-11-21: same movement as the rope pushdown (only the handle differs), so it was a duplicate. Delivered (2026-11-19) on redo: take 1 moved only from thighs to belly; redo with explicit full range; sped to 6.8 s |
-| 90 | `arms-bench-dip.mp4` | bodyweight | white man | yes | Delivered (2026-11-19) with Veo 3.1 Fast from a start frame at the hardest point; sped to 6.8 s |
-| 91 | `arms-assisted-dip.mp4` | machine | Black woman | no | Redo — start frame made by editing a batch-3 woman photo (2026-11-19), but the Veo take failed: almost no movement |
-| 92 | `legs-seated-leg-curl.mp4` | machine | Latino man | yes | Delivered on redo (2026-11-20): new legs-straight start frame with the ankles on top of the roller; heels curl down and back under the seat; Veo 3.1 Fast; sped to 6.8 s |
-| 93 | `legs-hack-squat.mp4` | machine | Black man | yes | Delivered on redo (2026-11-20): new near-top start frame; the sled carriage now slides down and up the rails with him; Veo 3.1 Fast; sped to 6.8 s |
-| 94 | `legs-seated-calf-raise.mp4` | machine | East Asian woman | no | To do — edited start frame is weak (a bench, not a calf raise machine); not animated |
-| 95 | `glutes-hip-abduction.mp4` | machine | Black woman | no | Redo — start frame made by editing a batch-3 woman photo (2026-11-19), but the Veo take failed: knees barely move |
-| 96 | `glutes-cable-pull-through.mp4` | cable | white woman | yes | Delivered (2026-11-19): start frame made by EDITING an existing batch-3 photo of a woman (new women-led prompts were refused that day); Veo 3.1 Fast; sped to 6.8 s — coach check: hinge depth is moderate |
-| 97 | `core-crunch.mp4` | bodyweight | Black man | yes | Delivered on redo (2026-11-19): first take barely moved; second from a lying-flat start frame (edit) curls up and back; Veo; sped to 6.8 s |
-| 98 | `core-sit-up.mp4` | bodyweight | South Asian woman | no | Redo — start frame made by editing a batch-3 woman photo (2026-11-19), but the Veo take failed: small movement, never lies back |
-| 99 | `core-russian-twist.mp4` | dumbbell | Black woman | no | Redo — start frame made by editing a batch-3 woman photo (2026-11-19), but the Veo take failed: no rotation (mirror plan: one twist to the right, then mirrored) |
-| 100 | `core-mountain-climber.mp4` | bodyweight | Latina woman | no | Redo — start frame made by editing a batch-3 woman photo (2026-11-19), but the Veo take failed: the leg kicks out sideways |
+| 78 | `chest-decline-bench-press.mp4` | barbell | Black man | Passed | Delivered (2026-11-19) with Veo 3.1 Fast from a start frame at the hardest point; sped to 6.8 s |
+| 79 | `chest-machine-chest-press.mp4` | machine | Black woman | Needs fix → [to fix](videos-to-fix.md) | **Delivered (2026-11-23)**: side view of a plate-loaded machine, first push forward + reversed, 5.75 s; in the library as `machine-chest-press`. Earlier: Redo — start frame made by editing a batch-3 woman photo (2026-11-19), but the Veo take failed: turned into a fly, not a press |
+| 80 | `back-t-bar-row.mp4` | machine | Black man | Merged into the batch 6 landmine row | **Merged (2026-11-22)** into batch 6 `back-landmine-row.mp4` (T-bar / landmine row: the same movement). Not generated here any more. Earlier: **Redo** (user review 2026-11-20): the chest-supported machine take was rejected as very bad; pulled. Seven Veo tries in total (5 landmine, 2 machine; the 2nd machine take split the lever and sent a second set of plates flying past his head). Needs real footage (T022) |
+| 81 | `back-back-extension.mp4` | bodyweight | Latina woman | Passed | Delivered (2026-11-19): start frame made by EDITING an existing batch-3 photo of a woman (new women-led prompts were refused that day); Veo 3.1 Fast; sped to 6.8 s |
+| 82 | `shoulders-reverse-pec-deck.mp4` | machine | Black man | Passed | Delivered early (2026-11-19) from the batch 3 pec deck clip, at the user's request; not the prompt below — coach check: he sits with his back to the pad rather than chest on the pad. Review 5 (2026-11-19): replaced with a proper reverse pec deck (Veo 3.1 Fast): facing the machine, chest on the pad, arms opening wide; sped to 6.8 s. Review 6 (2026-11-19): straight-behind symmetric take; both arms come forward and open to a T together. Review 7 (2026-11-19): starts with hands together in front and opens only to a T in line with the shoulders (no over-stretch); hands stay on the handles |
+| 83 | `shoulders-arnold-press.mp4` | dumbbell | South Asian man | Needs fix → [to fix](videos-to-fix.md) | Delivered (2026-11-19) on redo: take 1 had no wrist rotation (plain shoulder press); redo from a palms-facing-in start frame (Nano Banana 2.1) rotates correctly; sped to 6.8 s |
+| 84 | `shoulders-upright-row.mp4` | barbell | Black woman | To generate → [to generate](videos-to-generate.md) | Redo — start frame made by editing a batch-3 woman photo (2026-11-19), but the Veo take failed: she squats and the bar tilts |
+| 85 | `arms-barbell-curl.mp4` | barbell | Black man | Passed | Delivered (2026-11-19) with Veo 3.1 Fast from a start frame at the hardest point; sped to 6.8 s (front three-quarter view) |
+| 86 | `arms-preacher-curl.mp4` | barbell (EZ bar) | East Asian man | Passed | Delivered (2026-11-19) with Veo 3.1 Fast from a start frame at the hardest point; sped to 6.8 s |
+| 87 | `arms-concentration-curl.mp4` | dumbbell | Black woman | Needs fix → [to fix](videos-to-fix.md) | Delivered (2026-11-19): start frame made by EDITING an existing batch-3 photo of a woman (new women-led prompts were refused that day); Veo 3.1 Fast; sped to 6.8 s |
+| 88 | `arms-incline-db-curl.mp4` | dumbbell | Middle Eastern man | Passed | Delivered (2026-11-19) with Veo 3.1 Fast from a start frame at the hardest point; sped to 6.8 s |
+| 89 | `arms-triceps-pushdown.mp4` | cable | Black man | Removed (duplicate of the rope pushdown) | Removed from the library on 2026-11-21: same movement as the rope pushdown (only the handle differs), so it was a duplicate. Delivered (2026-11-19) on redo: take 1 moved only from thighs to belly; redo with explicit full range; sped to 6.8 s |
+| 90 | `arms-bench-dip.mp4` | bodyweight | white man | Needs fix → [to fix](videos-to-fix.md) | Delivered (2026-11-19) with Veo 3.1 Fast from a start frame at the hardest point; sped to 6.8 s |
+| 91 | `arms-assisted-dip.mp4` | machine | Black woman | To generate → [to generate](videos-to-generate.md) | Redo — start frame made by editing a batch-3 woman photo (2026-11-19), but the Veo take failed: almost no movement |
+| 92 | `legs-seated-leg-curl.mp4` | machine | Latino man | Passed | Delivered on redo (2026-11-20): new legs-straight start frame with the ankles on top of the roller; heels curl down and back under the seat; Veo 3.1 Fast; sped to 6.8 s |
+| 93 | `legs-hack-squat.mp4` | machine | Black man | Needs fix → [to fix](videos-to-fix.md) | Delivered on redo (2026-11-20): new near-top start frame; the sled carriage now slides down and up the rails with him; Veo 3.1 Fast; sped to 6.8 s |
+| 94 | `legs-seated-calf-raise.mp4` | machine | East Asian woman | To generate → [to generate](videos-to-generate.md) | To do — edited start frame is weak (a bench, not a calf raise machine); not animated |
+| 95 | `glutes-hip-abduction.mp4` | machine | Black woman | To generate → [to generate](videos-to-generate.md) | Redo — start frame made by editing a batch-3 woman photo (2026-11-19), but the Veo take failed: knees barely move |
+| 96 | `glutes-cable-pull-through.mp4` | cable | white woman | Needs fix → [to fix](videos-to-fix.md) | Delivered (2026-11-19): start frame made by EDITING an existing batch-3 photo of a woman (new women-led prompts were refused that day); Veo 3.1 Fast; sped to 6.8 s — coach check: hinge depth is moderate |
+| 97 | `core-crunch.mp4` | bodyweight | Black man | Passed | Delivered on redo (2026-11-19): first take barely moved; second from a lying-flat start frame (edit) curls up and back; Veo; sped to 6.8 s |
+| 98 | `core-sit-up.mp4` | bodyweight | South Asian woman | Needs fix → [to fix](videos-to-fix.md) | **Delivered (2026-11-22)**: two-picture method, last clean rep looped; in the library as `sit-up`. Earlier: Redo — start frame made by editing a batch-3 woman photo (2026-11-19), but the Veo take failed: small movement, never lies back |
+| 99 | `core-russian-twist.mp4` | bodyweight | Black woman | Needs fix → [to fix](videos-to-fix.md) | **Delivered (2026-11-23)**: switched to bodyweight, hands clasped (Veo splits any dumbbell), mirrored end frame, 5.25 s; in the library as `russian-twist`. Earlier: Redo — start frame made by editing a batch-3 woman photo (2026-11-19), but the Veo take failed: no rotation (mirror plan: one twist to the right, then mirrored) |
+| 100 | `core-mountain-climber.mp4` | bodyweight | Latina woman | To generate → [to generate](videos-to-generate.md) | Redo — start frame made by editing a batch-3 woman photo (2026-11-19), but the Veo take failed: the leg kicks out sideways |
 
 No still photos are needed. The ingest makes `poster.jpg` and `thumb.jpg` from each clip, and those are the exercise's photos.
 
@@ -126,9 +127,6 @@ No still photos are needed. The ingest makes `poster.jpg` and `thumb.jpg` from e
 **83 · `shoulders-arnold-press.mp4`** (man, South Asian, 30s)
 > A South Asian man in his 30s sits on an upright bench holding two dumbbells in front of his shoulders, palms facing him, elbows in front of his body. Front view. As he presses the dumbbells overhead, he turns his wrists so his palms face forward at the top with arms straight. He lowers them back down, turning his palms back toward him, to the start in front of his shoulders. Two reps. Only his wrists and arms turn; his torso stays still and faces the camera.
 
-**84 · `shoulders-upright-row.mp4`** (Black woman, 20s)
-> A Black woman in her 20s stands tall holding a barbell in front of her thighs with an overhand grip, hands shoulder-width apart. Front three-quarter view. Leading with her elbows, she pulls the bar straight up along her body to just below chest height, elbows no higher than her shoulders, then lowers it slowly to her thighs. Two reps. The bar stays close to her body.
-
 ## Arms (85–91)
 
 **85 · `arms-barbell-curl.mp4`** (Black man, 30s)
@@ -149,9 +147,6 @@ No still photos are needed. The ingest makes `poster.jpg` and `thumb.jpg` from e
 **90 · `arms-bench-dip.mp4`** (man, white, 20s)
 > A white man in his 20s sits on the edge of a flat bench with his hands on the edge beside his hips, fingers forward, then moves his hips off the bench with his legs straight out in front and heels on the floor. Strict side view. Keeping his back close to the bench, he bends his elbows to lower his hips until his upper arms are level with the floor, then pushes back up to straight arms. Two reps.
 
-**91 · `arms-assisted-dip.mp4`** (Black woman, 40s)
-> A Black woman in her 40s kneels on the padded platform of a matte black assisted dip machine, gripping the two dip handles with straight arms, torso upright. Strict side view. She bends her elbows to lower her body until her upper arms are level with the floor, the platform moving down with her, then presses back up to straight arms. Two reps. Her elbows stay pointing back.
-
 ## Legs (92–94)
 
 **92 · `legs-seated-leg-curl.mp4`** (man, Latino, 30s)
@@ -160,13 +155,7 @@ No still photos are needed. The ingest makes `poster.jpg` and `thumb.jpg` from e
 **93 · `legs-hack-squat.mp4`** (Black man, 30s)
 > A strong Black man in his 30s stands in a matte black hack squat machine, his back flat against the angled back pad and his shoulders under the shoulder pads, feet shoulder-width on the foot plate. Strict side view. He squats down along the machine's angle until his thighs are level with the foot plate, then pushes back up without locking his knees. Two reps. His back stays on the pad.
 
-**94 · `legs-seated-calf-raise.mp4`** (woman, East Asian, 30s)
-> An East Asian woman in her 30s sits on a matte black seated calf raise machine, the knee pad resting on her lower thighs, the balls of her feet on the foot bar with her heels hanging off. Strict side view, close enough to see her ankles clearly. She lowers her heels below the bar, then rises as high as she can onto the balls of her feet, and lowers again. Two reps. Her knees stay at 90 degrees.
-
 ## Glutes (95–96)
-
-**95 · `glutes-hip-abduction.mp4`** (Black woman, 20s)
-> A Black woman in her 20s sits upright on a matte black hip abduction machine, back against the pad, the outside of her knees against the two leg pads, knees together. Front view, so both legs are visible. She pushes her knees out to the sides against the pads as wide as she can, holds, then lets them come back together slowly. Two reps. Her back stays against the pad.
 
 **96 · `glutes-cable-pull-through.mp4`** (woman, white, 30s)
 > A white woman in her 30s stands facing away from a cable tower, feet wider than her hips, holding a rope attached to the low pulley between her legs with both hands. Strict side view. With a flat back and soft knees, she hinges at the hips so the rope travels back between her legs, then drives her hips forward to stand tall, squeezing her glutes, the rope ending in front of her hips. Two reps. Her arms stay straight; the hips do the work.
@@ -181,13 +170,6 @@ No still photos are needed. The ingest makes `poster.jpg` and `thumb.jpg` from e
 
 **99 · `core-russian-twist.mp4`** (Black woman, 30s)
 > A Black woman in her 30s sits on a dark mat, knees bent and heels on the floor, leaning back to about 45 degrees with a straight back, holding one dumbbell with both hands in front of her chest. Front view, so both sides of her body are visible. She turns her shoulders and chest to her right, bringing the dumbbell beside her right hip, then turns back through the centre to her left hip, and returns to the centre. Two slow turns each side. Her hips and knees stay still; only her shoulders and chest turn.
-
-**100 · `core-mountain-climber.mp4`** (woman, Latina, 20s)
-> A Latina woman in her 20s holds a high plank on a dark mat, hands under her shoulders, body in one straight line. Strict side view at floor level. Slowly and with control, she brings her right knee forward under her chest, then returns it to the plank. Then she brings her left knee forward under her chest and returns it. One rep each side at a slow tempo. Her hips stay level with her shoulders.
-
-*Fallback for 100:* if the alternating legs fail after two tries, generate `core-plank-knee-tuck.mp4` instead, numbered 101, and mark 100 *Dropped*. It is the same plank, with one knee tucked under the chest and returned, using the same leg twice. Add it to the tracker and the name map.
-
----
 
 ## Totals
 

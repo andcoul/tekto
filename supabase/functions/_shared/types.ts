@@ -13,14 +13,16 @@ export type PlanSource = 'ai' | 'template' | 'template_fallback';
 export type LimitationTag =
   | 'knee' | 'lower_back' | 'shoulder' | 'wrist' | 'elbow' | 'hip' | 'ankle' | 'neck';
 export type StrengthLift = 'squat' | 'bench_press' | 'deadlift';
-/** Optional onboarding strength check; a lift is absent when the user answered "I don't know". */
-export type StrengthEstimates = Partial<Record<StrengthLift, { weight_kg: number; reps: number }>>;
+/** Optional known lifts (FR-056), keyed by exercise slug or by one of the original StrengthLift keys. */
+export type StrengthEstimates = Partial<Record<string, { weight_kg: number; reps: number }>>;
 
 export interface User {
   id: string;
   goal: TrainingGoal;
   level: TrainingLevel;
   days_per_week: number;
+  /** Exact weekdays, 1 = Monday (FR-055). */
+  training_days?: number[] | null;
   session_length_min: number;
   equipment: string[];
   limitations?: LimitationTag[];

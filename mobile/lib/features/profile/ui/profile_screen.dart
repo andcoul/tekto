@@ -1,18 +1,23 @@
-// Profile tab (FR-053): identity, friends / support / streak / weight cards, workout heatmap,
-// badges, then the user's details. Reads the device DB, so it works offline.
+// Profile tab and milestones (FR-053). Everything but friends is read from the device DB.
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../../core/di/providers.dart';
 import '../../../core/l10n/gen/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/models/muscle_groups.dart';
 import '../../../shared/utils/weight_units.dart';
+import '../../../shared/widgets/tek.dart';
+import '../../onboarding/ui/quiz_steps.dart';
+import '../../plan/domain/plan_provider.dart';
+import '../../progress/ui/body_weight_sheet.dart';
 import '../../recovery/data/local_training_history.dart';
 import '../../social/data/social_api.dart';
+import '../../social/ui/social_widgets.dart';
 import '../../subscription/domain/entitlement_provider.dart';
 import '../../workout/domain/workout_providers.dart';
 import '../domain/profile_stats.dart';
@@ -28,6 +33,10 @@ class ProfileData {
     required this.levels,
     required this.badges,
     required this.focus,
+    required this.stats,
+    this.goal,
+    this.trainingDays = const [],
+    this.limitations = const [],
   });
   final String name;
   final List<WorkoutDay> workouts;
@@ -38,21 +47,16 @@ class ProfileData {
   final Map<DateTime, int> levels;
   final List<BadgeDef> badges;
   final List<String> focus;
+  final BadgeStats stats;
+  final String? goal;
+  final List<int> trainingDays;
+  final List<String> limitations;
 }
-
-class ProfileYear extends Notifier<int> {
-  @override
-  int build() => DateTime.now().year;
-  void set(int year) => state = year;
-}
-
-final profileYearProvider = NotifierProvider<ProfileYear, int>(ProfileYear.new);
 
 final profileDataProvider = FutureProvider.autoDispose<ProfileData>((ref) async {
   final userId = ref.watch(currentUserIdProvider) ?? '';
   final h = ref.watch(localTrainingHistoryProvider);
   final now = ref.watch(clockProvider)();
-  final year = ref.watch(profileYearProvider);
   final user = await h.user(userId);
   final workouts = await h.finishedWorkouts(userId);
   final perWeek = user?.daysPerWeek ?? 3;
@@ -78,35 +82,57 @@ final profileDataProvider = FutureProvider.autoDispose<ProfileData>((ref) async 
     perWeek: perWeek,
     thisWeek: workouts.where((w) => !w.finishedAt.isBefore(weekStart)).length,
     weightKg: await h.latestBodyWeightKg(userId),
-    levels: heatmapLevels(workouts, year),
+    levels: {...heatmapLevels(workouts, now.year - 1), ...heatmapLevels(workouts, now.year)},
     badges: earnedBadges(stats),
     focus: user == null ? const [] : (jsonDecode(user.focusMuscles) as List).cast<String>(),
+    stats: stats,
+    goal: user?.goal,
+    trainingDays: (jsonDecode(user?.trainingDays ?? '[]') as List).cast<int>(),
+    limitations: (jsonDecode(user?.limitations ?? '[]') as List).cast<String>(),
   );
 });
+
+String _liftName(AppLocalizations l, String? lift) => switch (lift) {
+      'squat' => l.liftSquat,
+      'bench_press' => l.liftBenchPress,
+      'deadlift' => l.liftDeadlift,
+      'overhead_press' => l.liftOverheadPress,
+      'row' => l.liftRow,
+      _ => l.liftHipThrust,
+    };
 
 String badgeLabel(AppLocalizations l, BadgeDef b) => switch (b.kind) {
       BadgeKind.streak => l.badgeStreak(b.threshold.toInt()),
       BadgeKind.workouts => l.badgeWorkouts(b.threshold.toInt()),
-      BadgeKind.record => l.badgeRecord(switch (b.lift) {
-          'squat' => l.liftSquat.toLowerCase(),
-          'bench_press' => l.liftBenchPress.toLowerCase(),
-          'deadlift' => l.liftDeadlift.toLowerCase(),
-          'overhead_press' => l.liftOverheadPress.toLowerCase(),
-          'row' => l.liftRow.toLowerCase(),
-          _ => l.liftHipThrust.toLowerCase(),
-        }),
+      BadgeKind.record => l.badgeRecord(_liftName(l, b.lift).toLowerCase()),
       BadgeKind.friends => b.threshold == 1 ? l.badgeFirstFriend : l.badgeFriends(b.threshold.toInt()),
       BadgeKind.volume => l.badgeVolume((b.threshold / 1000).round()),
     };
 
-IconData badgeIcon(BadgeKind k) => switch (k) {
-      BadgeKind.streak => Icons.local_fire_department_outlined,
-      BadgeKind.workouts => Icons.fitness_center,
-      BadgeKind.record => Icons.emoji_events_outlined,
-      BadgeKind.friends => Icons.group_outlined,
-      BadgeKind.volume => Icons.auto_awesome,
-    };
+/// The badge as a medal: a number and what it counts.
+Medal badgeMedal(AppLocalizations l, BadgeDef b, BadgeStats stats, {double size = 96}) {
+  final n = b.threshold.toInt();
+  return Medal(
+    size: size,
+    record: b.kind == BadgeKind.record,
+    progress: badgeProgress(b, stats),
+    value: switch (b.kind) {
+      BadgeKind.record => l.milestoneNew,
+      BadgeKind.volume => '${n ~/ 1000}',
+      _ => '$n',
+    },
+    label: switch (b.kind) {
+      BadgeKind.streak => l.milestoneUnitWeeks(n),
+      BadgeKind.workouts => l.milestoneUnitWorkouts(n),
+      BadgeKind.friends => l.milestoneUnitFriends(n),
+      BadgeKind.volume => l.milestoneUnitTonnes,
+      BadgeKind.record => _liftName(l, b.lift).toLowerCase(),
+    },
+  );
+}
 
+/// Profile tab (FR-053): identity, three numbers, the training calendar, milestones, friends, the
+/// training answers and help. Reads the device DB, so it works offline.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
@@ -115,222 +141,124 @@ class ProfileScreen extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final lang = Localizations.localeOf(context).languageCode;
     final data = ref.watch(profileDataProvider).value;
-    final isPro = ref.watch(entitlementProvider).value?.isPro ?? false;
+    final entitlement = ref.watch(entitlementProvider).value;
     final unit = ref.watch(userPrefsProvider).value?.unit ?? 'kg';
     final friends = (ref.watch(leaderboardProvider).value?.length ?? 1) - 1;
-    final year = ref.watch(profileYearProvider);
+    final plan = ref.watch(activePlanProvider).value;
+    final now = ref.watch(clockProvider)();
+    if (data == null) return const Scaffold(body: Center(child: CircularProgressIndicator()));
+
+    final tier = switch (entitlement) {
+      EntitlementState(isTrial: true, periodEndsAt: final end?) =>
+        l.profileProTrial(DateFormat.MMMMd(lang).format(end)),
+      EntitlementState(isPro: true) => l.profileProActive,
+      _ => l.profileFreePlan,
+    };
+    final show = data.badges.reversed.take(3).toList();
+
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l.navProfile),
-        actions: [
-          IconButton(
-              tooltip: l.settingsTitle,
-              icon: const Icon(Icons.settings_outlined),
-              onPressed: () => context.push('/settings')),
-        ],
-      ),
-      body: data == null
-          ? const Center(child: CircularProgressIndicator())
-          : ListView(
-              padding: EdgeInsets.fromLTRB(
-                  AppSpacing.base, 0, AppSpacing.base, MediaQuery.paddingOf(context).bottom + AppSpacing.base),
-              children: [
-                Row(children: [
-                  CircleAvatar(
-                    radius: 28,
-                    backgroundColor: AppColors.deep,
-                    child: Text(data.name.isEmpty ? '·' : data.name.characters.first.toUpperCase(),
-                        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(data.name.isEmpty ? l.profileNoName : data.name,
-                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18)),
-                      Row(children: [
-                        Text(l.profileWorkouts(data.workouts.length), style: Theme.of(context).textTheme.bodySmall),
-                        if (isPro) ...[
-                          const SizedBox(width: 6),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                            decoration: BoxDecoration(color: AppColors.glacier, borderRadius: BorderRadius.circular(6)),
-                            child: const Text('PRO',
-                                style: TextStyle(fontFamily: AppFonts.mono, fontSize: 10, color: AppColors.ink)),
-                          ),
-                        ],
-                      ]),
-                    ]),
-                  ),
-                ]),
-                const SizedBox(height: AppSpacing.base),
-                GridView.count(
-                  crossAxisCount: 2,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  mainAxisSpacing: AppSpacing.sm,
-                  crossAxisSpacing: AppSpacing.sm,
-                  childAspectRatio: 1.45,
-                  children: [
-                    _HubCard(
-                        key: const ValueKey('hub-friends'),
-                        icon: Icons.group_outlined,
-                        title: l.profileFriends(friends),
-                        subtitle: l.profileFriendsSub,
-                        onTap: () => context.push('/friends')),
-                    _HubCard(
-                        key: const ValueKey('hub-support'),
-                        icon: Icons.support_agent_outlined,
-                        title: l.supportTitle,
-                        subtitle: l.profileSupportSub,
-                        onTap: () => context.push('/support')),
-                    _HubCard(
-                        icon: Icons.local_fire_department_outlined,
-                        title: l.profileStreak(data.streak),
-                        subtitle: l.profileStreakSub(data.thisWeek, data.perWeek)),
-                    _HubCard(
-                        icon: Icons.monitor_weight_outlined,
-                        title: data.weightKg == null ? '—' : '${formatWeight(kgToUnit(data.weightKg!, unit))} $unit',
-                        subtitle: l.profileMeasurements,
-                        onTap: () => context.push('/progress')),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.base),
-                _HeatmapCard(
-                    levels: data.levels,
-                    year: year,
-                    count: data.workouts.where((w) => w.finishedAt.year == year).length,
-                    onYear: (y) => ref.read(profileYearProvider.notifier).set(y)),
-                const SizedBox(height: AppSpacing.base),
-                _BadgesCard(earned: data.badges),
-                const SizedBox(height: AppSpacing.base),
-                Card(
-                  child: Column(children: [
-                    ListTile(
-                      title: Text(l.profileFocus),
-                      subtitle: Text(data.focus.isEmpty
-                          ? l.profileFocusNone
-                          : data.focus.map((g) => muscleGroupLabel(g, lang)).join(' · ')),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => context.push('/settings/profile'),
-                    ),
-                    ListTile(
-                      title: Text(l.profileTraining),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => context.push('/settings/profile'),
-                    ),
-                    ListTile(
-                      title: Text(l.planTitle),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => context.push('/plan'),
-                    ),
-                  ]),
-                ),
-              ],
-            ),
-    );
-  }
-}
-
-class _HubCard extends StatelessWidget {
-  const _HubCard({super.key, required this.icon, required this.title, required this.subtitle, this.onTap});
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) => Card(
-        margin: EdgeInsets.zero,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Icon(icon, color: AppColors.glacier),
-                const Spacer(),
-                if (onTap != null) const Icon(Icons.chevron_right, size: 18, color: AppColors.mist),
-              ]),
-              const Spacer(),
-              Text(title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15), maxLines: 1),
-              Text(subtitle, style: Theme.of(context).textTheme.bodySmall, maxLines: 2),
-            ]),
+      body: SafeArea(
+        child: ListView(padding: EdgeInsets.fromLTRB(20, 8, 20, MediaQuery.paddingOf(context).bottom + 24), children: [
+          Align(
+            alignment: Alignment.centerRight,
+            child: RoundButton(
+                icon: CupertinoIcons.gear, label: l.settingsTitle, onPressed: () => context.push('/settings')),
           ),
-        ),
-      );
-}
-
-const _heat = [Color(0xFF23262F), Color(0x599DB8FF), Color(0x999DB8FF), Color(0xD19DB8FF), Color(0xFFDCE6FF)];
-
-class _HeatmapCard extends StatelessWidget {
-  const _HeatmapCard({required this.levels, required this.year, required this.count, required this.onYear});
-  final Map<DateTime, int> levels;
-  final int year;
-  final int count;
-  final ValueChanged<int> onYear;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final now = DateTime.now();
-    final end = year == now.year ? DateTime(now.year, now.month, now.day) : DateTime(year, 12, 31);
-    // The last 22 weeks up to [end], Monday-first columns.
-    final lastMonday = end.subtract(Duration(days: end.weekday - 1));
-    final first = lastMonday.subtract(const Duration(days: 7 * 21));
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.base),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Text(l.profileWorkouts(count), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
-            const Spacer(),
-            PopupMenuButton<int>(
-              initialValue: year,
-              onSelected: onYear,
-              itemBuilder: (_) =>
-                  [for (var y = now.year; y >= now.year - 3; y--) PopupMenuItem(value: y, child: Text('$y'))],
-              child: Chip(label: Text('$year')),
+            InitialsAvatar(name: data.name, size: 72),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Semantics(
+                    header: true,
+                    child: Text(data.name.isEmpty ? l.profileNoName : data.name, style: context.t.headlineMedium)),
+                Text(tier, style: context.t.bodyMedium),
+              ]),
             ),
           ]),
-          const SizedBox(height: AppSpacing.sm),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            reverse: true,
+          const SizedBox(height: 20),
+          Panel(
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              for (var w = 0; w < 22; w++)
-                Padding(
-                  padding: const EdgeInsets.only(right: 3),
-                  child: Column(children: [
-                    for (var d = 0; d < 7; d++)
-                      Builder(builder: (_) {
-                        final day = first.add(Duration(days: w * 7 + d));
-                        final future = day.isAfter(end);
-                        return Container(
-                          width: 11,
-                          height: 11,
-                          margin: const EdgeInsets.only(bottom: 3),
-                          decoration: BoxDecoration(
-                            color: future ? Colors.transparent : _heat[levels[day] ?? 0],
-                            borderRadius: BorderRadius.circular(3),
-                          ),
-                        );
-                      }),
-                  ]),
-                ),
+              _Number(data.workouts.length, l.profileStatWorkouts(data.workouts.length)),
+              _Number(data.streak, l.profileStatWeeks(data.streak)),
+              _Number(data.stats.recordLifts.length, l.profileStatRecords(data.stats.recordLifts.length)),
             ]),
           ),
-          Row(children: [
-            Text(l.profileVolume, style: Theme.of(context).textTheme.bodySmall),
-            const Spacer(),
-            Text(l.profileLess, style: Theme.of(context).textTheme.bodySmall),
-            for (final c in _heat)
-              Container(
-                  width: 11,
-                  height: 11,
-                  margin: const EdgeInsets.symmetric(horizontal: 2),
-                  decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(3))),
-            Text(l.profileMore, style: Theme.of(context).textTheme.bodySmall),
+          const SizedBox(height: 16),
+          _Heatmap(levels: data.levels, workouts: data.workouts, now: now, lang: lang),
+          const SizedBox(height: 24),
+          SectionTitle(
+            l.milestonesTitle,
+            trailing: TextButton(
+              key: const ValueKey('open-milestones'),
+              onPressed: () => context.push('/milestones'),
+              child: Text(l.profileBadgesCount(data.badges.length, kBadges.length)),
+            ),
+          ),
+          const SizedBox(height: 8),
+          if (show.isEmpty)
+            Text(l.profileBadgesNone, style: context.t.bodyMedium)
+          else
+            Row(children: [
+              for (final b in show)
+                Expanded(child: Center(child: Semantics(label: badgeLabel(l, b), child: badgeMedal(l, b, data.stats)))),
+              for (var i = show.length; i < 3; i++) const Spacer(),
+            ]),
+          const SizedBox(height: 24),
+          TekGroup(children: [
+            TekRow(
+              key: const ValueKey('hub-friends'),
+              icon: CupertinoIcons.person_2,
+              title: l.friendsTitle,
+              value: friends > 0 ? '$friends' : null,
+              onTap: () => context.push('/friends'),
+            ),
+            TekRow(
+              icon: CupertinoIcons.calendar,
+              title: l.planTitle,
+              value: plan == null ? null : l.planWeekOf(plan.currentWeek, plan.weeksTotal),
+              onTap: () => context.push('/plan'),
+            ),
+            TekRow(
+              icon: CupertinoIcons.person_crop_circle,
+              title: l.progressBodyWeight,
+              value: data.weightKg == null ? null : '${formatWeight(kgToUnit(data.weightKg!, unit))} $unit',
+              onTap: () async {
+                await showBodyWeightSheet(context, ref);
+                ref.invalidate(profileDataProvider);
+              },
+            ),
+          ]),
+          const SizedBox(height: 24),
+          TekGroup(header: l.profileTraining, children: [
+            if (data.goal case final g?) TekRow(title: l.profileGoal, value: goalLabel(l, g)),
+            TekRow(
+              title: l.profileDays,
+              value: data.trainingDays.isEmpty
+                  ? l.profileDaysCount(data.perWeek)
+                  : data.trainingDays.map((d) => weekdayShort(l)[d - 1]).join(', '),
+            ),
+            TekRow(
+                title: l.profileFocus,
+                value: data.focus.isEmpty
+                    ? l.profileFocusNone
+                    : data.focus.map((g) => muscleGroupLabel(g, lang)).join(', ')),
+            if (data.limitations.isNotEmpty)
+              TekRow(title: l.profileCareful, value: data.limitations.map((t) => limitationLabel(l, t)).join(', ')),
+            TekRow(
+                key: const ValueKey('edit-training'),
+                title: l.profileEditTraining,
+                strong: true,
+                onTap: () => context.push('/settings/profile')),
+          ]),
+          const SizedBox(height: 24),
+          TekGroup(children: [
+            TekRow(
+              key: const ValueKey('hub-support'),
+              icon: CupertinoIcons.question_circle,
+              title: l.supportTitle,
+              onTap: () => context.push('/support'),
+            ),
           ]),
         ]),
       ),
@@ -338,84 +266,128 @@ class _HeatmapCard extends StatelessWidget {
   }
 }
 
-class _BadgesCard extends StatelessWidget {
-  const _BadgesCard({required this.earned});
-  final List<BadgeDef> earned;
+class _Number extends StatelessWidget {
+  const _Number(this.n, this.label);
+  final int n;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+        child: MergeSemantics(
+          child: Column(children: [
+            Text('$n', style: AppText.number(30, color: context.c.text)),
+            Text(label, textAlign: TextAlign.center, style: context.t.bodyMedium),
+          ]),
+        ),
+      );
+}
+
+/// The last 24 weeks, one column a week: a stronger colour means more volume.
+class _Heatmap extends StatelessWidget {
+  const _Heatmap({required this.levels, required this.workouts, required this.now, required this.lang});
+  final Map<DateTime, int> levels;
+  final List<WorkoutDay> workouts;
+  final DateTime now;
+  final String lang;
+
+  static const _weeks = 24;
 
   @override
   Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final show = earned.reversed.take(3).toList();
-    const colors = {
-      BadgeKind.streak: AppColors.glacier,
-      BadgeKind.workouts: Color(0xFFC9B6FF),
-      BadgeKind.record: AppColors.mint,
-      BadgeKind.friends: Color(0xFF8FD3FF),
-      BadgeKind.volume: AppColors.glacier,
-    };
-    return Card(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: () => showModalBottomSheet<void>(
-          context: context,
-          showDragHandle: true,
-          builder: (_) => GridView.count(
-            crossAxisCount: 4,
-            padding: const EdgeInsets.all(AppSpacing.base),
-            children: [
-              for (final b in kBadges)
-                Opacity(
-                  opacity: earned.contains(b) ? 1 : 0.3,
-                  child: Column(children: [
-                    Icon(badgeIcon(b.kind), color: colors[b.kind]),
-                    const SizedBox(height: 4),
-                    Text(badgeLabel(l, b),
-                        textAlign: TextAlign.center, style: const TextStyle(fontSize: 11), maxLines: 2),
-                  ]),
-                ),
-            ],
-          ),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.base),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              Text(l.profileBadges, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
-              const Spacer(),
-              Text(l.profileBadgesCount(earned.length, kBadges.length), style: Theme.of(context).textTheme.bodySmall),
-              const Icon(Icons.chevron_right, size: 18, color: AppColors.mist),
-            ]),
-            const SizedBox(height: AppSpacing.md),
-            if (show.isEmpty)
-              Text(l.profileBadgesNone, style: Theme.of(context).textTheme.bodySmall)
-            else
-              Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
-                for (final b in show)
-                  SizedBox(
-                    width: 96,
-                    child: Column(children: [
-                      Container(
-                        width: 60,
-                        height: 60,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: RadialGradient(
-                              center: const Alignment(-0.3, -0.4),
-                              colors: [colors[b.kind]!.withValues(alpha: 0.35), AppColors.mid]),
-                          border: Border.all(color: colors[b.kind]!.withValues(alpha: 0.55), width: 2),
+    final l = AppLocalizations.of(context), c = context.c;
+    final first = DateTime(now.year, now.month, now.day - (now.weekday - 1) - 7 * (_weeks - 1));
+    final month = DateFormat.MMMM(lang).format(first);
+    final count = workouts.where((w) => !w.finishedAt.isBefore(first)).length;
+    return Panel(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(l.profileHeatTitle(month), style: context.t.titleMedium),
+        const SizedBox(height: 12),
+        Semantics(
+          label: l.profileHeatLabel(count, month),
+          image: true,
+          child: Row(children: [
+            for (var w = 0; w < _weeks; w++)
+              Expanded(
+                child: Column(children: [
+                  for (var d = 0; d < 7; d++)
+                    AspectRatio(
+                      aspectRatio: 1,
+                      child: Padding(
+                        padding: const EdgeInsets.all(1.2),
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                              color: _color(c, DateTime(first.year, first.month, first.day + w * 7 + d)),
+                              borderRadius: BorderRadius.circular(3)),
                         ),
-                        child: Icon(badgeIcon(b.kind), color: colors[b.kind]),
                       ),
-                      const SizedBox(height: 6),
-                      Text(badgeLabel(l, b),
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
-                    ]),
-                  ),
-              ]),
+                    ),
+                ]),
+              ),
           ]),
         ),
-      ),
+      ]),
+    );
+  }
+
+  Color _color(TekColors c, DateTime day) {
+    if (day.isAfter(now)) return Colors.transparent;
+    return switch (levels[day] ?? 0) { 0 => c.fill, 1 => c.heat[0], 2 || 3 => c.heat[1], _ => c.heat[2] };
+  }
+}
+
+/// All 24 milestones (FR-053): reached ones first, then progress towards the rest.
+class MilestonesScreen extends ConsumerWidget {
+  const MilestonesScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final data = ref.watch(profileDataProvider).value;
+    if (data == null) {
+      return Scaffold(appBar: AppBar(), body: const Center(child: CircularProgressIndicator()));
+    }
+    final open = kBadges.where((b) => !data.badges.contains(b)).toList()
+      ..sort((a, b) => badgeProgress(b, data.stats).compareTo(badgeProgress(a, data.stats)));
+    final large = MediaQuery.textScalerOf(context).scale(16) > 22;
+    return Scaffold(
+      appBar: AppBar(leading: const TekBack(fallback: '/profile'), title: Text(l.milestonesTitle)),
+      body: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 32), children: [
+        Semantics(header: true, child: Text(l.milestonesHead(data.badges.length), style: context.t.headlineLarge)),
+        if (open.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Text(l.milestonesNext(badgeLabel(l, open.first)), style: context.t.bodyMedium),
+        ],
+        const SizedBox(height: 20),
+        LayoutBuilder(builder: (context, box) {
+          final columns = large ? 2 : 3;
+          return Wrap(runSpacing: 22, children: [
+            for (final b in [...data.badges.reversed, ...open])
+              SizedBox(
+                key: ValueKey('milestone-${b.id}'),
+                width: box.maxWidth / columns,
+                child: MergeSemantics(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: Column(children: [
+                      ExcludeSemantics(child: badgeMedal(l, b, data.stats)),
+                      const SizedBox(height: 8),
+                      Text(badgeLabel(l, b),
+                          textAlign: TextAlign.center, style: context.t.bodyMedium!.copyWith(color: context.c.text)),
+                      if (!data.badges.contains(b))
+                        Text(
+                            switch (badgeRemaining(b, data.stats)) {
+                              final n? => l.milestonesToGo(n),
+                              null => l.milestonesNotYet,
+                            },
+                            textAlign: TextAlign.center,
+                            style: context.t.bodySmall),
+                    ]),
+                  ),
+                ),
+              ),
+          ]);
+        }),
+      ]),
     );
   }
 }

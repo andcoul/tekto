@@ -20,7 +20,8 @@ import '../unit/progress_repository_test.dart' show kNow, seedHistory;
 
 class _OfflineApi implements TektoDioClient {
   @override
-  dynamic noSuchMethod(Invocation invocation) => throw StateError('network used while offline: ${invocation.memberName}');
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw StateError('network used while offline: ${invocation.memberName}');
 }
 
 void main() {
@@ -38,15 +39,17 @@ void main() {
 
   tearDown(() async {
     queue.dispose();
-    await db.close();
+    await db.close().timeout(const Duration(seconds: 5), onTimeout: () {});
   });
 
-  Future<void> pump(WidgetTester tester, {bool pro = false}) async {
+  Future<void> pump(WidgetTester tester, {bool pro = false, String initial = '/progress'}) async {
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
-    final router = GoRouter(initialLocation: '/progress', routes: [
+    final router = GoRouter(initialLocation: initial, routes: [
       GoRoute(path: '/progress', builder: (_, __) => const ProgressScreen()),
+      GoRoute(path: '/progress/history', builder: (_, __) => const HistoryScreen()),
+      GoRoute(path: '/progress/records', builder: (_, __) => const RecordsScreen()),
       GoRoute(path: '/paywall', builder: (_, __) => const Text('PAYWALL')),
     ]);
     await tester.pumpWidget(ProviderScope(
@@ -69,37 +72,35 @@ void main() {
 
   testWidgets('history: finished workouts with their volume; free users see the last 4 weeks', (tester) async {
     await setUpDb();
-    await pump(tester);
+    await pump(tester, initial: '/progress/history');
     expect(find.text('Full Body A'), findsOneWidget);
-    expect(find.text('376 kg'), findsOneWidget);
-    expect(find.text('Showing the last 4 weeks'), findsOneWidget);
+    expect(find.textContaining('376 kg'), findsOneWidget);
+    expect(find.text('Free accounts see the last 4 weeks. Pro shows everything.'), findsOneWidget);
     await unmount(tester);
   });
 
   testWidgets('Pro sees the full history', (tester) async {
     await setUpDb();
-    await pump(tester, pro: true);
+    await pump(tester, pro: true, initial: '/progress/history');
     expect(find.text('Full Body A'), findsNWidgets(2));
-    expect(find.text('Showing the last 4 weeks'), findsNothing);
+    expect(find.text('Free accounts see the last 4 weeks. Pro shows everything.'), findsNothing);
     await unmount(tester);
   });
 
   testWidgets('records: best weight × reps and e1RM per exercise', (tester) async {
     await setUpDb();
-    await pump(tester);
-    await openTab(tester, 'Records');
+    await pump(tester, initial: '/progress/records');
     expect(find.text('Goblet Squat'), findsOneWidget);
     expect(find.text('22 kg × 8'), findsOneWidget);
-    expect(find.text('e1RM 27.9 kg'), findsOneWidget);
+    expect(find.textContaining('27.9 kg'), findsOneWidget);
     await unmount(tester);
   });
 
   testWidgets('volume: weekly sets per muscle; free gets a non-blocking Pro card instead of balance', (tester) async {
     await setUpDb();
     await pump(tester);
-    await openTab(tester, 'Volume');
-    expect(find.text('Quadriceps'), findsOneWidget);
-    expect(find.text('2 sets'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Quads: 2 sets')), findsOneWidget);
+    await show(tester, 'Tekto Pro shows your full history and muscle balance.');
     expect(find.text('Tekto Pro shows your full history and muscle balance.'), findsOneWidget);
     expect(find.textContaining('Push '), findsNothing);
     expect(find.byType(Dialog), findsNothing);
@@ -109,8 +110,8 @@ void main() {
   testWidgets('volume: Pro sees push:pull muscle balance', (tester) async {
     await setUpDb();
     await pump(tester, pro: true);
-    await openTab(tester, 'Volume');
-    expect(find.text('Push 1 · Pull 0'), findsOneWidget);
+    await show(tester, 'Push 1, pull 0');
+    expect(find.text('Push 1, pull 0'), findsOneWidget);
     expect(find.text('Tekto Pro shows your full history and muscle balance.'), findsNothing);
     await unmount(tester);
   });
@@ -118,8 +119,8 @@ void main() {
   testWidgets('body weight: logged in the user unit, stored in kg', (tester) async {
     await setUpDb(unit: 'lb');
     await pump(tester);
-    await openTab(tester, 'Body weight');
-    await tester.tap(find.text('Log body weight'));
+    await show(tester, 'Body weight');
+    await tester.tap(find.byKey(const ValueKey('weight-row')));
     await settle(tester);
     await tester.enterText(find.byKey(const Key('body-weight-input')), '176');
     await tester.pump();
@@ -132,13 +133,9 @@ void main() {
   });
 }
 
-/// The tab bar scrolls; bring the tab into view first (the test font is wide).
-Future<void> openTab(WidgetTester tester, String label) async {
-  final tab = find.descendant(of: find.byType(TabBar), matching: find.text(label));
-  await tester.ensureVisible(tab);
+Future<void> show(WidgetTester tester, String text) async {
+  await tester.scrollUntilVisible(find.text(text), 200, scrollable: find.byType(Scrollable).first);
   await tester.pump();
-  await tester.tap(tab);
-  await settle(tester);
 }
 
 /// Lets Drift reads/writes finish on the real event loop, then rebuilds.

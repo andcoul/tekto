@@ -1,6 +1,6 @@
 # Tekto video prompt pack: batch 2
 
-Status: **done and frozen** (2026-11-18). 22 clips are delivered and in the library. The dead bug (42) was dropped after repeated failed tries and is replaced by `core-reverse-crunch.mp4` in [batch 3](video-prompts-batch-3.md). New clips go in batch 3, not here. Written 2026-11-18. Batch 1 is in [`video-prompts.md`](video-prompts.md); it is done and frozen.
+> **Current work (2026-11-23):** clips still to make are in [`videos-to-generate.md`](videos-to-generate.md); clips to redo after the human review are in [`videos-to-fix.md`](videos-to-fix.md). This file is the history of batch 2: the prompts and what happened to each take. The **Now** column shows each clip's state after the human review of 2026-11-23.
 
 ## Rules for whoever works on this file (person or agent)
 
@@ -27,31 +27,31 @@ Status: **done and frozen** (2026-11-18). 22 clips are delivered and in the libr
 
 ## Tracker
 
-| # | File | Lead | In library | Status |
+| # | File | Lead | Now (11-23) | Status |
 |---|---|---|---|---|
-| 01 | `chest-bench-press.mp4` (redo) | Black man | yes | Delivered |
-| 24 | `legs-front-squat.mp4` | Black woman | yes (`front-squat`) | Delivered |
-| 25 | `legs-deadlift.mp4` | Black man | yes (`deadlift`) | Delivered |
-| 26 | `legs-bulgarian-split-squat.mp4` | white woman | yes (`bulgarian-split-squat`) | Delivered |
-| 27 | `legs-leg-press.mp4` | Black man | yes (`leg-press`) | Delivered. Review 5 (2026-11-19): redone with Veo 3.1 Fast from a legs-extended start frame, better lit; knees to 90° then legs pushed straight; sped to 6.8 s |
-| 28 | `legs-calf-raise.mp4` | South Asian man | yes (`calf-raise`) | Delivered |
-| 29 | `legs-lying-leg-curl.mp4` | Black woman | yes (`lying-leg-curl`) | Delivered |
-| 30 | `legs-bodyweight-squat.mp4` | East Asian man | yes (`bodyweight-squat`) | Delivered |
-| 31 | `chest-db-bench-press.mp4` | Black woman | yes (`dumbbell-bench-press`) | Delivered |
-| 32 | `chest-cable-fly.mp4` | Latino man | yes (`cable-fly`) | Delivered |
-| 33 | `chest-dip.mp4` | Black man | yes (`chest-dip`) | Review 3 (2026-11-19, user remarks): redone from a bottom start frame; upper arms reach parallel |
-| 34 | `chest-incline-push-up.mp4` | Black woman | yes (`incline-push-up`) | Delivered |
-| 35 | `back-db-row.mp4` | Black woman | yes (`dumbbell-row`) | Delivered |
-| 36 | `back-seated-cable-row.mp4` | East Asian woman | yes (`seated-cable-row`) | Delivered |
-| 37 | `back-face-pull.mp4` | Black man | yes (`face-pull`) | Review 3 (2026-11-19, user remarks): redone standing about 1.5 m back so the cable stays taut; full arm extension |
-| 38 | `shoulders-db-shoulder-press.mp4` | Black man | yes (`dumbbell-shoulder-press`) | Delivered |
-| 39 | `shoulders-rear-delt-fly.mp4` | Middle Eastern woman | yes (`rear-delt-fly`) | Delivered (redo, Part C) |
-| 40 | `arms-hammer-curl.mp4` | Black woman | yes (`hammer-curl`) | Delivered (redo, Part C) |
-| 41 | `arms-overhead-triceps-extension.mp4` | white man | yes (`overhead-triceps-extension`) | Delivered |
-| 42 | `core-dead-bug.mp4` | Black woman | no | **Dropped**: 8 tries never got the opposite arm and leg right. Replaced by 46 `core-reverse-crunch.mp4` in batch 3. Takes archived in `design/models test videos/first-takes/`. |
-| 43 | `core-pallof-press.mp4` | Black man | yes (`pallof-press`) | Delivered |
-| 44 | `glutes-glute-bridge.mp4` | Latina woman | yes (`glute-bridge`) | Delivered (redo, Part C) |
-| 45 | `glutes-kettlebell-swing.mp4` | Black man | yes (`kettlebell-swing`) | Delivered |
+| 01 | `chest-bench-press.mp4` (redo) | Black man | Needs fix → [to fix](videos-to-fix.md) | Delivered |
+| 24 | `legs-front-squat.mp4` | Black woman | Needs fix → [to fix](videos-to-fix.md) | Delivered |
+| 25 | `legs-deadlift.mp4` | Black man | Passed | Delivered |
+| 26 | `legs-bulgarian-split-squat.mp4` | white woman | Passed | Delivered |
+| 27 | `legs-leg-press.mp4` | Black man | Passed | Delivered. Review 5 (2026-11-19): redone with Veo 3.1 Fast from a legs-extended start frame, better lit; knees to 90° then legs pushed straight; sped to 6.8 s |
+| 28 | `legs-calf-raise.mp4` | South Asian man | Needs fix → [to fix](videos-to-fix.md) | Delivered |
+| 29 | `legs-lying-leg-curl.mp4` | Black woman | Needs fix → [to fix](videos-to-fix.md) | Delivered |
+| 30 | `legs-bodyweight-squat.mp4` | East Asian man | Needs fix → [to fix](videos-to-fix.md) | Delivered |
+| 31 | `chest-db-bench-press.mp4` | Black woman | Passed | Delivered |
+| 32 | `chest-cable-fly.mp4` | Latino man | Needs fix → [to fix](videos-to-fix.md) | Delivered |
+| 33 | `chest-dip.mp4` | Black man | Needs fix → [to fix](videos-to-fix.md) | Review 3 (2026-11-19, user remarks): redone from a bottom start frame; upper arms reach parallel |
+| 34 | `chest-incline-push-up.mp4` | Black woman | Needs fix → [to fix](videos-to-fix.md) | Delivered |
+| 35 | `back-db-row.mp4` | Black woman | Passed | Delivered |
+| 36 | `back-seated-cable-row.mp4` | East Asian woman | Needs fix → [to fix](videos-to-fix.md) | Delivered |
+| 37 | `back-face-pull.mp4` | Black man | Passed | Review 3 (2026-11-19, user remarks): redone standing about 1.5 m back so the cable stays taut; full arm extension |
+| 38 | `shoulders-db-shoulder-press.mp4` | Black man | Passed | Delivered |
+| 39 | `shoulders-rear-delt-fly.mp4` | Middle Eastern woman | Passed | Delivered (redo, Part C) |
+| 40 | `arms-hammer-curl.mp4` | Black woman | Passed | Delivered (redo, Part C) |
+| 41 | `arms-overhead-triceps-extension.mp4` | white man | Passed | Delivered |
+| 42 | `core-dead-bug.mp4` | Black woman | Dropped (replaced by the reverse crunch) | **Dropped**: 8 tries never got the opposite arm and leg right. Replaced by 46 `core-reverse-crunch.mp4` in batch 3. Takes archived in `design/models test videos/first-takes/`. |
+| 43 | `core-pallof-press.mp4` | Black man | Passed | Delivered |
+| 44 | `glutes-glute-bridge.mp4` | Latina woman | Passed | Delivered (redo, Part C) |
+| 45 | `glutes-kettlebell-swing.mp4` | Black man | Needs fix → [to fix](videos-to-fix.md) | Delivered |
 "In library: no" means the clip is converted, but the app can't show it until the exercise is added to `content/exercises/exercises.json` with cues and captions in English and French (Video Gate).
 
 Usable, but a coach should confirm the range before instructional use: `legs-bulgarian-split-squat.mp4` and `chest-dip.mp4` are both shallow.

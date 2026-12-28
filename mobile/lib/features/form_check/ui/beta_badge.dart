@@ -13,16 +13,11 @@ class BetaBadge extends StatelessWidget {
     return Semantics(
       label: l.formCheckBetaNote,
       excludeSemantics: true,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-        decoration: BoxDecoration(
-          border: Border.all(color: AppColors.glacier),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Text(
-          l.formCheckBeta,
-          style:
-              Theme.of(context).textTheme.labelSmall?.copyWith(color: AppColors.glacier, fontWeight: FontWeight.bold),
+      child: DecoratedBox(
+        decoration: ShapeDecoration(color: context.c.fill, shape: const StadiumBorder()),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+          child: Text(l.formCheckBeta, style: context.t.labelMedium!.copyWith(color: context.c.text2)),
         ),
       ),
     );

@@ -1,10 +1,10 @@
 # Implementation Plan: Tekto AI MVP
 
-**Branch**: `001-tekto-ai-mvp` | **Date**: 2026-11-22 (revised; first version 2026-11-09, major revision 2026-11-10) | **Spec**: [spec.md](./spec.md)
+**Branch**: `001-tekto-ai-mvp` | **Date**: 2026-12-19 (revised; first version 2026-11-09, major revision 2026-11-10) | **Spec**: [spec.md](./spec.md)
 
 **Input**: Feature specification from `specs/001-tekto-ai-mvp/spec.md`, including Clarifications Session 2026-11-10
 
-**Constitution**: v3.0.0 (amended 2026-11-20: §IV and Gate 1 accept reviewed AI-generated video)
+**Constitution**: v3.0.1 (amended 2026-11-20: §IV and Gate 1 accept reviewed AI-generated video; 2026-12-06: §IV fallback wording, filmed or replaced)
 
 ---
 
@@ -39,11 +39,15 @@ Tekto is a premium, AI-first strength training app for iOS 16+ and Android 10+ p
 | Model IDs moved to the current generation | research.md §2 |
 | Analyze runs 5–6 (2026-11-15): progress, plate calculator, welcome, rationale, consent FRs (FR-039–045); volume max on all plans; push:pull check for AI plans; swap for all tiers; onboarding order welcome → auth → disclaimer → consent → quiz → plan → trial | spec Clarifications 2026-11-15 |
 | Imagery and casting (2026-11-17): mixed cast with Black men and women in lead roles across photos, thumbnails and filmed content; dark-UI lighting brief | User design request; Constitution VI; research §16 |
-| Equipment vocabulary, clip length 4–15 s, second angle only for form-check lifts (2026-11-20) | spec Clarifications 2026-11-20; migration 014 |
+| Equipment vocabulary, clip length 4–15 s, second angle only for form-check lifts (2026-11-20; narrowed 2026-12-19) | spec Clarifications 2026-11-20; migration 014 |
 | Pro plan library: catalog templates in `plan_templates`, `generate-plan` `program_slug`, fitted and validated like template plans (2026-11-21) | FR-047; research §17 |
 | Smith machine, trap bar, suspension straps as equipment; batch-6 exercises wait in `pending-batch-6.js` until their clips pass review; duplicates merged (2026-11-21) | FR-001, FR-013; migration 015; Constitution IV |
 | Four tabs, friends feed with fixed reactions, weekly training score, recovery, focus muscles, profile hub, support chat with AI + human hand-off (2026-11-21) | FR-048–FR-054; migration 016; research §18–§20 |
 | Workout sharing off until the user turns it on (2026-11-22) | Constitution II; FR-049 |
+| No filmed clips: an exercise whose clip fails review after 3 generations is replaced; the attempt count lives in `video_review.attempts` (2026-12-01/06) | spec Clarifications 2026-12-01, 2026-12-06; FR-014; T211–T212 |
+| Support staff reply through a documented Supabase dashboard procedure at launch (2026-12-01) | FR-054; T206 |
+| Rest days: at least one per week (at most 6 sessions; Pro 7-day requests get 6 plus a note) and no primary muscle on consecutive days (2026-12-06) | Constitution III; FR-002, FR-002a; T208–T209 |
+| Main clips uploaded to Cloudflare Stream with real links checked by the production seed; production release setup; published privacy policy; second angle only for exercises with a `form_check_lift_key` (2026-12-19) | Constitution IV; FR-014, FR-015, FR-038; T213–T216 |
 
 ---
 
@@ -82,9 +86,9 @@ Tekto is a premium, AI-first strength training app for iOS 16+ and Android 10+ p
 - Free tier: rule-based plan, 3 coach questions/ISO week, 1 form-check try per lift.
 
 **Scale/Scope**:
-- ≥ 150 exercises at launch (84 in `content/exercises/exercises.json` on 2026-11-20 — content workstream must close this gap before Gate 1)
+- ≥ 150 exercises at launch (the current count and remaining clips are kept in one place: tasks.md T022 and `design/video-work.md`; the content workstream must close the gap before Gate 1)
 - 4 personas; English and French
-- MVP: ~20 screens; 10 Edge Functions; 15 user/content entities (incl. `body_weight_entries`) + 2 system tables (`coach_response_cache`, `plan_templates`) + 1 local-only table (`sync_queue`)
+- MVP: ~28 screens; 11 Edge Functions (incl. `support-message`); 19 user/content entities (incl. `body_weight_entries` and, since migration 016, `friendships`, `workout_reactions`, `support_threads`, `support_messages`) + 2 system tables (`coach_response_cache`, `plan_templates`) + 1 local-only table (`sync_queue`)
 
 **Unknowns**: none remaining. The embedding provider (previously unresolved; contract referenced an OpenAI model) is resolved in research.md §8.
 
@@ -92,21 +96,21 @@ Tekto is a premium, AI-first strength training app for iOS 16+ and Android 10+ p
 
 ## Constitution Check
 
-*GATE: evaluated against constitution v2.0.1 (2.0.1 only clarifies the wording of §IV; no new checks). Re-checked after Phase 1 design (below) and against v3.0.0 (2026-11-20).*
+*GATE: evaluated against constitution v3.0.0 (first evaluated against v2.0.1). Re-checked after Phase 1 design (below) and against v3.0.0 (2026-11-20) and v3.0.1 (2026-12-06).*
 
 | Principle | Requirement | Design response | Status |
 |---|---|---|---|
 | **I. Offline-First** | Core workout actions offline for all users; plan + exercise text on device before first workout; Pro videos offline once downloaded; free users see a non-blocking notice | Drift mirrors the active plan, sessions, plan exercises and the exercise text for every exercise in the plan for all users. Writes go through `sync_queue`. `VideoPlayerWidget` shows the Pro notice offline for free users without blocking. | ✅ PASS |
-| **II. Privacy by Default** | Frames on-device; `user_shared` default false; health data encrypted at rest + in transit; in-app export/delete; GDPR consent | SQLCipher on the Drift file (research §9). TLS for all traffic. Consent step after the health disclaimer, stored in `users.consent_at` / `consent_version` (data-model §1). Coach cache stores only answers the model marks as generic (`cacheable: true`), so no user's personalized answer is served to another user (research §8). **Social (2026-11-21):** `users.share_workouts` defaults to `false`; the user turns sharing on with one explicit tap; friends only (mutual acceptance), never public; friends see session summaries and muscles only (no weight, measurements, limitations or notes) through SECURITY DEFINER RPCs; no free text in the feed; friendships, reactions and support chats are in the GDPR export and deleted with the account (research §18). | ✅ PASS |
-| **III. AI Safety** | All plans validated; video substitution; ≤ 2 retries; validated fallback with notice; injury referral; adversarial validation before prompt changes; unskippable disclaimer | Single `plan-validator.ts` for AI and template plans. Failure flow in research §12. Guardrail eval suite with ≥ 20 adversarial prompts (EN + FR) gates any change to the coach system prompt (research §14). | ✅ PASS |
+| **II. Privacy by Default** | Frames on-device; `user_shared` default false; health data encrypted at rest + in transit; in-app export/delete; GDPR consent | SQLCipher on the Drift file (research §9). TLS for all traffic. Consent step after the health disclaimer, stored in `users.consent_at` / `consent_version` (data-model §1). Coach cache stores only answers the model marks as generic (`cacheable: true`), so no user's personalized answer is served to another user (research §8). **Social (2026-11-21):** `users.share_workouts` defaults to `false`; the user turns sharing on with one explicit tap; friends only (mutual acceptance), never public; friends see the display name, profile photo, session summaries and muscles only (no weight, measurements, limitations or notes) through SECURITY DEFINER RPCs; no free text in the feed; friendships, reactions and support chats are in the GDPR export and deleted with the account (research §18). | ✅ PASS |
+| **III. AI Safety** | All plans validated; video substitution; ≤ 2 retries; validated fallback with notice; injury referral; adversarial validation before prompt changes; unskippable disclaimer | Single `plan-validator.ts` for AI and template plans. Failure flow in research §12. Guardrail eval suite with ≥ 20 adversarial prompts (EN + FR) gates any change to the coach system prompt (research §14). The support assistant's prompt has its own eval (T204), with the same gate. | ✅ PASS |
 | **IV. Video Gate** | Every plan slug resolves to a row with non-null `video_front_url`; videos filmed or AI-generated, each approved in a human form review (v3.0.0); library extended only via `content/` pipeline; swaps reject `EXERCISE_NO_VIDEO` | Clips are generated (Google Flow), reviewed frame by frame, then coach-reviewed; the review is recorded per clip in the content pipeline. Validator + seed-time check in `seed-exercises.js` and `seed-templates.js`; `swap-exercise` and `coach-confirm-change` re-check. Seeding fails if any row lacks video or captions. | ✅ PASS |
 | **V. Test-First** | Red-Green-Refactor for `PlanAdaptationService`, `FormScoreCalculator`, `RepCounter`, `CoachQuotaService`, subscription gates; edge cases; widget test per paywall screen; offline flush integration test | `/speckit-tasks` must order each test task **before** its implementation task. New units also covered test-first: `TemplatePlanBuilder`, `ExerciseSubstitution`, `FormCheckFreeTryService`, adaptation scheduler week-boundary logic. Widget tests for `PaywallScreen`, `TrialOfferScreen` and the in-workout paywall bottom sheet. | ✅ PASS (enforced via task order) |
-| **VI. Premium UX** | Dark-first tokens; one primary action in workout; purposeful haptics; non-modal AI cards; gym-sized tap targets; Dynamic Type, screen-reader labels, **captions on all videos** | WebVTT captions (EN + FR) required per exercise in the content schema; Cloudflare Stream serves them in HLS; Pro downloads include caption files (research §15). Adaptation and fallback notices are cards, never modals. **Design tokens:** the original charcoal `#1A1A1A` + orange `#FF6B2C` theme was replaced by **Midnight & Glacier** (Night `#0F1014`, Midnight `#16171D`, Glacier `#9DB8FF` as the one bold accent, Mint `#7EE0B8` for records only; no yellow or red), explicitly approved by the product owner on 2026-11-16 as the design deviation Constitution VI requires; tokens live in `mobile/lib/core/theme/app_theme.dart`. | ✅ PASS |
+| **VI. Premium UX** | Dark-first tokens; one primary action in workout; purposeful haptics; non-modal AI cards; gym-sized tap targets; Dynamic Type, screen-reader labels, **captions on all videos** | WebVTT captions (EN + FR) required per exercise in the content schema; Cloudflare Stream serves them in HLS; Pro downloads include caption files (research §15). Adaptation and fallback notices are cards, never modals. **Design tokens:** the original charcoal `#1A1A1A` + orange `#FF6B2C` theme was replaced by **Midnight & Glacier** (Night `#0F1014`, Midnight `#16171D`, Glacier `#9DB8FF` as the one bold accent, Mint `#7EE0B8` for records only; no yellow or red), then on 2026-12-28 by **Copper** (`#F2A274` on `#0D0B0A`; palette in `design/README.md`), explicitly approved by the product owner on 2026-11-16 as the design deviation Constitution VI requires; tokens live in `mobile/lib/core/theme/app_theme.dart`. | ✅ PASS |
 | **VII. Simplicity** | Spec-driven abstractions; Edge Functions only; justified dependencies; logged tech debt | No new services beyond Supabase + Cloudflare + Anthropic + RevenueCat (friends, feed and support chat are Postgres tables, RPCs and one Edge Function; recovery, streak and badges are computed on the device). Built-in `gte-small` avoids a fourth AI vendor. Three unjustified packages flagged for removal (Technical Context). | ✅ PASS |
 | **Performance Standards** | All six metrics verified on reference devices before each release | One instrument per metric (Technical Context table; research §13). | ✅ PASS |
 | **Quality Gates** | Gate 1 items (5 journeys, perf, GDPR, ≥ 20 adversarial prompts, disclaimer, 150+ videos, privacy audit) | Each item maps to a validation scenario in [quickstart.md](./quickstart.md). 150+ videos is a content dependency outside engineering (see Scale/Scope). | ⚠️ PASS with tracked risk (content volume) |
 
-**Gate result**: PASS. No unjustified violations. The one open risk (exercise content volume: 83 of 150 on 2026-11-21 after one duplicate was merged; 9 batch-4 and 75 batch-6 exercises are written and wait for their clips) is a dependency, not a design violation; it is tracked in Complexity Tracking and must be closed before Gate 1.
+**Gate result**: PASS. No unjustified violations. The one open risk (exercise content volume: below 150; current count in tasks.md T022) is a dependency, not a design violation; it is tracked in Complexity Tracking and must be closed before Gate 1.
 
 **Post-design re-check (after Phase 1)**: re-evaluated against the updated [data-model.md](./data-model.md), [contracts/](./contracts/) and [quickstart.md](./quickstart.md). No new violations introduced. Status unchanged. Re-checked 2026-11-17 after research §16 (imagery and casting): content and design only, so no new violations, and VI (Premium UX) is strengthened. Re-checked 2026-11-22 after FR-047–FR-054: the only finding was workout sharing on by default, which conflicted with II and was changed to opt-in; all other principles unchanged (the support assistant follows the same safety rules as the coach: no medical advice, hand-off to a person).
 
@@ -157,7 +161,7 @@ tekto/
 │   │   │   ├── progress/            # History, records, e1RM, volume, body weight
 │   │   │   ├── settings/            # Preferences, regenerate plan, export/delete, sharing, display name
 │   │   │   ├── subscription/        # Paywall, subscription settings
-│   │   │   ├── social/              # Feed (Friends / You), friends, leaderboard, invites (FR-049, FR-050)
+│   │   │   ├── social/              # friends (workouts / ranking), invites (FR-049, FR-050)
 │   │   │   ├── recovery/            # Recovery formula, local history, screen + card (FR-051)
 │   │   │   ├── profile/             # Profile tab: streak, heatmap, badges (FR-053)
 │   │   │   └── support/             # Support chat (FR-054)
@@ -256,5 +260,5 @@ tekto/
 | SQLCipher | Added | Constitution II: health data encrypted at rest on device |
 | Guardrail eval suite (real API calls) | Added | Constitution III requires adversarial validation. Costs a few cents per run; runs only when the coach prompt or model changes, and before each release. |
 | `plan_templates` table | Added | Free-tier plans (FR-002) need templates reachable at runtime; seeding keeps Video Gate checks |
-| **Tracked risk: content volume** | 84 of ≥ 150 exercises exist (2026-11-20); the welcome and 4 paywall clips are done (T132) | Blocks Gate 1 and makes the Pro plan validator reject most AI plans for narrow equipment sets. Owner: content workstream. Seeding warns below 150 in dev and fails in production. |
+| **Tracked risk: content volume** | Below 150 exercises (current count in tasks.md T022); the welcome and 4 paywall clips are done (T132) | Blocks Gate 1 and makes the Pro plan validator reject most AI plans for narrow equipment sets. Owner: content workstream. Seeding warns below 150 in dev and fails in production. |
 | **Tech debt resolved: tasks.md drift** | tasks.md regenerated on 2026-11-10 with no pre-checked tasks | Progress is tracked in tasks.md; `/speckit-converge` reconciles code against it. |

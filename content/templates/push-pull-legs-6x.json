@@ -26,8 +26,8 @@
     {
       "ref": "push-a",
       "day_of_week": 1,
-      "name_en": "Push A",
-      "name_fr": "Poussée A",
+      "name_en": "Push, bench press first",
+      "name_fr": "Poussée, développé couché en premier",
       "exercises": [
         {
           "exercise_slug": "bench-press",
@@ -74,8 +74,8 @@
     {
       "ref": "pull-a",
       "day_of_week": 2,
-      "name_en": "Pull A",
-      "name_fr": "Tirage A",
+      "name_en": "Pull, rows first",
+      "name_fr": "Tirage, rowing en premier",
       "exercises": [
         {
           "exercise_slug": "barbell-row",
@@ -114,8 +114,8 @@
     {
       "ref": "legs-a",
       "day_of_week": 3,
-      "name_en": "Legs A",
-      "name_fr": "Jambes A",
+      "name_en": "Legs, squat first",
+      "name_fr": "Jambes, squat en premier",
       "exercises": [
         {
           "exercise_slug": "barbell-squat",
@@ -154,8 +154,8 @@
     {
       "ref": "push-b",
       "day_of_week": 4,
-      "name_en": "Push B",
-      "name_fr": "Poussée B",
+      "name_en": "Push, shoulders first",
+      "name_fr": "Poussée, épaules en premier",
       "exercises": [
         {
           "exercise_slug": "dumbbell-shoulder-press",
@@ -202,8 +202,8 @@
     {
       "ref": "pull-b",
       "day_of_week": 5,
-      "name_en": "Pull B",
-      "name_fr": "Tirage B",
+      "name_en": "Pull, pull-ups first",
+      "name_fr": "Tirage, tractions en premier",
       "exercises": [
         {
           "exercise_slug": "pull-up",
@@ -242,8 +242,8 @@
     {
       "ref": "legs-b",
       "day_of_week": 6,
-      "name_en": "Legs B",
-      "name_fr": "Jambes B",
+      "name_en": "Legs, front squat first",
+      "name_fr": "Jambes, squat avant en premier",
       "exercises": [
         {
           "exercise_slug": "front-squat",

@@ -12,6 +12,11 @@ export interface DraftExercise {
   suggested_weight_kg?: number | null;
   notes_en?: string | null;
   notes_fr?: string | null;
+  /** Why the exercise is in the plan (FR-058). */
+  reason_en?: string | null;
+  reason_fr?: string | null;
+  /** Builder-only: the planned exercise this one replaced. Never saved. */
+  replaced_slug?: string;
 }
 
 export interface DraftSession {
@@ -47,6 +52,8 @@ export interface PlanProfile {
   limitations: LimitationTag[];
   session_length_min: number;
   days_per_week: number;
+  /** Exact weekdays, 1 = Monday (FR-055); null or absent for older accounts. */
+  training_days?: number[] | null;
 }
 
 export interface ValidationError {
@@ -56,6 +63,7 @@ export interface ValidationError {
     | 'EQUIPMENT'
     | 'CONTRAINDICATED'
     | 'REST_DAYS'
+    | 'TRAINING_DAYS'
     | 'DURATION'
     | 'WEEKS'
     | 'VOLUME'

@@ -42,8 +42,7 @@ void main() {
   tearDown(() => db.close());
 
   ExerciseRepository online() => ExerciseRepository(db: db, fetchRemote: () async => remoteRows);
-  ExerciseRepository offline() =>
-      ExerciseRepository(db: db, fetchRemote: () async => throw Exception('no network'));
+  ExerciseRepository offline() => ExerciseRepository(db: db, fetchRemote: () async => throw Exception('no network'));
 
   test('online: parses snake_case rows and sorts alphabetically by English name', () async {
     final all = await online().getAll();
@@ -81,7 +80,13 @@ void main() {
 
   test('a refresh online replaces stale cached text', () async {
     await online().getAll();
-    final updated = [for (final r in remoteRows) {...r, if (r['slug'] == 'push-up') 'cues_en': ['New cue']}];
+    final updated = [
+      for (final r in remoteRows)
+        {
+          ...r,
+          if (r['slug'] == 'push-up') 'cues_en': ['New cue']
+        }
+    ];
     await ExerciseRepository(db: db, fetchRemote: () async => updated).getAll();
     final cached = await offline().getBySlugs(['push-up']);
     expect(cached.single.cuesEn, ['New cue']);

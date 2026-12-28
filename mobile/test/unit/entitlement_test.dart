@@ -12,8 +12,14 @@ import 'package:tekto/shared/services/local_db/database.dart';
 final now = DateTime.utc(2026, 11, 15, 12);
 
 Subscription row({String tier = 'pro', bool trial = false, DateTime? trialEnds, DateTime? periodEnds}) => Subscription(
-      id: 'sub1', userId: 'u1', tier: tier, isTrial: trial, trialEndsAt: trialEnds, currentPeriodEndsAt: periodEnds,
-      createdAt: now, updatedAt: now,
+      id: 'sub1',
+      userId: 'u1',
+      tier: tier,
+      isTrial: trial,
+      trialEndsAt: trialEnds,
+      currentPeriodEndsAt: periodEnds,
+      createdAt: now,
+      updatedAt: now,
     );
 
 class _FakeServer implements TektoDioClient {
@@ -46,13 +52,17 @@ void main() {
     });
 
     test('an expired trial is free', () {
-      final e = resolveEntitlement(server: row(trial: true, trialEnds: now.subtract(const Duration(minutes: 1))), now: now);
+      final e =
+          resolveEntitlement(server: row(trial: true, trialEnds: now.subtract(const Duration(minutes: 1))), now: now);
       expect([e.isPro, e.isTrial], [false, false]);
     });
 
     test('expired period or free tier → free', () {
-      expect(resolveEntitlement(server: row(periodEnds: now.subtract(const Duration(days: 1))), now: now).isPro, isFalse);
-      expect(resolveEntitlement(server: row(tier: 'free', periodEnds: now.add(const Duration(days: 9))), now: now).isPro, isFalse);
+      expect(
+          resolveEntitlement(server: row(periodEnds: now.subtract(const Duration(days: 1))), now: now).isPro, isFalse);
+      expect(
+          resolveEntitlement(server: row(tier: 'free', periodEnds: now.add(const Duration(days: 9))), now: now).isPro,
+          isFalse);
     });
   });
 
@@ -61,7 +71,11 @@ void main() {
       expect(resolveEntitlement(server: row(tier: 'free'), revenueCatIsPro: true, now: now).isPro, isFalse);
     });
     test('server Pro, RevenueCat not Pro → Pro', () {
-      expect(resolveEntitlement(server: row(periodEnds: now.add(const Duration(days: 1))), revenueCatIsPro: false, now: now).isPro, isTrue);
+      expect(
+          resolveEntitlement(
+                  server: row(periodEnds: now.add(const Duration(days: 1))), revenueCatIsPro: false, now: now)
+              .isPro,
+          isTrue);
     });
     test('no server row yet (webhook pending): RevenueCat decides; unknown → free', () {
       expect(resolveEntitlement(server: null, revenueCatIsPro: true, now: now).isPro, isTrue);
@@ -78,9 +92,18 @@ void main() {
       final repo = SubscriptionRepository(
         subscriptionDao: SubscriptionDao(db),
         api: _FakeServer([
-          {'id': 'sub1', 'user_id': 'u1', 'tier': 'pro', 'is_trial': true, 'trial_ends_at': '2026-11-20T00:00:00Z',
-            'current_period_ends_at': '2026-11-20T00:00:00Z', 'cancelled_at': null, 'revenuecat_customer_id': 'rc1',
-            'created_at': '2026-11-13T00:00:00Z', 'updated_at': '2026-11-13T00:00:00Z'},
+          {
+            'id': 'sub1',
+            'user_id': 'u1',
+            'tier': 'pro',
+            'is_trial': true,
+            'trial_ends_at': '2026-11-20T00:00:00Z',
+            'current_period_ends_at': '2026-11-20T00:00:00Z',
+            'cancelled_at': null,
+            'revenuecat_customer_id': 'rc1',
+            'created_at': '2026-11-13T00:00:00Z',
+            'updated_at': '2026-11-13T00:00:00Z'
+          },
         ]),
       );
       await repo.refreshFromServer('u1');
@@ -90,8 +113,10 @@ void main() {
     });
 
     test('offline keeps the cached row', () async {
-      await SubscriptionDao(db).upsert(SubscriptionsCompanion.insert(id: 'sub1', userId: 'u1', tier: const Value('pro')));
-      final repo = SubscriptionRepository(subscriptionDao: SubscriptionDao(db), api: _FakeServer(const [], offline: true));
+      await SubscriptionDao(db)
+          .upsert(SubscriptionsCompanion.insert(id: 'sub1', userId: 'u1', tier: const Value('pro')));
+      final repo =
+          SubscriptionRepository(subscriptionDao: SubscriptionDao(db), api: _FakeServer(const [], offline: true));
       await repo.refreshFromServer('u1');
       expect((await SubscriptionDao(db).getForUser('u1'))!.tier, 'pro');
     });

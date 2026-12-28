@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tekto MVP Tour</title>
+<meta name="claude:search" content="Proposed redesign of the Tekto strength-training app for its first release, round 3. Every screen is shown as a phone mock-up in light or dark, with a working clickable prototype, a calm navy and blue palette, weight-plate badges and photo plan cards, and a list of decisions to confirm.">
+<link rel="stylesheet" href="mvp.css">
+</head>
+<body class="tour">
+<div class="wrap">
+  <header class="hd">
+    <div>
+      <div class="brand d"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 18L56 10V23L8 27Z" fill="#9DB8FF" stroke="#9DB8FF" stroke-width="4" stroke-linejoin="round"/><rect x="25" y="32" width="14" height="24" rx="3" fill="#9DB8FF"/></svg>tekto</div>
+      <h1>Tekto, worth paying for</h1>
+      <p>Round 5 of the launch proposal: <span id="count">63</span> screens. The app now shows its value: the eight weeks ahead, the reason for each choice, a monthly report, and your own results before any price. Confirmed 2026-12-26 and built into the app. People and numbers are samples.</p>
+      <div class="acts"><button class="pb p" type="button" data-open="welcome">Try it from the start</button><button class="pb" type="button" data-open="live">Try a live set</button><button class="pb" type="button" data-modebtn>Show light</button><button class="pb" type="button" data-textbtn aria-pressed="false">Larger text</button></div>
+    </div>
+    <div class="trio" id="trio"></div>
+  </header>
+  <nav class="jump" id="jump" aria-label="Sections"></nav>
+  <main id="main"></main>
+  <section class="dec part" id="p-confirm">
+    <h2>What you would be confirming</h2>
+    <p>Each of these differs from the app today. Say yes to all, or name the ones to change.</p>
+    <ol>
+      <li><b>Your 8 weeks and targets</b><span>Shown after onboarding and in My plan. The app needs to save the phases with the plan. Targets are estimates and say so.</span></li>
+      <li><b>Why each exercise</b><span>A short reason per exercise. The plan builder has to write and store one for each.</span></li>
+      <li><b>Progress gets its own tab</b><span>Replaces Feed. Friends move to Profile. This changes the agreed four tabs.</span></li>
+      <li><b>Monthly report</b><span>A new Pro feature: strength, muscle balance and next month, with PDF and sharing. The largest piece of new work.</span></li>
+      <li><b>Last time, and why today</b><span>Each set shows your last result and the reason for today’s weight. Most of this data is already saved.</span></li>
+      <li><b>A paywall about you</b><span>Your own form score comes first, then both prices. It appears after a free check, never during a workout.</span></li>
+      <li><b>14-day trial</b><span>Twice as long as today, so people see the plan change more than once. It must also be changed in both app stores.</span></li>
+      <li><b>A named, qualified reviewer</b><span>The exercise page holds an empty slot. It stays out of the app until a real person fills it.</span></li>
+      <li><b>Clear names</b><span>Lower body strength, Dumbbell and Milestones replace Lower A, DB and Badges.</span></li>
+      <li><b>Less blue</b><span>Blue marks the main action, what you selected and your progress. Everything else is steel, navy or white.</span></li>
+      <li><b>Exact training days</b><span>The app only stores how many days today. It needs a small change to the database and the plan builder.</span></li>
+      <li><b>Three focus muscles, any known lift</b><span>Both need small changes to the database and the weight calculation.</span></li>
+    </ol>
+  </section>
+</div>
+<div id="pl" hidden role="dialog" aria-modal="true" aria-label="Prototype">
+  <div class="plb"><button class="pb" type="button" id="plback">Back</button><div id="plname"></div><button class="pb opt2" type="button" data-textbtn aria-pressed="false">Larger text</button><button class="pb opt2" type="button" data-modebtn>Show light</button><button class="pb" type="button" id="plnext">Next</button><button class="pb" type="button" id="plclose">Close</button></div>
+  <div id="stage"></div>
+</div>
+<script src="mvp-data.js"></script>
+<script src="mvp-fun.js"></script>
+<script src="mvp-screens.js"></script>
+<script src="mvp-tour.js"></script>
+</body>
+</html>

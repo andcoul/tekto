@@ -3,6 +3,7 @@
 // - JSON via structured outputs (`output_config.format`) — no prefill, no forced tool_choice.
 // - Streaming + finalMessage(); stop_reason checked before content is read.
 // - One structured log line per call for the Performance Standards (ttft / total latency).
+import 'npm:zod@4.6.7'; // peer of the SDK's zod helper below; hosted functions need it in the bundle
 import Anthropic from 'npm:@anthropic-ai/sdk@1.6.0';
 import { zodOutputFormat } from 'npm:@anthropic-ai/sdk@1.6.0/helpers/zod';
 import type { z } from 'npm:zod@4.6.7';

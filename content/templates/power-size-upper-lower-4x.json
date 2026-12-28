@@ -26,8 +26,8 @@
     {
       "ref": "upper-power",
       "day_of_week": 1,
-      "name_en": "Upper power",
-      "name_fr": "Haut force",
+      "name_en": "Upper body, heavy",
+      "name_fr": "Haut du corps, lourd",
       "exercises": [
         {
           "exercise_slug": "bench-press",
@@ -74,8 +74,8 @@
     {
       "ref": "lower-power",
       "day_of_week": 2,
-      "name_en": "Lower power",
-      "name_fr": "Bas force",
+      "name_en": "Lower body, heavy",
+      "name_fr": "Bas du corps, lourd",
       "exercises": [
         {
           "exercise_slug": "barbell-squat",
@@ -122,8 +122,8 @@
     {
       "ref": "upper-size",
       "day_of_week": 4,
-      "name_en": "Upper size",
-      "name_fr": "Haut volume",
+      "name_en": "Upper body, more reps",
+      "name_fr": "Haut du corps, plus de répétitions",
       "exercises": [
         {
           "exercise_slug": "incline-dumbbell-press",
@@ -178,8 +178,8 @@
     {
       "ref": "lower-size",
       "day_of_week": 5,
-      "name_en": "Lower size",
-      "name_fr": "Bas volume",
+      "name_en": "Lower body, more reps",
+      "name_fr": "Bas du corps, plus de répétitions",
       "exercises": [
         {
           "exercise_slug": "front-squat",

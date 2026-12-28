@@ -8,6 +8,7 @@ import 'package:tekto/features/workout/domain/workout_providers.dart';
 import 'package:tekto/shared/models/coach_model.dart';
 import 'package:tekto/shared/services/local_db/daos/exercise_dao.dart';
 import 'package:tekto/shared/utils/weight_units.dart';
+import 'package:tekto/shared/widgets/tek.dart';
 
 /// Inline card shown when the coach has proposed a plan change (T078).
 ///
@@ -26,10 +27,11 @@ class PlanChangePendingCard extends ConsumerWidget {
     final rejected = ref.watch(coachControllerProvider.select((s) => s.rejectedChangeIds.contains(message.id)));
 
     if (message.planChangeApplied) {
-      return _StatusChip(icon: Icons.check_circle, label: l.coachChangeApplied, color: AppColors.glacier);
+      return _StatusChip(
+          icon: CupertinoIcons.checkmark_circle_fill, label: l.coachChangeApplied, color: context.c.good);
     }
     if (rejected) {
-      return _StatusChip(icon: Icons.cancel, label: l.coachChangeDismissed, color: AppColors.mist);
+      return _StatusChip(icon: CupertinoIcons.xmark_circle, label: l.coachChangeDismissed, color: context.c.text2);
     }
 
     final language = Localizations.localeOf(context).languageCode;
@@ -38,52 +40,27 @@ class PlanChangePendingCard extends ConsumerWidget {
     final unit = ref.watch(userPrefsProvider).value?.unit ?? 'kg';
     final reason = (language == 'fr' ? change['reason_fr'] : change['reason_en']) as String? ?? '';
 
-    return Card(
-      margin: const EdgeInsets.only(top: AppSpacing.sm),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppSizes.borderRadius),
-        side: const BorderSide(color: AppColors.glacier, width: 1),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.sm),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l.coachPlanChangePending,
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(color: AppColors.glacier),
+    return Padding(
+      padding: const EdgeInsets.only(top: 6, bottom: 4),
+      child: Panel(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(l.coachPlanChangePending, style: context.t.bodyMedium),
+          const SizedBox(height: 4),
+          Text(describePlanChange(change, l, names: names, unit: unit), style: context.t.titleMedium),
+          if (reason.isNotEmpty) ...[const SizedBox(height: 4), Text(reason, style: context.t.bodyMedium)],
+          const SizedBox(height: 14),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            SmallButton(
+              label: l.coachApplyChange,
+              primary: true,
+              onPressed: () => ref.read(coachControllerProvider.notifier).confirmChange(message.id),
             ),
-            const SizedBox(height: 4),
-            Text(
-              describePlanChange(change, l, names: names, unit: unit),
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+            SmallButton(
+              label: l.coachDeclineChange,
+              onPressed: () => ref.read(coachControllerProvider.notifier).rejectChange(message.id),
             ),
-            if (reason.isNotEmpty) ...[
-              const SizedBox(height: 4),
-              Text(reason, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.mist)),
-            ],
-            const SizedBox(height: AppSpacing.sm),
-            Row(
-              children: [
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: () => ref.read(coachControllerProvider.notifier).confirmChange(message.id),
-                    style: ElevatedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 10)),
-                    child: Text(l.coachApplyChange),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => ref.read(coachControllerProvider.notifier).rejectChange(message.id),
-                    style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 10)),
-                    child: Text(l.coachDeclineChange),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
+          ]),
+        ]),
       ),
     );
   }
@@ -142,9 +119,9 @@ class _StatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
         children: [
-          Icon(icon, color: color, size: 16),
+          Icon(icon, color: color, size: 18),
           const SizedBox(width: 4),
-          Text(label, style: TextStyle(color: color, fontSize: 12)),
+          Text(label, style: context.t.bodyMedium!.copyWith(color: color)),
         ],
       );
 }

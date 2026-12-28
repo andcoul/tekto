@@ -91,9 +91,11 @@ Generates a personalized training plan from the authenticated user's profile.
 |---|---|---|
 | `source` | `ai \| template \| template_fallback` | How the plan was built |
 | `rationale_en` / `rationale_fr` | string | Why the plan fits (FR-044): from the model for `ai`, from the template JSON for `template` and `template_fallback` |
+| `phases` | object[] | `key` (`find`, `build`, `push`, `deload`), `from_week`, `to_week` (FR-057) |
+| `targets` | object[] | `exercise_slug`, `now_kg`, `low_kg`, `high_kg`: estimated one-rep max at the end of the plan (FR-057); empty without known lifts |
+| `sessions[].exercises[].reason_en` / `reason_fr` | string | Why the exercise is here (FR-058) |
 | `fallback_notice` | bool | `true` only for `template_fallback`; the app shows "We built you a starter plan — you can regenerate it later in Settings" |
-| `notices` | string[] | Localization keys for non-blocking cards, e.g. `free_plan_days_capped` when 5–7 days were requested on the free tier |
-
+| `notices` | string[] | Localization keys for non-blocking cards, e.g. `free_plan_days_capped` when 5–7 days were requested on the free tier, `pro_plan_days_capped` when a Pro user requested 7 days and the AI plan has 6 (one rest day per week, FR-002a) `training_days_adjusted` when the chosen weekdays could not be used safely (FR-055). |
 **Errors**:
 | Code | HTTP | Meaning |
 |---|---|---|

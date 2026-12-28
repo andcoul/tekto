@@ -5,7 +5,7 @@
 ALTER TABLE public.users
   ADD COLUMN display_name   text CHECK (char_length(display_name) BETWEEN 1 AND 40),
   ADD COLUMN username       text UNIQUE CHECK (username ~ '^[a-z0-9_.]{3,20}$'),
-  ADD COLUMN invite_code    text UNIQUE NOT NULL DEFAULT encode(gen_random_bytes(6), 'hex'),
+  ADD COLUMN invite_code    text UNIQUE NOT NULL DEFAULT encode(extensions.gen_random_bytes(6), 'hex'),
   -- Off until the user turns it on (Constitution II: workout logs are health data).
   ADD COLUMN share_workouts bool NOT NULL DEFAULT false,
   ADD COLUMN focus_muscles  text[] NOT NULL DEFAULT '{}' CHECK (
@@ -18,7 +18,7 @@ ALTER TABLE public.workout_logs ADD COLUMN hidden_from_feed bool NOT NULL DEFAUL
 -- ── friendships ───────────────────────────────────────────────────────────────────────────
 CREATE TYPE friendship_status AS ENUM ('pending', 'accepted', 'blocked');
 CREATE TABLE public.friendships (
-  id            uuid PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   requester_id  uuid NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
   addressee_id  uuid NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
   status        friendship_status NOT NULL DEFAULT 'pending',
@@ -204,7 +204,7 @@ $$;
 CREATE TYPE support_status AS ENUM ('open', 'waiting_agent', 'closed');
 CREATE TYPE support_sender AS ENUM ('user', 'ai', 'agent');
 CREATE TABLE public.support_threads (
-  id         uuid PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id    uuid NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
   status     support_status NOT NULL DEFAULT 'open',
   created_at timestamptz NOT NULL DEFAULT now(),
@@ -212,7 +212,7 @@ CREATE TABLE public.support_threads (
 );
 CREATE UNIQUE INDEX support_one_open_thread ON public.support_threads (user_id) WHERE status <> 'closed';
 CREATE TABLE public.support_messages (
-  id         uuid PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   thread_id  uuid NOT NULL REFERENCES public.support_threads(id) ON DELETE CASCADE,
   sender     support_sender NOT NULL,
   body       text NOT NULL CHECK (char_length(body) BETWEEN 1 AND 4000),

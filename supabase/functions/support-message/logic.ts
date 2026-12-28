@@ -30,8 +30,8 @@ export type SupportResult =
   | { ok: false; status: number; code: 'INVALID_BODY' | 'RATE_LIMITED'; message: string };
 
 const HANDOFF = {
-  en: 'Thanks — a member of the Tekto team will reply here as soon as possible. You will get a notification.',
-  fr: "Merci — un membre de l'équipe Tekto vous répondra ici dès que possible. Vous recevrez une notification.",
+  en: 'Thanks — a member of the Tekto team will reply here as soon as possible.',
+  fr: "Merci — un membre de l'équipe Tekto vous répondra ici dès que possible.",
 };
 
 export async function handleSupportMessage(

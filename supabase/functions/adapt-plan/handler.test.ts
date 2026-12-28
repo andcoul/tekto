@@ -277,3 +277,15 @@ Deno.test('batch: current_week never passes weeks_total', async () => {
   assertEquals(plans.get('plan-1')!.current_week, 4);
   assertEquals(plans.get('plan-1')!.last_adapted_week, 4);
 });
+
+Deno.test('the review never changes the lighter last week (FR-057)', async () => {
+  const heavy = [set('w1-squat', { reps: 8, rpe_actual: 5 }), set('w1-squat', { reps: 8, rpe_actual: 5 })];
+  const weeks = () => ({ 1: week(1, { finished: [true, true], logs: heavy }), 2: week(2), 3: week(3), 4: week(4) });
+  const usual = setup({ weeks: weeks(), now: AFTER_WEEK_1 });
+  await handleUserMode(USER, { plan_id: 'plan-1', completed_week: 1 }, usual.deps);
+  assert(usual.calls.updates.length > 0);
+  const lighter = setup({ plans: [plan({ deload_week: 2 })], weeks: weeks(), now: AFTER_WEEK_1 });
+  const res = await handleUserMode(USER, { plan_id: 'plan-1', completed_week: 1 }, lighter.deps);
+  assertEquals(res.status, 200);
+  assertEquals(lighter.calls.updates.length, 0);
+});

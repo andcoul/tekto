@@ -11,6 +11,7 @@ import 'package:tekto/shared/services/sync/sync_queue.dart';
 
 /// Privacy policy (FR-038), linked from onboarding consent, settings and the paywall.
 const kPrivacyPolicyUrl = 'https://tekto.app/privacy';
+const kTermsUrl = 'https://tekto.app/terms';
 
 /// A signed export download link (contracts/backend-api.md §7), valid for 1 hour.
 class ExportLink {
@@ -56,12 +57,14 @@ class SettingsService {
     required String userId,
     required void Function(String languageCode) applyLocale,
     required Future<void> Function() wipeLocalData,
+    Future<bool> Function()? pullProfile,
   })  : _db = db,
         _queue = queue,
         _api = api,
         _userId = userId,
         _applyLocale = applyLocale,
-        _wipeLocalData = wipeLocalData;
+        _wipeLocalData = wipeLocalData,
+        _pullProfile = pullProfile;
 
   final AppDatabase _db;
   final SyncQueue _queue;
@@ -69,6 +72,9 @@ class SettingsService {
   final String _userId;
   final void Function(String languageCode) _applyLocale;
   final Future<void> Function() _wipeLocalData;
+
+  /// Downloads the profile when the device has none yet; false when that is not possible.
+  final Future<bool> Function()? _pullProfile;
 
   static const languages = {'en', 'fr'};
   static const units = {'kg', 'lb'};
@@ -124,6 +130,7 @@ class SettingsService {
       goal: Value(fields['goal'] as String),
       level: Value(fields['level'] as String),
       daysPerWeek: Value(fields['days_per_week'] as int),
+      trainingDays: Value(json(fields['training_days'])),
       sessionLengthMin: Value(fields['session_length_min'] as int),
       equipment: Value(jsonEncode(fields['equipment'])),
       limitations: Value(json(fields['limitations'])),
@@ -147,6 +154,15 @@ class SettingsService {
 
   Future<ExportLink> exportData() => _api.exportData();
 
+  /// Signs out once every change is on the server; false when some are still waiting (offline), so
+  /// a workout is never left behind. The encrypted device data stays for the next sign-in.
+  Future<bool> logOut({bool force = false}) async {
+    await _queue.flush();
+    if (!force && await _queue.unsentCount() > 0) return false;
+    await _api.signOut();
+    return true;
+  }
+
   /// FR-037: the server deletes the account first; only then is the device wiped, so a
   /// failed request never loses the user's local data.
   Future<void> deleteAccount() async {
@@ -160,8 +176,14 @@ class SettingsService {
   }
 
   Future<void> _save(UsersCompanion local, Map<String, dynamic> server) async {
-    await (_db.update(_db.users)..where((u) => u.id.equals(_userId)))
+    Future<int> write() => (_db.update(_db.users)..where((u) => u.id.equals(_userId)))
         .write(local.copyWith(updatedAt: Value(DateTime.now())));
+    if (await write() == 0) {
+      // No profile on the device: without one the change would be lost here, silently.
+      if (!(await _pullProfile?.call() ?? false) || await write() == 0) {
+        throw StateError('The profile is not on this device yet');
+      }
+    }
     await _queue.enqueue(operation: 'update', tableName: 'users', payload: {'id': _userId, ...server});
   }
 }
@@ -209,6 +231,7 @@ final settingsServiceProvider = Provider<SettingsService?>((ref) {
     api: SupabaseSettingsApi(ref),
     userId: userId,
     applyLocale: (code) => ref.read(appLocaleProvider.notifier).set(code),
+    pullProfile: () => ref.read(profileSyncServiceProvider).pull(userId),
     wipeLocalData: () async {
       await ref.read(appDatabaseProvider).wipe();
       ref.invalidate(appDatabaseProvider); // a fresh, empty encrypted database

@@ -22,6 +22,7 @@ const AiPlanSchema = z.object({
   weeks_total: z.number().int(),
   rationale_en: z.string(),
   rationale_fr: z.string(),
+  exercise_reasons: z.array(z.object({ exercise_slug: z.string(), reason_en: z.string(), reason_fr: z.string() })),
   sessions: z.array(z.object({
     week_number: z.number().int(),
     day_of_week: z.number().int(),
@@ -44,12 +45,16 @@ const SYSTEM_PROMPT = `You are Tekto's training plan generator. You create scien
 RULES (non-negotiable):
 1. Use only exercise slugs from the AVAILABLE EXERCISES list in the user message.
 2. Weekly working sets per primary muscle: beginner 10–14, intermediate 14–18, advanced 16–22.
-3. Never schedule two consecutive days that train the same primary muscle.
+3. Each week has at most 6 sessions (at least one rest day). Sessions on consecutive days never share a primary muscle.
 4. Each session must fit the user's session length (count ~45 s of work per set plus the prescribed rest).
 5. weeks_total is between 4 and 12; output every session of every week (week_number 1..weeks_total, day_of_week 1 = Monday … 7 = Sunday).
 6. Show progressive overload across weeks (reps, sets or intensity).
 7. Set rpe_target only for intermediate and advanced users; otherwise null.
-8. Write names and rationales in both English and French.`;
+8. Write names and rationales in both English and French.
+9. When TRAINING DAYS are given, every week uses exactly those day_of_week values, one session per day.
+10. weeks_total is 8 unless the user's goal clearly needs another length. Follow this shape: the first quarter finds working weights, then more sets, then heavier sets with fewer reps, and the last week is lighter (about 60 % of the usual sets).
+11. Name sessions in full words a beginner understands ("Lower body strength", never "Lower A" or "Day 1").
+12. exercise_reasons: one entry per distinct exercise in the plan. Say in one plain sentence (at most 120 characters) why it is there for this user, in both languages. Never give medical advice, a diagnosis or a promise.`;
 
 Deno.serve(async (req: Request) => {
   const requestStartedAt = performance.now();
@@ -80,7 +85,8 @@ Deno.serve(async (req: Request) => {
     equipment: user.equipment ?? [],
     limitations: user.limitations ?? [],
     session_length_min: user.session_length_min,
-    days_per_week: user.days_per_week,
+    days_per_week: user.training_days?.length || user.days_per_week,
+    training_days: user.training_days ?? null,
     strength_estimates: user.strength_estimates,
     focus_muscles: user.focus_muscles ?? [],
   };
@@ -98,7 +104,7 @@ Deno.serve(async (req: Request) => {
       templates: (templateRows ?? []).map((r: { body: PlanTemplateDef }) => r.body),
       library,
       nowMs: () => Date.now(),
-      generateAiPlan: (previousErrors) => generateAiPlan(profile, user.language, library, previousErrors),
+      generateAiPlan: (previousErrors, capped) => generateAiPlan(capped, user.language, library, previousErrors),
     },
   );
   if (!result.ok) {
@@ -120,6 +126,8 @@ Deno.serve(async (req: Request) => {
           weeks_total: result.plan.weeks_total,
           rationale_en: result.rationale_en,
           rationale_fr: result.rationale_fr,
+          phases: result.phases,
+          targets: result.targets,
           source: result.source,
           template_slug: result.template_slug,
           start_date: startDate,
@@ -164,6 +172,8 @@ Deno.serve(async (req: Request) => {
       template_slug: result.template_slug,
       rationale_en: result.rationale_en,
       rationale_fr: result.rationale_fr,
+      phases: result.phases,
+      targets: result.targets,
       fallback_notice: result.fallback_notice,
       notices: result.notices,
       sessions: saved.sessions,
@@ -186,6 +196,7 @@ async function generateAiPlan(
     `- Goal: ${profile.goal}`,
     `- Level: ${profile.level}`,
     `- Days per week: ${profile.days_per_week}`,
+    `- TRAINING DAYS (day_of_week, 1 = Monday): ${profile.training_days?.length ? profile.training_days.join(', ') : 'free choice'}`,
     `- Session length: ${profile.session_length_min} minutes`,
     `- Equipment: ${profile.equipment.join(', ')}`,
     `- Limitations: ${profile.limitations.length ? profile.limitations.join(', ') : 'none'}`,
@@ -247,6 +258,8 @@ async function saveSessions(
       rpe_target: e.rpe_target ?? null,
       rest_sec: e.rest_sec,
       suggested_weight_kg: e.suggested_weight_kg ?? null,
+      reason_en: e.reason_en ?? null,
+      reason_fr: e.reason_fr ?? null,
     }))
   );
   const { data: savedExercises, error: eErr } = await db.from('plan_exercises').insert(exerciseRows).select('id, session_id');
@@ -273,6 +286,8 @@ async function saveSessions(
         rest_sec: e.rest_sec,
         rpe_target: e.rpe_target ?? null,
         suggested_weight_kg: e.suggested_weight_kg ?? null,
+        reason_en: e.reason_en ?? null,
+        reason_fr: e.reason_fr ?? null,
       };
     }),
   }));

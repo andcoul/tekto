@@ -22,8 +22,8 @@
     {
       "ref": "a1",
       "day_of_week": 1,
-      "name_en": "Workout A",
-      "name_fr": "Séance A",
+      "name_en": "Squat, bench press and row",
+      "name_fr": "Squat, développé couché et rowing",
       "exercises": [
         {
           "exercise_slug": "barbell-squat",
@@ -54,8 +54,8 @@
     {
       "ref": "b",
       "day_of_week": 3,
-      "name_en": "Workout B",
-      "name_fr": "Séance B",
+      "name_en": "Squat, overhead press and deadlift",
+      "name_fr": "Squat, développé militaire et soulevé de terre",
       "exercises": [
         {
           "exercise_slug": "barbell-squat",
@@ -86,8 +86,8 @@
     {
       "ref": "a2",
       "day_of_week": 5,
-      "name_en": "Workout A",
-      "name_fr": "Séance A",
+      "name_en": "Squat, bench press and row",
+      "name_fr": "Squat, développé couché et rowing",
       "exercises": [
         {
           "exercise_slug": "barbell-squat",

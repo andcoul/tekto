@@ -15,15 +15,18 @@ void main() {
     dir = await Directory.systemTemp.createTemp('tekto_videos');
   });
   tearDown(() async {
-    await db.close();
+    await db.close().timeout(const Duration(seconds: 5), onTimeout: () {});
     await dir.delete(recursive: true);
   });
 
   VideoDownloadService service({Set<String> failing = const {}}) => VideoDownloadService(
         db: db,
         fetchUrls: (_) async => [
-          {'exercise_slug': 'push-up', 'download_url_front': 'https://dl/push-up.mp4',
-            'captions': {'en': 'https://c/en.vtt', 'fr': 'https://c/fr.vtt'}},
+          {
+            'exercise_slug': 'push-up',
+            'download_url_front': 'https://dl/push-up.mp4',
+            'captions': {'en': 'https://c/en.vtt', 'fr': 'https://c/fr.vtt'}
+          },
           {'exercise_slug': 'broken', 'download_url_front': 'https://dl/broken.mp4', 'captions': <String, String>{}},
         ],
         download: (url, path, _) async {

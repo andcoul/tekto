@@ -33,8 +33,6 @@ dependencies:
 
   # Video playback
   video_player: ^2.9.1           # platform video player
-  chewie: ^1.8.5                 # controls wrapper for video_player
-
   # In-app purchases
   purchases_flutter: ^11.0.1      # RevenueCat cross-platform IAP SDK
 
@@ -48,6 +46,10 @@ dependencies:
   connectivity_plus: ^6.0.3      # network connectivity state
 
   # Localization
+  cupertino_icons: ^1.0.8        # one icon family on both platforms (design tour)
+  pdf: ^3.11.0                   # monthly report as a PDF (FR-059)
+  printing: ^5.13.0              # save or share that PDF
+
   intl: ^0.20.3                  # ICU-based formatting for ARB files
 
   # Animations (haptics use Flutter's built-in HapticFeedback)
@@ -98,6 +100,7 @@ flutter:
 
   assets:
     - assets/images/
+    - assets/images/ex/   # exercise photos, cut from the approved clips
     - assets/icons/
     - assets/video/   # welcome + paywall clips with EN/FR captions (FR-031, FR-043)
 

@@ -2,6 +2,7 @@
 import 'dart:convert';
 
 import 'package:drift/native.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -29,7 +30,7 @@ void main() {
 
   tearDown(() async {
     queue.dispose();
-    await db.close();
+    await db.close().timeout(const Duration(seconds: 5), onTimeout: () {});
   });
 
   Future<void> pump(WidgetTester tester, {bool? initial, Locale locale = const Locale('en')}) async {
@@ -64,7 +65,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byTooltip('Helpful'), findsNothing);
     expect(find.byTooltip('Not helpful'), findsNothing);
-    expect(find.byIcon(Icons.thumb_up), findsOneWidget);
+    expect(find.byIcon(CupertinoIcons.hand_thumbsup_fill), findsOneWidget);
 
     final rows = (await tester.runAsync(() => db.select(db.syncQueueTable).get()))!;
     expect(rows.map((r) => (r.operation, r.tableName_)), [('update', 'coach_messages')]);
@@ -74,6 +75,6 @@ void main() {
   testWidgets('an already rated message shows its rating and no buttons', (tester) async {
     await pump(tester, initial: false);
     expect(find.byTooltip('Helpful'), findsNothing);
-    expect(find.byIcon(Icons.thumb_down), findsOneWidget);
+    expect(find.byIcon(CupertinoIcons.hand_thumbsdown_fill), findsOneWidget);
   });
 }

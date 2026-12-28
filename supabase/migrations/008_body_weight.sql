@@ -3,7 +3,7 @@
 -- 007 is reserved for the metrics views (T115).
 
 CREATE TABLE public.body_weight_entries (
-  id           uuid PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id           uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id      uuid NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
   weight_kg    numeric(5,2) NOT NULL CHECK (weight_kg > 0),
   measured_on  date NOT NULL,

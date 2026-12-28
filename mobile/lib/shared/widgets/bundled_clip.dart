@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 
-import '../../core/theme/app_theme.dart' show AppColors;
-
 /// A short clip bundled with the app (welcome, paywall value videos): muted, looping, with
 /// captions in the app language, no network. Shows [placeholder] when the clip is missing or
 /// cannot play (tests, or before the content workstream delivers the file).
@@ -13,9 +11,13 @@ class BundledClip extends StatefulWidget {
     required this.asset,
     required this.captionsAsset,
     required this.placeholder,
-    this.captionAlignment = Alignment.bottomCenter,
+    this.onCaption,
     this.scrim,
+    this.alignment = Alignment.center,
   });
+
+  /// Which part of the clip stays in view when it is cropped.
+  final Alignment alignment;
 
   final String asset;
 
@@ -23,8 +25,9 @@ class BundledClip extends StatefulWidget {
   final String Function(String languageCode) captionsAsset;
   final Widget placeholder;
 
-  /// Where the caption sits; move it when the screen puts its own text over the bottom.
-  final AlignmentGeometry captionAlignment;
+  /// Set when the screen shows the caption itself, clear of its own text; called with each cue and
+  /// with '' between cues. Otherwise the caption sits over the bottom of the clip.
+  final ValueChanged<String>? onCaption;
 
   /// Drawn over the clip (and the placeholder) but under the caption, e.g. a fade for the screen's text.
   final Widget? scrim;
@@ -58,10 +61,22 @@ class _BundledClipState extends State<BundledClip> {
       await controller.setVolume(0);
       await controller.setLooping(true);
       await controller.play();
-      if (mounted) setState(() => _ready = true);
+      if (!mounted) return;
+      if (widget.onCaption != null) controller.addListener(_reportCaption);
+      setState(() => _ready = true);
+      _reportCaption();
     } on Object {
       // No clip or no player: the placeholder stays.
     }
+  }
+
+  String _caption = '';
+
+  void _reportCaption() {
+    final text = _controller?.value.caption.text ?? '';
+    if (text == _caption) return;
+    _caption = text;
+    widget.onCaption?.call(text);
   }
 
   @override
@@ -80,6 +95,8 @@ class _BundledClipState extends State<BundledClip> {
     return Stack(fit: StackFit.expand, children: [
       FittedBox(
         fit: BoxFit.cover,
+        clipBehavior: Clip.hardEdge, // the clip is taller than its frame
+        alignment: widget.alignment,
         child: SizedBox(
           width: controller.value.size.width,
           height: controller.value.size.height,
@@ -87,14 +104,15 @@ class _BundledClipState extends State<BundledClip> {
         ),
       ),
       if (scrim != null) scrim,
-      Align(
-        alignment: widget.captionAlignment,
-        // The caption changes as the clip plays, so it listens to the player.
-        child: ValueListenableBuilder<VideoPlayerValue>(
-          valueListenable: controller,
-          builder: (_, value, __) => ClipCaption(text: value.caption.text),
+      if (widget.onCaption == null)
+        Align(
+          alignment: Alignment.bottomCenter,
+          // The caption changes as the clip plays, so it listens to the player.
+          child: ValueListenableBuilder<VideoPlayerValue>(
+            valueListenable: controller,
+            builder: (_, value, __) => ClipCaption(text: value.caption.text),
+          ),
         ),
-      ),
     ]);
   }
 }
@@ -112,13 +130,13 @@ class ClipCaption extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
       child: DecoratedBox(
-        decoration: BoxDecoration(color: AppColors.ink.withValues(alpha: .72), borderRadius: BorderRadius.circular(8)),
+        decoration: BoxDecoration(color: const Color(0xB821120A), borderRadius: BorderRadius.circular(8)),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           child: Text(
             text,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.frost, fontSize: 15, height: 1.3),
+            style: const TextStyle(color: Colors.white, fontSize: 15, height: 1.3),
           ),
         ),
       ),
