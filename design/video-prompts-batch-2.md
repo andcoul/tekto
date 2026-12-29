@@ -29,20 +29,20 @@
 
 | # | File | Lead | Now (11-23) | Status |
 |---|---|---|---|---|
-| 01 | `chest-bench-press.mp4` (redo) | Black man | Needs fix → [to fix](videos-to-fix.md) | Delivered |
-| 24 | `legs-front-squat.mp4` | Black woman | Needs fix → [to fix](videos-to-fix.md) | Delivered |
+| 01 | `chest-bench-press.mp4` (redo) | Black man | Passed (Omni redo, 2026-12-28) | Delivered |
+| 24 | `legs-front-squat.mp4` | Black woman | Passed (Omni redo, 2026-12-29) | Delivered |
 | 25 | `legs-deadlift.mp4` | Black man | Passed | Delivered |
 | 26 | `legs-bulgarian-split-squat.mp4` | white woman | Passed | Delivered |
 | 27 | `legs-leg-press.mp4` | Black man | Passed | Delivered. Review 5 (2026-11-19): redone with Veo 3.1 Fast from a legs-extended start frame, better lit; knees to 90° then legs pushed straight; sped to 6.8 s |
-| 28 | `legs-calf-raise.mp4` | South Asian man | Needs fix → [to fix](videos-to-fix.md) | Delivered |
-| 29 | `legs-lying-leg-curl.mp4` | Black woman | Needs fix → [to fix](videos-to-fix.md) | Delivered |
-| 30 | `legs-bodyweight-squat.mp4` | East Asian man | Needs fix → [to fix](videos-to-fix.md) | Delivered |
+| 28 | `legs-calf-raise.mp4` | South Asian man | Passed (Omni redo, 2026-12-29) | Delivered |
+| 29 | `legs-lying-leg-curl.mp4` | Black woman | Passed (Omni redo, 2026-12-29) | Delivered |
+| 30 | `legs-bodyweight-squat.mp4` | East Asian man | Passed 2026-12-28 | Delivered |
 | 31 | `chest-db-bench-press.mp4` | Black woman | Passed | Delivered |
-| 32 | `chest-cable-fly.mp4` | Latino man | Needs fix → [to fix](videos-to-fix.md) | Delivered |
-| 33 | `chest-dip.mp4` | Black man | Needs fix → [to fix](videos-to-fix.md) | Review 3 (2026-11-19, user remarks): redone from a bottom start frame; upper arms reach parallel |
-| 34 | `chest-incline-push-up.mp4` | Black woman | Needs fix → [to fix](videos-to-fix.md) | Delivered |
+| 32 | `chest-cable-fly.mp4` | Latino man | Passed (Omni redo, 2026-12-29) | Delivered |
+| 33 | `chest-dip.mp4` | Black man | Passed (Omni redo, 2026-12-29) | Review 3 (2026-11-19, user remarks): redone from a bottom start frame; upper arms reach parallel |
+| 34 | `chest-incline-push-up.mp4` | Black woman | Passed (Omni redo, 2026-12-29) | Delivered |
 | 35 | `back-db-row.mp4` | Black woman | Passed | Delivered |
-| 36 | `back-seated-cable-row.mp4` | East Asian woman | Needs fix → [to fix](videos-to-fix.md) | Delivered |
+| 36 | `back-seated-cable-row.mp4` | East Asian woman | Passed (Omni redo, 2026-12-29) | Delivered |
 | 37 | `back-face-pull.mp4` | Black man | Passed | Review 3 (2026-11-19, user remarks): redone standing about 1.5 m back so the cable stays taut; full arm extension |
 | 38 | `shoulders-db-shoulder-press.mp4` | Black man | Passed | Delivered |
 | 39 | `shoulders-rear-delt-fly.mp4` | Middle Eastern woman | Passed | Delivered (redo, Part C) |
@@ -51,7 +51,7 @@
 | 42 | `core-dead-bug.mp4` | Black woman | Dropped (replaced by the reverse crunch) | **Dropped**: 8 tries never got the opposite arm and leg right. Replaced by 46 `core-reverse-crunch.mp4` in batch 3. Takes archived in `design/models test videos/first-takes/`. |
 | 43 | `core-pallof-press.mp4` | Black man | Passed | Delivered |
 | 44 | `glutes-glute-bridge.mp4` | Latina woman | Passed | Delivered (redo, Part C) |
-| 45 | `glutes-kettlebell-swing.mp4` | Black man | Needs fix → [to fix](videos-to-fix.md) | Delivered |
+| 45 | `glutes-kettlebell-swing.mp4` | Black man | Passed (Omni redo, 2026-12-29) | Delivered |
 "In library: no" means the clip is converted, but the app can't show it until the exercise is added to `content/exercises/exercises.json` with cues and captions in English and French (Video Gate).
 
 Usable, but a coach should confirm the range before instructional use: `legs-bulgarian-split-squat.mp4` and `chest-dip.mp4` are both shallow.

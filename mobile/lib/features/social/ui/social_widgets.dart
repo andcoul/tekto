@@ -1,10 +1,11 @@
-// Shared by the friends, invite and profile screens: the initials avatar and the sharing choice.
+// Shared by the friends, invite and profile screens: the avatar and the sharing choice.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/gen/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/tek.dart';
+import '../../profile/data/profile_photo.dart';
 import '../../settings/domain/settings_service.dart';
 import '../../settings/ui/settings_screen.dart';
 
@@ -27,6 +28,30 @@ class InitialsAvatar extends StatelessWidget {
         child: Text(initials,
             textScaler: TextScaler.noScaling, style: context.t.titleMedium!.copyWith(fontSize: size * 0.36, height: 1)),
       ),
+    );
+  }
+}
+
+/// A person's photo, or their initials when they have none (FR-049, FR-053).
+class PersonAvatar extends ConsumerWidget {
+  const PersonAvatar({super.key, required this.userId, required this.name, this.size = 44});
+  final String userId, name;
+  final double size;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final initials = InitialsAvatar(name: name, size: size);
+    final photo = ref.watch(profilePhotoProvider(userId)).value;
+    if (photo == null) return initials;
+    return ClipOval(
+      child: Image.memory(photo,
+          width: size,
+          height: size,
+          fit: BoxFit.cover,
+          cacheWidth: (size * MediaQuery.devicePixelRatioOf(context)).ceil(),
+          gaplessPlayback: true,
+          excludeFromSemantics: true,
+          errorBuilder: (_, __, ___) => initials),
     );
   }
 }

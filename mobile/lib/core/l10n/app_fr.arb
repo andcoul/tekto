@@ -930,5 +930,16 @@
   "coachYesterday": "Hier",
   "coachDeleteChat": "Supprimer la discussion",
   "coachDeleteChatTitle": "Supprimer cette discussion ?",
-  "coachDeleteChatBody": "Elle est retirée de ce téléphone et de nos serveurs. Cette action est définitive."
+  "coachDeleteChatBody": "Elle est retirée de ce téléphone et de nos serveurs. Cette action est définitive.",
+  "photoChange": "Changer votre photo de profil",
+  "photoTitle": "Photo de profil",
+  "photoWhoSees": "Seuls les amis que vous acceptez la voient.",
+  "photoTake": "Prendre une photo",
+  "photoChoose": "Choisir dans vos photos",
+  "photoRemove": "Supprimer la photo",
+  "photoFrame": "Déplacez et zoomez",
+  "photoUse": "Utiliser cette photo",
+  "photoSaveFailed": "Votre photo n'a pas été enregistrée. Vérifiez votre connexion et réessayez.",
+  "photoOpenFailed": "Impossible d'ouvrir cette photo. Essayez-en une autre.",
+  "photoNoAccess": "Tekto n'a pas accès à l'appareil photo. Autorisez-le dans les réglages du téléphone."
 }

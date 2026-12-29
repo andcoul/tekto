@@ -887,7 +887,7 @@ class RoundButton extends StatelessWidget {
           minimumSize: Size.square(size),
           backgroundColor: onPhoto ? const Color(0xA80D0B0A) : color ?? context.c.fill,
           foregroundColor: onPhoto ? Colors.white : context.c.text,
-          disabledBackgroundColor: context.c.fill.withValues(alpha: 0.5),
+          disabledBackgroundColor: color ?? context.c.fill.withValues(alpha: 0.5),
         ),
         icon: Icon(icon, size: iconSize),
       );

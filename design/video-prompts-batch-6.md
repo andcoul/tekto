@@ -23,21 +23,21 @@ The exercise data (names, cues, mistakes, muscles, equipment, variations, in Eng
 
 | # | File | Equipment | Lead | Now (11-23) | Status |
 |---|---|---|---|---|---|
-| 133 | `chest-smith-bench-press.mp4` | smith_machine + bench | Black man | Needs fix → [to fix](videos-to-fix.md) | Delivered 2026-11-22 (two-picture method; coach review T141 pending) |
+| 133 | `chest-smith-bench-press.mp4` | smith_machine + bench | Black man | Passed (Omni redo, 2026-12-29) | Delivered 2026-11-22 (two-picture method; coach review T141 pending) |
 | 134 | `chest-incline-machine-press.mp4` | machine | Black woman | To generate → [to generate](videos-to-generate.md) | To do |
 | 135 | `chest-low-to-high-cable-fly.mp4` | cable | white woman | To generate → [to generate](videos-to-generate.md) | To do |
 | 136 | `chest-db-floor-press.mp4` | dumbbell | Black man | Passed | Delivered 2026-11-22 (Veo, one take; coach review T141 pending) |
-| 137 | `chest-db-pullover.mp4` | dumbbell + bench | East Asian man | Needs fix → [to fix](videos-to-fix.md) | Delivered 2026-11-22 (Veo, one take; coach review T141 pending) |
+| 137 | `chest-db-pullover.mp4` | dumbbell + bench | East Asian man | Passed (Omni redo, 2026-12-29) | Delivered 2026-11-22 (Veo, one take; coach review T141 pending) |
 | 138 | `chest-suspension-push-up.mp4` | suspension + bodyweight | Black woman | To generate → [to generate](videos-to-generate.md) | To do |
 | 139 | `chest-single-arm-cable-press.mp4` | cable | Latina woman | To generate → [to generate](videos-to-generate.md) | To do |
-| 140 | `chest-smith-incline-press.mp4` | smith_machine + bench | Black man | To generate → [to generate](videos-to-generate.md) | To do |
-| 141 | `arms-smith-close-grip-bench.mp4` | smith_machine + bench | South Asian woman | To generate → [to generate](videos-to-generate.md) | Skipped: image edit would not make the lockout picture |
+| 140 | `chest-smith-incline-press.mp4` | smith_machine + bench | Black man | Passed 2026-12-28 | To do |
+| 141 | `arms-smith-close-grip-bench.mp4` | smith_machine + bench | South Asian woman | Passed 2026-12-28 | Skipped: image edit would not make the lockout picture |
 | 142 | `shoulders-smith-press.mp4` | smith_machine + bench | Black woman | Passed | Delivered 2026-11-22 (two-picture method; coach review T141 pending) |
 | 143 | `back-smith-row.mp4` | smith_machine | Black man | To generate → [to generate](videos-to-generate.md) | Failed 2026-11-22: stands up and shrugs instead of rowing |
 | 144 | `legs-smith-rdl.mp4` | smith_machine | Black woman | Needs fix → [to fix](videos-to-fix.md) | Delivered 2026-11-22 (two-picture method; coach review T141 pending) |
 | 145 | `legs-smith-split-squat.mp4` | smith_machine | white woman | To generate → [to generate](videos-to-generate.md) | Failed 2026-11-22: bar tilts steeply |
 | 146 | `glutes-smith-hip-thrust.mp4` | smith_machine + bench | Black man | To generate → [to generate](videos-to-generate.md) | Failed 2026-11-22: bar floats away from the hips |
-| 147 | `legs-smith-reverse-lunge.mp4` | smith_machine | East Asian man | To generate → [to generate](videos-to-generate.md) | To do |
+| 147 | `legs-smith-lunge.mp4` | smith_machine | East Asian man | Passed 2026-12-28 | In the library 2026-12-29 (forward step, was planned as a reverse lunge) |
 | 148 | `legs-smith-calf-raise.mp4` | smith_machine | Black woman | To generate → [to generate](videos-to-generate.md) | To do |
 | 149 | `back-smith-shrug.mp4` | smith_machine | Latina woman | To generate → [to generate](videos-to-generate.md) | To do |
 | 150 | `back-chin-up.mp4` | bodyweight + pull_up_bar | Black man | Passed | Delivered 2026-11-22 (Veo, one take; coach review T141 pending) |
@@ -57,11 +57,11 @@ The exercise data (names, cues, mistakes, muscles, equipment, variations, in Eng
 | 164 | `legs-single-leg-extension.mp4` | machine | Black woman | To generate → [to generate](videos-to-generate.md) | To do |
 | 165 | `legs-barbell-reverse-lunge.mp4` | barbell | white woman | To generate → [to generate](videos-to-generate.md) | Failed 2026-11-22: never steps, stays in split stance |
 | 166 | `legs-pause-squat.mp4` | barbell | Black man | Passed | Delivered 2026-11-22 (Veo, one take; coach review T141 pending) |
-| 167 | `legs-deficit-deadlift.mp4` | barbell | East Asian man | Needs fix → [to fix](videos-to-fix.md) | Delivered 2026-11-22 (Veo, one take; coach review T141 pending) |
+| 167 | `legs-deficit-deadlift.mp4` | barbell | East Asian man | Passed (Omni redo, 2026-12-29) | Delivered 2026-11-22 (Veo, one take; coach review T141 pending) |
 | 168 | `legs-nordic-curl.mp4` | bodyweight + machine | Black woman | To generate → [to generate](videos-to-generate.md) | To do |
 | 169 | `legs-db-split-squat.mp4` | dumbbell | Latina woman | Passed | Delivered 2026-11-22 (Veo, one take; coach review T141 pending) |
 | 170 | `legs-landmine-squat.mp4` | barbell | Black man | To generate → [to generate](videos-to-generate.md) | To do |
-| 171 | `legs-single-leg-rdl.mp4` | dumbbell | South Asian woman | Needs fix → [to fix](videos-to-fix.md) | Delivered 2026-11-22 (Veo, one take; coach review T141 pending) |
+| 171 | `legs-single-leg-rdl.mp4` | dumbbell | South Asian woman | Passed (Omni redo, 2026-12-29) | Delivered 2026-11-22 (Veo, one take; coach review T141 pending) |
 | 172 | `legs-cossack-squat.mp4` | bodyweight | Black woman | To generate → [to generate](videos-to-generate.md) | Failed (manual): kicks the leg up |
 | 173 | `legs-hip-adduction.mp4` | machine | Black man | To generate → [to generate](videos-to-generate.md) | To do |
 | 174 | `legs-hip-adduction-lean.mp4` | machine | Black woman | To generate → [to generate](videos-to-generate.md) | To do |
@@ -77,18 +77,18 @@ The exercise data (names, cues, mistakes, muscles, equipment, variations, in Eng
 | 184 | `shoulders-z-press.mp4` | barbell | Black woman | Passed | Delivered 2026-11-22 (Veo, one take; coach review T141 pending) |
 | 185 | `shoulders-band-face-pull.mp4` | bands | white woman | Needs fix → [to fix](videos-to-fix.md) | Delivered 2026-11-22 (Veo, one take; check: loose band loop hangs below the hands; coach review T141 pending) |
 | 186 | `arms-behind-body-cable-curl.mp4` | cable | Black man | To generate → [to generate](videos-to-generate.md) | To do |
-| 187 | `arms-spider-curl.mp4` | dumbbell + bench | East Asian man | Needs fix → [to fix](videos-to-fix.md) | Delivered 2026-11-22 (Veo, one take; coach review T141 pending) |
+| 187 | `arms-spider-curl.mp4` | dumbbell + bench | East Asian man | Passed (Omni redo, 2026-12-29) | Delivered 2026-11-22 (Veo, one take; coach review T141 pending) |
 | 188 | `arms-machine-preacher-curl.mp4` | machine | Black woman | To generate → [to generate](videos-to-generate.md) | To do |
 | 189 | `arms-cable-overhead-extension.mp4` | cable | Latina woman | To generate → [to generate](videos-to-generate.md) | To do |
 | 190 | `arms-db-kickback.mp4` | dumbbell + bench | Black man | To generate → [to generate](videos-to-generate.md) | Failed 3 times: the whole arm swings |
-| 191 | `arms-ez-bar-skull-crusher.mp4` | barbell + bench | South Asian woman | Needs fix → [to fix](videos-to-fix.md) | Delivered 2026-11-22 (Veo, one take; check: upper arms drift a little; coach review T141 pending) |
+| 191 | `arms-ez-bar-skull-crusher.mp4` | barbell + bench | South Asian woman | Passed (Omni redo, 2026-12-29) | Delivered 2026-11-22 (Veo, one take; check: upper arms drift a little; coach review T141 pending) |
 | 192 | `arms-reverse-curl.mp4` | barbell | Black woman | Passed | Delivered 2026-11-22 (Veo, one take; coach review T141 pending) |
 | 193 | `arms-cable-hammer-curl.mp4` | cable | Black man | To generate → [to generate](videos-to-generate.md) | To do |
 | 194 | `arms-suspension-curl.mp4` | suspension + bodyweight | Black woman | Needs fix → [to fix](videos-to-fix.md) | Delivered 2026-11-22 (manual, two-picture method; coach review T141 pending) |
 | 195 | `glutes-machine-hip-thrust.mp4` | machine | white woman | To generate → [to generate](videos-to-generate.md) | To do |
 | 196 | `glutes-reverse-hyper.mp4` | machine | Black man | To generate → [to generate](videos-to-generate.md) | To do |
 | 197 | `glutes-kettlebell-deadlift.mp4` | dumbbell | East Asian man | Passed | Delivered 2026-11-22 (Veo, one take; coach review T141 pending) |
-| 198 | `glutes-curtsy-lunge.mp4` | dumbbell | Black woman | Needs fix → [to fix](videos-to-fix.md) | Delivered 2026-11-22 (Veo, one take; check: moderate depth; coach review T141 pending) |
+| 198 | `glutes-curtsy-lunge.mp4` | dumbbell | Black woman | Passed (Omni redo, 2026-12-29) | Delivered 2026-11-22 (Veo, one take; check: moderate depth; coach review T141 pending) |
 | 199 | `glutes-cable-abduction.mp4` | cable | Latina woman | To generate → [to generate](videos-to-generate.md) | To do |
 | 200 | `core-hanging-knee-raise.mp4` | bodyweight + pull_up_bar | Black man | Passed | Delivered 2026-11-22 (Veo, one take; coach review T141 pending) |
 | 201 | `core-cable-woodchop.mp4` | cable | South Asian woman | To generate → [to generate](videos-to-generate.md) | To do |

@@ -5,6 +5,7 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:tekto/core/di/providers.dart';
 import 'package:tekto/features/plan/domain/plan_provider.dart';
+import 'package:tekto/features/profile/data/profile_photo.dart';
 import 'package:tekto/shared/services/api/supabase_client.dart';
 import 'package:tekto/shared/services/local_db/database.dart';
 import 'package:tekto/shared/services/sync/sync_queue.dart';
@@ -234,6 +235,11 @@ final settingsServiceProvider = Provider<SettingsService?>((ref) {
     pullProfile: () => ref.read(profileSyncServiceProvider).pull(userId),
     wipeLocalData: () async {
       await ref.read(appDatabaseProvider).wipe();
+      try {
+        await ref.read(photoFileProvider).write(userId, null);
+      } on Object {
+        // The account and its photo on the server are already gone.
+      }
       ref.invalidate(appDatabaseProvider); // a fresh, empty encrypted database
     },
   );

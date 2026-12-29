@@ -31,8 +31,6 @@
     <key>UISupportedInterfaceOrientations</key>
     <array>
         <string>UIInterfaceOrientationPortrait</string>
-        <string>UIInterfaceOrientationLandscapeLeft</string>
-        <string>UIInterfaceOrientationLandscapeRight</string>
     </array>
     <key>UISupportedInterfaceOrientations~ipad</key>
     <array>
@@ -45,7 +43,9 @@
     <false/>
     <!-- Privacy -->
     <key>NSCameraUsageDescription</key>
-    <string>Tekto uses the camera to analyze your exercise form and count reps in real time. No video is recorded or transmitted.</string>
+    <string>Tekto uses the camera to check your exercise form and count reps live, and to take your profile photo if you want one. No video is recorded or transmitted.</string>
+    <key>NSPhotoLibraryUsageDescription</key>
+    <string>Tekto uses the photo you choose as your profile photo.</string>
     <!-- Plain http only for *.local and link-local hosts (the development backend) -->
     <key>NSAppTransportSecurity</key>
     <dict>

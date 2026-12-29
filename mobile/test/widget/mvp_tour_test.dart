@@ -23,6 +23,7 @@ import 'package:tekto/features/plan/domain/adaptation_provider.dart';
 import 'package:tekto/features/plan/domain/plan_provider.dart';
 import 'package:tekto/features/plan/ui/plan_overview_screen.dart';
 import 'package:tekto/features/plan/ui/plan_why_screen.dart';
+import 'package:tekto/features/profile/data/profile_photo.dart';
 import 'package:tekto/features/profile/ui/profile_screen.dart';
 import 'package:tekto/features/progress/ui/monthly_report_screen.dart';
 import 'package:tekto/features/progress/ui/progress_screen.dart';
@@ -44,6 +45,7 @@ import 'package:tekto/shared/services/local_db/database.dart';
 import 'package:tekto/shared/services/sync/sync_queue.dart';
 import 'package:tekto/shared/widgets/tekto_tab_bar.dart';
 
+import '../helpers/fake_photo_store.dart';
 import '../helpers/workout_fixtures.dart';
 import '../unit/progress_repository_test.dart' show kNow, seedHistory;
 
@@ -133,6 +135,8 @@ void main() {
         friendRequestsProvider.overrideWith((ref) async => const []),
         feedProvider.overrideWith((ref) async => const []),
         currentUserIdProvider.overrideWithValue(kUserId),
+        photoStoreProvider.overrideWithValue(FakePhotoStore()),
+        photoFileProvider.overrideWithValue(FakePhotoFile()),
         clockProvider.overrideWithValue(() => now ?? kNow),
         activePlanProvider.overrideWith((ref) => Stream.value(_plan)),
         unseenAdaptationProvider.overrideWith((ref) => Stream.value(null)),

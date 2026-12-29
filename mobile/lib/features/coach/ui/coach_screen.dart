@@ -127,6 +127,7 @@ class _CoachScreenState extends ConsumerState<CoachScreen> {
                   color: Colors.transparent,
                   label: l.coachPastChats,
                   onPressed: busy ? null : _pastChats),
+              const SizedBox(width: 8),
               RoundButton(
                   icon: CupertinoIcons.square_pencil,
                   color: Colors.transparent,
@@ -134,6 +135,7 @@ class _CoachScreenState extends ConsumerState<CoachScreen> {
                   onPressed: busy || coachState.messages.isEmpty
                       ? null
                       : () => ref.read(coachControllerProvider.notifier).newChat()),
+              const SizedBox(width: 8),
               RoundButton(
                   icon: CupertinoIcons.xmark,
                   iconSize: 17,

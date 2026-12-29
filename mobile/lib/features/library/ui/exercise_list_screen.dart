@@ -17,8 +17,8 @@ const _equipment = [...kEquipmentChoices, kBodyweight];
 
 bool trainsGroup(ExerciseModel e, String group) => e.musclePrimary.any((m) => muscleGroupOf(m) == group);
 
-/// Library tab (FR-013): search, muscles, and one shelf of photos per muscle. With a filter or a
-/// search, a plain list. [group] opens it on one muscle.
+/// Library tab (FR-013): search, a large photo card per muscle, and one shelf of photos per muscle.
+/// With a filter or a search, a plain list. [group] opens it on one muscle, as a wall of photos.
 class ExerciseListScreen extends ConsumerStatefulWidget {
   const ExerciseListScreen({super.key, this.group});
   final String? group;
@@ -77,6 +77,16 @@ class _ExerciseListScreenState extends ConsumerState<ExerciseListScreen> {
     final browsing = query.isEmpty && _groups.isEmpty && _gear.isEmpty;
     final total = all.value?.length ?? 0;
     final pinned = widget.group != null;
+    // One muscle: a wall of photos. Very large text needs the full width of a row.
+    final wall = pinned &&
+        query.isEmpty &&
+        _gear.isEmpty &&
+        _groups.length == 1 &&
+        MediaQuery.textScalerOf(context).scale(16) <= 22;
+    final groups = [
+      for (final g in kMuscleGroups)
+        if (all.value?.any((e) => trainsGroup(e, g)) ?? false) g,
+    ];
 
     return Scaffold(
       appBar: pinned
@@ -150,23 +160,32 @@ class _ExerciseListScreenState extends ConsumerState<ExerciseListScreen> {
               ),
             )
           else if (browsing) ...[
-            SliverToBoxAdapter(child: _MuscleRow(all: all.value!, lang: lang)),
-            for (final g in kMuscleGroups)
-              if (all.value!.any((e) => trainsGroup(e, g)))
-                SliverToBoxAdapter(
-                  child: _Shelf(
-                    group: g,
-                    lang: lang,
-                    items: [
-                      for (final e in all.value!)
-                        if (trainsGroup(e, g)) e,
-                    ],
-                  ),
-                ),
+            SliverToBoxAdapter(child: _MuscleCards(all: all.value!, groups: groups, lang: lang)),
+            SliverList.builder(
+              itemCount: groups.length,
+              itemBuilder: (context, i) => _Shelf(
+                group: groups[i],
+                lang: lang,
+                items: [
+                  for (final e in all.value!)
+                    if (trainsGroup(e, groups[i])) e,
+                ],
+              ),
+            ),
           ] else if (list.isEmpty)
             SliverFillRemaining(
               hasScrollBody: false,
               child: EmptyState(icon: CupertinoIcons.search, title: l.libraryEmpty, text: l.libraryEmptyBody),
+            )
+          else if (wall)
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
+              sliver: SliverGrid.builder(
+                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                    maxCrossAxisExtent: 240, mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: 3 / 4),
+                itemCount: list.length,
+                itemBuilder: (context, i) => _ExerciseCard(list[i], lang: lang),
+              ),
             )
           else
             SliverPadding(
@@ -190,35 +209,142 @@ class _ExerciseListScreenState extends ConsumerState<ExerciseListScreen> {
 
 String _name(ExerciseModel e, String lang) => lang == 'fr' ? e.nameFr : e.nameEn;
 
-class _MuscleRow extends StatelessWidget {
-  const _MuscleRow({required this.all, required this.lang});
+/// Text on the lower, darkened part of a photo. Dark in both modes, like every photo card.
+class _PhotoTile extends StatelessWidget {
+  const _PhotoTile({super.key, required this.slug, required this.onTap, required this.child, this.badge, this.pad = 14});
+  final String slug;
+  final VoidCallback onTap;
+  final Widget child;
+  final Widget? badge;
+  final double pad;
+
+  @override
+  Widget build(BuildContext context) {
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppSizes.heroRadius),
+      side: const BorderSide(color: Color(0x1FFFFFFF)),
+    );
+    return Theme(
+      data: AppTheme.hero,
+      child: Material(
+        color: heroDark,
+        shape: shape,
+        clipBehavior: Clip.antiAlias,
+        child: Stack(fit: StackFit.expand, children: [
+          ExercisePhoto(slug, radius: 0),
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                stops: [0.5, 0.76, 1],
+                colors: [Color(0x000D0B0A), Color(0xA60D0B0A), Color(0xF50D0B0A)],
+              ),
+            ),
+          ),
+          if (badge != null) Positioned(top: 12, left: 12, child: badge!),
+          Positioned(left: pad, right: pad, bottom: pad, child: child),
+          Positioned.fill(child: Material(type: MaterialType.transparency, child: InkWell(onTap: onTap))),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Shrinks a muscle name that is too wide, so large text never splits it in the middle.
+class _OneLine extends StatelessWidget {
+  const _OneLine(this.child);
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: child);
+}
+
+/// How much a card grows with the text on it.
+double _grow(BuildContext context) => (MediaQuery.textScalerOf(context).scale(16) / 16).clamp(1, 1.5);
+
+/// The photo that stands for a muscle: one where that muscle is easy to see.
+const _groupPhoto = {
+  'chest': 'cable-fly', 'shoulders': 'arnold-press', 'triceps': 'rope-pushdown', 'back': 'barbell-row', //
+  'biceps': 'concentration-curl', 'traps': 'upright-row', 'forearms': 'reverse-curl', 'quads': 'front-squat',
+  'hamstrings': 'romanian-deadlift', 'glutes': 'curtsy-lunge', 'abductors': 'band-lateral-walk',
+  'adductors': 'sumo-deadlift', 'calves': 'calf-raise', 'abs': 'russian-twist', 'lower_back': 'deadlift',
+};
+
+/// One large card per muscle; the next one shows at the edge.
+class _MuscleCards extends StatelessWidget {
+  const _MuscleCards({required this.all, required this.groups, required this.lang});
   final List<ExerciseModel> all;
+  final List<String> groups;
   final String lang;
 
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final width = (MediaQuery.sizeOf(context).width * 0.68).clamp(220.0, 340.0);
+    return SizedBox(
+      height: width * 4 / 3,
+      child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          for (final g in kMuscleGroups)
-            if (all.any((e) => trainsGroup(e, g)))
-              InkWell(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        itemCount: groups.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 12),
+        itemBuilder: (context, i) {
+          final g = groups[i], items = all.where((e) => trainsGroup(e, g));
+          final photo = items.any((e) => e.slug == _groupPhoto[g]) ? _groupPhoto[g]! : items.first.slug;
+          return SizedBox(
+            width: width,
+            child: MergeSemantics(
+              child: _PhotoTile(
                 key: ValueKey('muscle-$g'),
-                borderRadius: BorderRadius.circular(20),
+                slug: photo,
+                pad: 18,
                 onTap: () => context.push('/library/muscle/$g'),
-                child: SizedBox(
-                  width: 88,
-                  child: Column(children: [
-                    ExcludeSemantics(child: MuscleTile(group: g, size: 72, round: true)),
-                    const SizedBox(height: 6),
-                    Text(muscleGroupLabel(g, lang),
-                        textAlign: TextAlign.center,
-                        maxLines: 2,
-                        style: context.t.bodyMedium!.copyWith(color: context.c.text)),
+                badge: ExcludeSemantics(child: MuscleTile(group: g, size: 52, round: true)),
+                child: Builder(
+                  builder: (context) => Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        _OneLine(Text(muscleGroupLabel(g, lang), style: context.t.headlineLarge)),
+                        const SizedBox(height: 2),
+                        Text(l.homeSessionCount(items.length), style: context.t.bodyMedium),
+                      ]),
+                    ),
+                    const SizedBox(width: 8),
+                    Icon(CupertinoIcons.arrow_right_circle_fill, size: 34, color: context.c.tint),
                   ]),
                 ),
               ),
-        ]),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// One exercise: its photo with the name and the equipment on it.
+class _ExerciseCard extends StatelessWidget {
+  const _ExerciseCard(this.exercise, {required this.lang});
+  final ExerciseModel exercise;
+  final String lang;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+        child: _PhotoTile(
+          slug: exercise.slug,
+          onTap: () => context.push('/library/${exercise.slug}'),
+          child: Builder(
+            builder: (context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(_name(exercise, lang),
+                  maxLines: 2, overflow: TextOverflow.ellipsis, style: context.t.titleMedium!.copyWith(height: 1.2)),
+              const SizedBox(height: 3),
+              Text(equipmentLabels(exercise.equipment, AppLocalizations.of(context)),
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: context.t.bodySmall),
+            ]),
+          ),
+        ),
       );
 }
 
@@ -230,43 +356,39 @@ class _Shelf extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context), name = muscleGroupLabel(group, lang);
+    final width = 172 * _grow(context), shown = items.take(7).toList();
     return Padding(
-      padding: const EdgeInsets.only(top: 22),
+      padding: const EdgeInsets.only(top: 28),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Padding(
           padding: const EdgeInsets.only(left: 20, right: 8),
           child: Row(children: [
-            Expanded(child: Semantics(header: true, child: Text(name, style: context.t.headlineSmall))),
+            Expanded(child: Semantics(header: true, child: _OneLine(Text(name, style: context.t.headlineSmall)))),
             Semantics(
               label: l.librarySeeAllLabel(name, items.length),
               excludeSemantics: true,
               button: true,
               child: TextButton(
-                  onPressed: () => context.push('/library/muscle/$group'), child: Text(l.librarySeeAll(items.length))),
+                onPressed: () => context.push('/library/muscle/$group'),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Text(l.librarySeeAll(items.length)),
+                  const SizedBox(width: 4),
+                  Icon(CupertinoIcons.chevron_forward, size: 14, color: context.c.text2),
+                ]),
+              ),
             ),
           ]),
         ),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            for (final e in items.take(7))
-              Padding(
-                padding: const EdgeInsets.only(right: 12),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(20),
-                  onTap: () => context.push('/library/${e.slug}'),
-                  child: SizedBox(
-                    width: 158,
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      ExercisePhoto(e.slug, width: 158, height: 204, radius: 20),
-                      const SizedBox(height: 8),
-                      Text(_name(e, lang), style: context.t.bodyMedium!.copyWith(color: context.c.text)),
-                    ]),
-                  ),
-                ),
-              ),
-          ]),
+        const SizedBox(height: 4),
+        SizedBox(
+          height: width * 4 / 3,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            itemCount: shown.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 12),
+            itemBuilder: (context, i) => SizedBox(width: width, child: _ExerciseCard(shown[i], lang: lang)),
+          ),
         ),
       ]),
     );

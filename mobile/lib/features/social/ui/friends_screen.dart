@@ -12,6 +12,7 @@ import '../../../shared/utils/time_ago.dart';
 import '../../../shared/utils/weight_units.dart';
 import '../../../shared/widgets/muscle_figure.dart';
 import '../../../shared/widgets/tek.dart';
+import '../../profile/data/profile_photo.dart';
 import '../../workout/domain/workout_providers.dart';
 import '../data/social_api.dart';
 import 'social_widgets.dart';
@@ -31,7 +32,8 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
     ref
       ..invalidate(feedProvider)
       ..invalidate(leaderboardProvider)
-      ..invalidate(friendRequestsProvider);
+      ..invalidate(friendRequestsProvider)
+      ..invalidate(profilePhotoProvider);
     try {
       await ref.read(_ranking ? leaderboardProvider.future : feedProvider.future);
     } on Object {
@@ -184,7 +186,7 @@ class _Ranking extends StatelessWidget {
               child: Row(children: [
                 SizedBox(width: 24, child: Text('${i + 1}', style: e.userId == me ? t.titleMedium : t.bodyMedium)),
                 const SizedBox(width: 6),
-                InitialsAvatar(name: e.displayName),
+                PersonAvatar(userId: e.userId, name: e.displayName),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -267,7 +269,7 @@ class _PostCardState extends ConsumerState<PostCard> {
       key: ValueKey('post-${p.workoutLogId}'),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          InitialsAvatar(name: p.displayName),
+          PersonAvatar(userId: p.userId, name: p.displayName),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

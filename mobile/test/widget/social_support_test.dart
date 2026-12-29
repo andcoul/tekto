@@ -7,12 +7,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tekto/core/di/providers.dart';
 import 'package:tekto/core/l10n/gen/app_localizations.dart';
 import 'package:tekto/features/onboarding/ui/focus_muscles_picker.dart';
+import 'package:tekto/features/profile/data/profile_photo.dart';
 import 'package:tekto/features/settings/domain/settings_service.dart';
 import 'package:tekto/features/social/data/social_api.dart';
 import 'package:tekto/features/social/ui/friends_screen.dart';
 import 'package:tekto/features/support/data/support_api.dart';
 import 'package:tekto/features/support/ui/support_chat_screen.dart';
 import 'package:tekto/features/workout/domain/workout_providers.dart';
+
+import '../helpers/fake_photo_store.dart';
 
 class _FakeSocial implements SocialApi {
   final reacted = <(String, String?)>[];
@@ -137,6 +140,8 @@ void main() {
     await tester.pumpWidget(_app(const FriendsScreen(), [
       socialApiProvider.overrideWithValue(social),
       currentUserIdProvider.overrideWithValue('me'),
+      photoStoreProvider.overrideWithValue(FakePhotoStore()),
+      photoFileProvider.overrideWithValue(FakePhotoFile()),
       userPrefsProvider.overrideWith((ref) async => throw UnimplementedError()),
     ]));
     await tester.pump();
@@ -155,6 +160,8 @@ void main() {
     await tester.pumpWidget(_app(const FriendsScreen(), [
       socialApiProvider.overrideWithValue(social),
       currentUserIdProvider.overrideWithValue('me'),
+      photoStoreProvider.overrideWithValue(FakePhotoStore()),
+      photoFileProvider.overrideWithValue(FakePhotoFile()),
       userPrefsProvider.overrideWith((ref) async => throw UnimplementedError()),
     ]));
     await tester.pump();
@@ -173,6 +180,8 @@ void main() {
     await tester.pumpWidget(_app(const FriendsScreen(), [
       socialApiProvider.overrideWithValue(social),
       currentUserIdProvider.overrideWithValue('me'),
+      photoStoreProvider.overrideWithValue(FakePhotoStore()),
+      photoFileProvider.overrideWithValue(FakePhotoFile()),
     ]));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));

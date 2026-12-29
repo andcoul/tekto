@@ -3955,5 +3955,16 @@
   "coachYesterday": "Yesterday",
   "coachDeleteChat": "Delete chat",
   "coachDeleteChatTitle": "Delete this chat?",
-  "coachDeleteChatBody": "It is removed from this phone and from our servers. This cannot be undone."
+  "coachDeleteChatBody": "It is removed from this phone and from our servers. This cannot be undone.",
+  "photoChange": "Change your profile photo",
+  "photoTitle": "Profile photo",
+  "photoWhoSees": "Only friends you accept can see it.",
+  "photoTake": "Take a photo",
+  "photoChoose": "Choose from your photos",
+  "photoRemove": "Remove photo",
+  "photoFrame": "Move and zoom",
+  "photoUse": "Use this photo",
+  "photoSaveFailed": "Your photo wasn't saved. Check your connection and try again.",
+  "photoOpenFailed": "This photo can't be opened. Try another one.",
+  "photoNoAccess": "Tekto has no access to the camera. Allow it in your phone's settings."
 }

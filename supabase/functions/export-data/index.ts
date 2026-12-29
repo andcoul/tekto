@@ -1,3 +1,4 @@
+import { encode as base64 } from 'https://deno.land/std@0.168.0/encoding/base64.ts';
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { errorResponse, getAuthUser, jsonResponse } from '../_shared/auth.ts';
 import { getDb } from '../_shared/db.ts';
@@ -25,10 +26,20 @@ serve(async (req: Request) => {
       },
     });
 
+    // The profile photo (migration 022), inside the same file; null when the user has none.
+    const { data: photos, error: listError } = await db.storage.from('avatars').list(user.id);
+    if (listError) throw new Error(`photo: ${listError.message}`);
+    let photo: string | null = null;
+    if (photos?.some((f) => f.name === 'avatar.jpg')) {
+      const { data: file, error: photoError } = await db.storage.from('avatars').download(`${user.id}/avatar.jpg`);
+      if (photoError || !file) throw new Error(`photo: ${photoError?.message}`);
+      photo = base64(await file.arrayBuffer());
+    }
+
     const jobId = crypto.randomUUID();
     const path = `${user.id}/${jobId}.json`;
     const exportedAt = new Date();
-    const file = JSON.stringify({ exported_at: exportedAt.toISOString(), user_id: user.id, data }, null, 2);
+    const file = JSON.stringify({ exported_at: exportedAt.toISOString(), user_id: user.id, data, profile_photo_jpeg_base64: photo }, null, 2);
 
     const { error: uploadError } = await db.storage
       .from(BUCKET)

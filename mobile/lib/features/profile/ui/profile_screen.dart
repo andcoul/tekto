@@ -17,10 +17,10 @@ import '../../plan/domain/plan_provider.dart';
 import '../../progress/ui/body_weight_sheet.dart';
 import '../../recovery/data/local_training_history.dart';
 import '../../social/data/social_api.dart';
-import '../../social/ui/social_widgets.dart';
 import '../../subscription/domain/entitlement_provider.dart';
 import '../../workout/domain/workout_providers.dart';
 import '../domain/profile_stats.dart';
+import 'profile_photo_editor.dart';
 
 class ProfileData {
   const ProfileData({
@@ -165,7 +165,7 @@ class ProfileScreen extends ConsumerWidget {
                 icon: CupertinoIcons.gear, label: l.settingsTitle, onPressed: () => context.push('/settings')),
           ),
           Row(children: [
-            InitialsAvatar(name: data.name, size: 72),
+            EditableAvatar(userId: ref.watch(currentUserIdProvider) ?? '', name: data.name),
             const SizedBox(width: 16),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

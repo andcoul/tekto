@@ -76,6 +76,8 @@ dependencies:
   uuid: ^4.5.1                   # UUID generation for local IDs (sync queue, offline writes)
   path_provider: ^2.1.5          # Filesystem paths for video downloads and SQLite DB
   flutter_timezone: ^3.0.1       # IANA time zone for the training-week boundary — FR-026
+  image_picker: ^1.2.4           # camera and photo library, for the profile photo (FR-053)
+  image: ^4.15.1                 # writes the cropped profile photo as a small JPEG without its metadata
 
 dev_dependencies:
   flutter_test:

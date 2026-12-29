@@ -4,10 +4,10 @@
 
 | # | File | Now (11-23) |
 |---|---|---|
-| 01 | `chest-bench-press.mp4` | Needs fix → [to fix](videos-to-fix.md) |
+| 01 | `chest-bench-press.mp4` | Passed (Omni redo, 2026-12-28) |
 | 02 | `chest-incline-db-press.mp4` | Passed |
 | 03 | `chest-push-up.mp4` | Passed |
-| 04 | `back-barbell-row.mp4` | Needs fix → [to fix](videos-to-fix.md) |
+| 04 | `back-barbell-row.mp4` | Passed 2026-12-28 |
 | 05 | `back-lat-pulldown.mp4` | Passed |
 | 06 | `back-pull-up.mp4` | Needs fix → [to fix](videos-to-fix.md) |
 | 07 | `legs-back-squat.mp4` | Passed |
@@ -17,10 +17,10 @@
 | 11 | `shoulders-overhead-press.mp4` | Passed |
 | 12 | `shoulders-lateral-raise.mp4` | Passed |
 | 13 | `arms-db-curl.mp4` | Passed |
-| 14 | `arms-rope-pushdown.mp4` | Needs fix → [to fix](videos-to-fix.md) |
+| 14 | `arms-rope-pushdown.mp4` | Passed 2026-12-28 |
 | 15 | `core-plank.mp4` | Passed |
 | 16 | `core-hanging-leg-raise.mp4` | Passed |
-| 17 | `glutes-hip-thrust.mp4` | Needs fix → [to fix](videos-to-fix.md) |
+| 17 | `glutes-hip-thrust.mp4` | Passed 2026-12-28 |
 | 18 | `hero-signin.mp4` | Passed |
 | 19 | `hero-story-1.mp4` | Passed |
 | 20 | `hero-story-2.mp4` | Passed |

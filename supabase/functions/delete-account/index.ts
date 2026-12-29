@@ -38,6 +38,10 @@ serve(async (req: Request) => {
         if (removeError) throw new Error(removeError.message);
       }
     },
+    deleteProfilePhoto: async (userId) => {
+      const { error } = await db.storage.from('avatars').remove([`${userId}/avatar.jpg`]); // fine when there is none
+      if (error) throw new Error(error.message);
+    },
     deleteAuthUser: async (userId) => {
       const { error } = await db.auth.admin.deleteUser(userId); // cascades to public.users and every owned row
       if (error) throw new Error(error.message);

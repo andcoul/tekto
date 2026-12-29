@@ -13,6 +13,10 @@ function setup(opts: { revenueCatFails?: boolean; storageFails?: boolean; authFa
       calls.push('exports');
       return opts.storageFails ? Promise.reject(new Error('storage down')) : Promise.resolve();
     },
+    deleteProfilePhoto: () => {
+      calls.push('photo');
+      return opts.storageFails ? Promise.reject(new Error('storage down')) : Promise.resolve();
+    },
     deleteAuthUser: () => {
       calls.push('auth');
       return opts.authFails ? Promise.reject(new Error('auth down')) : Promise.resolve();
@@ -30,18 +34,18 @@ Deno.test('requires { "confirm": true } and deletes nothing otherwise', async ()
   }
 });
 
-Deno.test('deletes the RevenueCat customer, the export files, then the account (cascade)', async () => {
+Deno.test('deletes the RevenueCat customer, the export files, the photo, then the account (cascade)', async () => {
   const { deps, calls } = setup();
   const res = await handleDelete('u1', { confirm: true }, deps);
   assertEquals([res.status, res.body], [200, { deleted: true }]);
-  assertEquals(calls, ['revenuecat', 'exports', 'auth']);
+  assertEquals(calls, ['revenuecat', 'exports', 'photo', 'auth']);
 });
 
 Deno.test('RevenueCat or storage failures do not block deletion of the account', async () => {
   const { deps, calls } = setup({ revenueCatFails: true, storageFails: true });
   const res = await handleDelete('u1', { confirm: true }, deps);
   assertEquals(res.status, 200);
-  assertEquals(calls, ['revenuecat', 'exports', 'auth']);
+  assertEquals(calls, ['revenuecat', 'exports', 'photo', 'auth']);
 });
 
 Deno.test('if the account itself cannot be deleted the request fails (the app keeps its data)', async () => {
