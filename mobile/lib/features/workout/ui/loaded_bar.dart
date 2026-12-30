@@ -46,7 +46,7 @@ class LoadedBar extends StatelessWidget {
             final room = box.maxWidth - 106 - 24;
             final fit = total > room ? room / total : 1.0, tall = height / 118;
             return Row(children: [
-              Container(width: 96, height: 12, color: Palette.haze),
+              Container(width: 96, height: 12, color: Palette.zinc),
               Container(width: 10, height: 38 * tall, color: Palette.carbon),
               for (final (weight, (w, h, color)) in plates)
                 Container(
@@ -62,7 +62,7 @@ class LoadedBar extends StatelessWidget {
                         style: AppText.number(13, color: color == Palette.bumper ? Palette.carbon : Palette.chalk)),
                   ),
                 ),
-              const Expanded(child: SizedBox(height: 20, child: ColoredBox(color: Palette.haze))),
+              const Expanded(child: SizedBox(height: 20, child: ColoredBox(color: Palette.zinc))),
             ]);
           }),
         ),

@@ -1,21 +1,23 @@
 import 'package:flutter/material.dart';
 
 /// The colours of the approved design (2026-12-30, "Tekto gym app screens"), named after gym steel.
+/// The greys are further apart than in the design: the owner found them too close to read on a phone.
+/// `test/unit/contrast_test.dart` keeps them apart.
 abstract final class Palette {
   /// Screen background; text on Chalk and Bumper.
-  static const carbon = Color(0xFF101418);
+  static const carbon = Color(0xFF07090B);
 
   /// Cards, filters that are off, the tab bar.
-  static const rack = Color(0xFF1B2127);
+  static const rack = Color(0xFF171B20);
 
   /// Second buttons, inputs, lines.
-  static const steel = Color(0xFF343D46);
+  static const steel = Color(0xFF333C45);
 
   /// Past data and empty plates: never text.
-  static const iron = Color(0xFF5B6670);
+  static const iron = Color(0xFF75828D);
 
   /// Secondary text.
-  static const haze = Color(0xFFA9B1B8);
+  static const haze = Color(0xFFC3CBD1);
 
   /// Headlines, numbers and whatever is selected.
   static const chalk = Color(0xFFF4F4F0);
@@ -24,10 +26,13 @@ abstract final class Palette {
   static const bumper = Color(0xFFFFD21F);
 
   /// Under controls that sit on a photo.
-  static const overPhoto = Color(0xB8101418);
+  static const overPhoto = Color(0xCC07090B);
 
   /// Text typed into a Steel field before there is any.
-  static const placeholder = Color(0xFFC3CAD0);
+  static const placeholder = Color(0xFFD5DBE0);
+
+  /// The greys on light surfaces: inputs and quiet buttons; lines; past data and empty tracks.
+  static const mist = Color(0xFFD3D8DC), wire = Color(0xFFB3BBC1), zinc = Color(0xFF808B94);
 }
 
 /// The dark every photo and clip melts into, in both modes.
@@ -123,37 +128,37 @@ class TekColors extends ThemeExtension<TekColors> {
     track: Palette.iron,
     heat: [Palette.iron, Palette.haze, Palette.chalk],
     body: [Palette.steel, Palette.iron, Palette.haze, Palette.chalk],
-    bodyBase: Color(0xFF2A323A),
+    bodyBase: Color(0xFF2E3740),
     bodyLine: Palette.carbon,
   );
 
   /// The same steel turned round: chalk pages with carbon text. The design shows only the dark look.
   static const light = TekColors(
-    bg: Palette.chalk,
+    bg: Color(0xFFECEEEF),
     group: Color(0xFFFFFFFF),
-    fill: Color(0xFFDFE2E3),
-    sep: Color(0xFFD2D6D8),
+    fill: Palette.mist,
+    sep: Palette.wire,
     text: Palette.carbon,
-    text2: Color(0xFF4B555E),
+    text2: Color(0xFF38414A),
     tint: Palette.carbon,
     on: Palette.chalk,
     action: Palette.bumper,
     onAction: Palette.carbon,
     good: Palette.carbon,
     bad: Color(0xFFA82424),
-    soft: Color(0xFFDFE2E3),
-    goodSoft: Color(0xFFDFE2E3),
+    soft: Palette.mist,
+    goodSoft: Palette.mist,
     bar: Color(0xFFFFFFFF),
     warm: Palette.carbon,
-    plate: Color(0xFFDFE2E3),
-    slab: Color(0xFFDFE2E3),
+    plate: Palette.mist,
+    slab: Palette.mist,
     steel: Palette.carbon,
-    steel2: Palette.iron,
-    track: Color(0xFFB4BBC0),
-    heat: [Color(0xFFB4BBC0), Palette.iron, Palette.carbon],
-    body: [Color(0xFFCDD2D5), Color(0xFF98A2AA), Palette.iron, Palette.carbon],
-    bodyBase: Color(0xFFDFE2E3),
-    bodyLine: Palette.chalk,
+    steel2: Color(0xFF5B6670),
+    track: Palette.zinc,
+    heat: [Palette.zinc, Color(0xFF4A545D), Palette.carbon],
+    body: [Palette.wire, Palette.zinc, Color(0xFF4A545D), Palette.carbon],
+    bodyBase: Palette.mist,
+    bodyLine: Color(0xFFECEEEF),
   );
 
   /// Cards and pages that lie on a photo: the same in light and dark mode.
@@ -181,7 +186,7 @@ class TekColors extends ThemeExtension<TekColors> {
     track: Palette.iron,
     heat: [Palette.iron, Palette.haze, Palette.chalk],
     body: [Palette.steel, Palette.iron, Palette.haze, Palette.chalk],
-    bodyBase: Color(0xFF2A323A),
+    bodyBase: Color(0xFF2E3740),
     bodyLine: Palette.rack,
   );
 
@@ -189,8 +194,8 @@ class TekColors extends ThemeExtension<TekColors> {
   static const chalk = TekColors(
     bg: Palette.chalk,
     group: Palette.chalk,
-    fill: Color(0xFFDFE2E3),
-    sep: Color(0xFFC6CBCE),
+    fill: Palette.mist,
+    sep: Palette.wire,
     text: Palette.carbon,
     text2: Palette.steel,
     tint: Palette.carbon,
@@ -199,18 +204,18 @@ class TekColors extends ThemeExtension<TekColors> {
     onAction: Palette.carbon,
     good: Palette.carbon,
     bad: Color(0xFFA82424),
-    soft: Color(0xFFDFE2E3),
-    goodSoft: Color(0xFFDFE2E3),
+    soft: Palette.mist,
+    goodSoft: Palette.mist,
     bar: Palette.chalk,
     warm: Palette.carbon,
-    plate: Color(0xFFDFE2E3),
-    slab: Color(0xFFDFE2E3),
+    plate: Palette.mist,
+    slab: Palette.mist,
     steel: Palette.carbon,
     steel2: Palette.steel,
-    track: Palette.haze,
-    heat: [Palette.haze, Palette.iron, Palette.carbon],
-    body: [Palette.haze, Palette.iron, Palette.steel, Palette.carbon],
-    bodyBase: Color(0xFFDFE2E3),
+    track: Palette.zinc,
+    heat: [Palette.zinc, Color(0xFF4A545D), Palette.carbon],
+    body: [Palette.wire, Palette.zinc, Color(0xFF4A545D), Palette.carbon],
+    bodyBase: Palette.mist,
     bodyLine: Palette.chalk,
   );
 

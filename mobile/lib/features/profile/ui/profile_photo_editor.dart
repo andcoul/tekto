@@ -295,7 +295,7 @@ class _CirclePainter extends CustomPainter {
             ..fillType = PathFillType.evenOdd
             ..addRect(Offset.zero & size)
             ..addOval(r),
-          Paint()..color = const Color(0xB3101418))
+          Paint()..color = const Color(0xCC07090B))
       ..drawOval(
           r,
           Paint()

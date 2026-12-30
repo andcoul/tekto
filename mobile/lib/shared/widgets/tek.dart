@@ -1020,14 +1020,19 @@ class WeekPlate extends StatelessWidget {
         alignment: Alignment.bottomCenter,
         child: Container(
           height: mark == DayMark.rest ? 6 : height,
-          color: switch (mark) { DayMark.done => c.text, DayMark.today => c.action, _ => c.fill },
+          color: switch (mark) {
+            DayMark.done => c.text,
+            DayMark.today => c.action,
+            DayMark.planned => c.track,
+            _ => c.fill
+          },
         ),
       ),
     );
   }
 }
 
-/// The week in plates: done in Chalk, today in yellow, still to come in Steel.
+/// The week in plates: done in Chalk, today in yellow, still to come in Iron.
 class WeekBar extends StatelessWidget {
   const WeekBar(
       {super.key,
