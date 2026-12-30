@@ -37,20 +37,20 @@ All design work for the Tekto app: brand, screens, photos and the prompts used t
 
 - **The design to follow (2026-12-30):** the owner's own artifact "Tekto gym app screens", https://claude.ai/artifact/WW8mZEhkKh4An9aLrphy5F (private). It holds the brand sheet (logo, colours, type, shapes, components) and the screens Welcome, Home, Gallery, Library, Exercise, Live workout, Form check, Coach, Progress and Go Pro. Screens it does not show (sign-in, quiz, plan, settings, profile and others) use the same parts. It replaces the copper look and everything before it; `app-tour/` still shows older looks and is kept for its content and flows.
 - **Theme:** dark. The app opens dark on every phone; Settings also offers System and Light (Constitution VI). Pages that open on a photo or a clip are dark in both.
-- **Colours.** Named after gym steel. The app's source is `mobile/lib/core/theme/app_theme.dart`; change both together.
+- **Colours.** Named after gym steel. The app's source is `mobile/lib/core/theme/app_theme.dart`; change both together. The greys are further apart than in the artifact, because the owner found them too close to read on a phone (2026-12-30); `mobile/test/unit/contrast_test.dart` checks the contrast in both modes.
 
   | Name | Colour | Used for |
   |---|---|---|
-  | **Carbon** | `#101418` | screen background; text on Chalk and yellow |
-  | **Rack** | `#1B2127` | cards, chips that are off, the tab bar, the app icon |
-  | **Steel** | `#343D46` | second buttons, inputs, lines |
-  | **Iron** | `#5B6670` | past data and empty plates; never text |
-  | **Haze** | `#A9B1B8` | secondary text |
+  | **Carbon** | `#07090B` | screen background; text on Chalk and yellow |
+  | **Rack** | `#171B20` | cards, chips that are off, the tab bar (the app icon keeps `#1B2127`) |
+  | **Steel** | `#333C45` | second buttons, inputs, lines |
+  | **Iron** | `#75828D` | past data, days to come and empty plates; never text |
+  | **Haze** | `#C3CBD1` | secondary text |
   | **Chalk** | `#F4F4F0` | headlines, numbers and whatever is selected |
   | **Bumper yellow** | `#FFD21F` | the one thing to do on a screen, and today; never decoration |
   | Error | `#FF9A8F` | errors and deleting only |
 
-  In light mode the same steel is turned round: Chalk pages, white cards, Carbon text; yellow stays for the main action.
+  In light mode the same steel is turned round: light grey pages (`#ECEEEF`), white cards, Carbon text, `#38414A` for secondary text, and Mist, Wire and Zinc for inputs, lines and bars; yellow stays for the main action.
 - **Type:** one family, Archivo (SIL OFL 1.1), with its width and weight axes. Titles, numbers and buttons are narrow (width 62 to 68), black and slanted, in capitals; text is upright at normal width. `ArchivoCaps-Italic.ttf` draws small letters as capitals, so the app keeps normal words for screen readers. Style names are in `AppText`.
 - **Shapes:** a lean of about 12 degrees everywhere: slanted buttons, chips and small photos, photos and tiles cut on the diagonal. No round corners. One plate (`LevelPlates`, `WeekBar`, `WeekPlates`) stands for one level, one day or one workout.
 - **Building blocks:** `mobile/lib/shared/widgets/look.dart` (buttons, titles, cuts, photos, plates) and `tek.dart` (rows, groups, fields, chips). Use these; do not style a screen by hand.
