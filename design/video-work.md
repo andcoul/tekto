@@ -35,6 +35,8 @@ Flow has **1,050 credits**, reset on 2027-01-28. A take costs about 10 (Veo 3.1 
 
 **In the app since 2026-12-29:** the hosted project has the 112 exercises, their captions and their current clips (`seed-exercises.js`, then `storage-videos.js --remote`). The 5 clips that still need a fix are the old ones. Run both scripts again after new clips pass, and `node content/videos/app-photos.js` for their photos in the app (a new exercise first needs a line in `app-photos.json`); then the app needs a new build.
 
+**One light for the library (2026-12-29):** `ingest.js` now gives every exercise clip the same light and room colour (`content/videos/light.js`): dark clips are lifted, bright rooms toned down, one setting per clip for its whole length. The originals in `design/videos` are not changed, and new clips get it automatically. It cannot change the room itself: `ab-wheel-rollout` stays the brightest, so remake that one first if credits allow.
+
 **Smith lunge added (2026-12-29):** the clip shows a forward step, so it is in the library as `smith-lunge` ("Smith Machine Lunge"), not as a reverse lunge. The file is now `legs-smith-lunge.mp4`.
 
 **Generation paused (2026-12-29, owner's decision):** the last 26 Flow credits are kept for redos. Credits reset on 2027-01-28. Next clips then: `legs-smith-rdl`, `shoulders-band-face-pull`.

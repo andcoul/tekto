@@ -13,6 +13,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
+import { filterFor } from './light.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const run = promisify(execFile);
@@ -24,9 +25,9 @@ export const photoOf = (slug) => join(here, '../../mobile/assets/images/ex', `${
 export const stamp = (clip, { at, y }) =>
   createHash('sha256').update(readFileSync(clip)).update(JSON.stringify([at, y, LOOK])).digest('hex').slice(0, 16);
 
-// One exposure for the whole library: clips were made with different lights, and side by side on a
-// shelf they must look like one set. Mean brightness goes to `mean`, within the gamma limits.
-const LOOK = { mean: 50, min: 0.62, max: 1.5, curve: '0/0 0.13/0.07 0.5/0.53 1/1', width: 720, height: 960, quality: 4 };
+// The clips already share one light (light.js). A photo is cropped closer and shown small, so it gets
+// a last small step towards `mean` brightness, within narrow limits.
+const LOOK = { mean: 42, min: 0.88, max: 1.25, width: 720, height: 960, quality: 4 };
 
 async function brightness(clip, at, crop) {
   const { stdout } = await run('ffmpeg', ['-v', 'error', '-ss', String(at), '-i', clip, '-frames:v', '1',
@@ -37,10 +38,9 @@ async function brightness(clip, at, crop) {
 async function cut(slug, s) {
   const clip = clipOf(slug), crop = `crop=iw:iw*4/3:0:ih*${s.y / 100}`;
   const mean = Math.max(1, await brightness(clip, s.at, crop));
-  // out = in^(1/gamma)
   const gamma = Math.min(LOOK.max, Math.max(LOOK.min, Math.log(mean / 255) / Math.log(LOOK.mean / 255)));
   await run('ffmpeg', ['-v', 'error', '-y', '-ss', String(s.at), '-i', clip, '-frames:v', '1', '-vf',
-    `${crop},scale=${LOOK.width}:${LOOK.height}:flags=lanczos,eq=gamma=${gamma.toFixed(3)},curves=all='${LOOK.curve}',scale=out_range=full,format=yuvj420p`,
+    `${crop},scale=${LOOK.width}:${LOOK.height}:flags=lanczos,${filterFor({ dim: 1, lift: gamma, shift: 0 })},scale=out_range=full:sws_dither=bayer,format=yuvj420p`,
     '-q:v', String(LOOK.quality), '-map_metadata', '-1', photoOf(slug)]);
 }
 
