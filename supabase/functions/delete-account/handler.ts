@@ -1,5 +1,5 @@
 // T090 — account deletion (FR-037, Constitution II; contracts/backend-api.md §8).
-// Order: RevenueCat customer, export files, then auth.users (ON DELETE CASCADE removes every
+// Order: RevenueCat customer, export files, profile photo, then auth.users (ON DELETE CASCADE removes every
 // user-owned row). Only the last step can fail the request: the account must really be gone
 // before the app wipes its local database.
 
@@ -7,6 +7,8 @@ export interface DeleteDeps {
   deleteRevenueCatCustomer(userId: string): Promise<void>;
   /** Every file under exports/<user_id>/ in the private exports bucket. */
   deleteExportFiles(userId: string): Promise<void>;
+  /** The photo in the private avatars bucket (migration 022). */
+  deleteProfilePhoto(userId: string): Promise<void>;
   deleteAuthUser(userId: string): Promise<void>;
 }
 
@@ -24,6 +26,7 @@ export async function handleDelete(userId: string, body: unknown, deps: DeleteDe
   for (const [step, run] of [
     ['revenuecat', deps.deleteRevenueCatCustomer],
     ['exports', deps.deleteExportFiles],
+    ['photo', deps.deleteProfilePhoto],
   ] as const) {
     try {
       await run(userId);

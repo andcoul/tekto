@@ -162,11 +162,14 @@ void main() {
   });
 
   testWidgets('the quiz takes its language from the app and starts with the goal', (tester) async {
+    tester.view.physicalSize = const Size(390 * 3, 844 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
     final c = ProviderContainer(overrides: [onboardingApiProvider.overrideWithValue(FakeApi())]);
     addTearDown(c.dispose);
     await tester.pumpWidget(app(c, initial: '/onboarding/quiz', locale: const Locale('fr')));
     await tester.pumpAndSettle();
-    expect(find.text('Que cherchez-vous ?'), findsOneWidget);
+    expect(find.bySemanticsLabel('Que cherchez-vous ?'), findsOneWidget);
     expect(c.read(onboardingControllerProvider).language, 'fr');
   });
 }

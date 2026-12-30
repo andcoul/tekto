@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/di/providers.dart';
 import '../../../core/l10n/gen/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../shared/services/form_check/body_points.dart';
 import '../../../shared/services/form_check/cue_engine.dart';
 import '../../../shared/services/form_check/form_check_pipeline.dart';
 import '../../../shared/services/form_check/form_check_service.dart';
@@ -15,12 +16,16 @@ import '../../../shared/services/form_check/pose_analyzer.dart';
 import '../../../shared/widgets/muscle_figure.dart';
 import '../../../shared/widgets/pro_gate_widget.dart';
 import '../../../shared/widgets/tek.dart';
+import '../../library/domain/exercise_provider.dart';
 import '../../subscription/ui/paywall_screen.dart';
+import '../../workout/domain/live_session.dart';
 import '../../workout/domain/workout_controller.dart';
+import '../../workout/domain/workout_providers.dart';
 import '../data/form_check_repository.dart';
 import '../domain/form_check_free_try_service.dart';
 import '../domain/form_check_gate.dart';
 import 'beta_badge.dart';
+import 'body_overlay.dart';
 
 /// Opens the form check for [exerciseSlug], or the paywall (a bottom sheet during a workout)
 /// when a free user already used this lift's try — so the workout screen is never left.
@@ -62,7 +67,7 @@ class FormCheckScreen extends ConsumerWidget {
             if (!g.supported) return _Notice(text: l.formCheckNotSupported);
             if (!g.access.allowed) {
               return _Notice(
-                icon: CupertinoIcons.lock,
+                icon: TekIcons.lock,
                 text: l.formCheckFreeTryUsed,
                 // Free users only reach this view; the gate opens the paywall on tap.
                 action: ProGateWidget(
@@ -97,7 +102,7 @@ class _Frame extends StatelessWidget {
 }
 
 class _Notice extends StatelessWidget {
-  const _Notice({required this.text, this.icon = CupertinoIcons.videocam, this.action});
+  const _Notice({required this.text, this.icon = TekIcons.videocam, this.action});
   final String text;
   final IconData icon;
   final Widget? action;
@@ -139,8 +144,13 @@ class _LiveFormCheckState extends ConsumerState<_LiveFormCheck> {
   List<FormCue> _cues = const [];
   DateTime _cuesShownAt = DateTime.fromMillisecondsSinceEpoch(0);
 
+  /// The joints now, and until when "Depth good" stays up.
+  final _body = ValueNotifier<BodyPoints?>(null);
+  DateTime _deepUntil = DateTime.fromMillisecondsSinceEpoch(0);
+
   @override
   void dispose() {
+    _body.dispose();
     _outcomes?.cancel();
     unawaited(_service?.dispose());
     super.dispose();
@@ -176,6 +186,8 @@ class _LiveFormCheckState extends ConsumerState<_LiveFormCheck> {
   void _onOutcome(FrameOutcome o) {
     if (!mounted) return;
     final now = DateTime.now();
+    _body.value = o.body == null ? null : _body.value?.towards(o.body!) ?? o.body;
+    if (o.deep) _deepUntil = now.add(const Duration(milliseconds: 700));
     setState(() {
       _repCount = o.repCount;
       _hint = o.hint;
@@ -235,81 +247,159 @@ class _LiveFormCheckState extends ConsumerState<_LiveFormCheck> {
           noReps: _noReps,
           onStart: _starting ? null : _start);
     }
-    final fr = Localizations.localeOf(context).languageCode == 'fr';
-    const white = Colors.white;
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: Stack(fit: StackFit.expand, children: [
-        if (controller != null && controller.value.isInitialized) _Preview(controller),
-        if (_starting) const Center(child: CircularProgressIndicator(color: white)),
-        SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Row(children: [
-                RoundButton(
-                    icon: CupertinoIcons.xmark,
-                    label: l.formCheckStop,
-                    onPhoto: true,
-                    onPressed: _stopping ? null : () => context.pop()),
-                const Spacer(),
-                const BetaBadge(),
-                if (_service!.canSwitchCamera) ...[
-                  const SizedBox(width: 12),
-                  RoundButton(
-                      icon: CupertinoIcons.switch_camera,
-                      label: l.formCheckSwitchCamera,
-                      onPhoto: true,
-                      onPressed: _starting || _stopping ? null : _switchCamera),
-                ],
-              ]),
-              // Read from two metres away: the number is as large as it can be.
-              Semantics(
-                label: l.formCheckReps(_repCount),
-                excludeSemantics: true,
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('$_repCount',
-                      style: AppText.hero(112, color: white)
-                          .copyWith(shadows: const [Shadow(blurRadius: 14, color: Colors.black)])),
-                  Text(l.formCheckRepsShort(_repCount),
-                      style: context.t.headlineSmall!
-                          .copyWith(color: white, shadows: const [Shadow(blurRadius: 14, color: Colors.black)])),
-                ]),
-              ),
-              const Spacer(),
-              // Where to stand comes first: until that is right, the cues cannot be trusted.
-              for (final text in switch (_hint) {
-                PositionHint.standStill => [l.formCheckHintStandStill],
-                PositionHint.notVisible => [l.formCheckHintNotVisible],
-                PositionHint.faceCamera => [l.formCheckHintFace],
-                PositionHint.turnSideOn => [l.formCheckHintSide],
-                null => [
-                    for (final cue in _cues.take(3))
-                      if (cue.key != 'adjust_lighting') fr ? cue.textFr : cue.textEn
-                  ],
-              })
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Semantics(
-                    liveRegion: true,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-                      decoration:
-                          BoxDecoration(color: const Color(0xDB0D0B0A), borderRadius: BorderRadius.circular(22)),
-                      child: Text(text, style: context.t.headlineSmall!.copyWith(color: white)),
+    final lang = Localizations.localeOf(context).languageCode, fr = lang == 'fr';
+    final exercise = ref.watch(exercisesProvider).value?.where((e) => e.slug == widget.exerciseSlug).firstOrNull;
+    final planned = _plannedReps();
+    final front = PoseAnalyzer.viewFor(widget.liftKey) == BodyView.front;
+    // Where to stand comes first: until that is right, the cues cannot be trusted.
+    final lines = switch (_hint) {
+      PositionHint.standStill => [l.formCheckHintStandStill],
+      PositionHint.notVisible => [l.formCheckHintNotVisible],
+      PositionHint.faceCamera => [l.formCheckHintFace],
+      PositionHint.turnSideOn => [l.formCheckHintSide],
+      null => [
+          for (final cue in _cues.take(3))
+            if (cue.key != 'adjust_lighting') fr ? cue.textFr : cue.textEn
+        ],
+    };
+    return Theme(
+      data: AppTheme.dark,
+      child: LightStatusBar(
+        child: Builder(builder: (context) {
+          final c = context.c;
+          return Scaffold(
+            backgroundColor: Palette.carbon,
+            body: Stack(fit: StackFit.expand, children: [
+              if (controller != null && controller.value.isInitialized) _Preview(controller),
+              const Shade(stops: [0, .34, .74, .88], shade: [.8, .1, 0, .9]),
+              if (controller != null && controller.value.isInitialized)
+                ExcludeSemantics(
+                  child: ValueListenableBuilder(
+                    valueListenable: _body,
+                    builder: (context, body, _) => BodyOverlay(
+                      body: body,
+                      view: front ? BodyView.front : BodyView.side,
+                      liftKey: widget.liftKey,
+                      aspect: controller.value.aspectRatio,
+                      tag: DateTime.now().isBefore(_deepUntil) ? l.formCheckDepthGood : null,
                     ),
                   ),
                 ),
-              const SizedBox(height: 8),
-              ElevatedButton(
-                  key: const ValueKey('finish-form-set'),
-                  onPressed: _starting || _stopping ? null : _stop,
-                  child: Text(l.formCheckFinishSet)),
+              if (_starting) const Center(child: CircularProgressIndicator()),
+              SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 1, 20, 8),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    Row(children: [
+                      RoundButton(
+                          icon: TekIcons.back,
+                          label: l.formCheckStop,
+                          onPhoto: true,
+                          onPressed: _stopping ? null : () => context.pop()),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                          LookGlyph(LookIcons.lock, color: c.text),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Text(l.formCheckStays,
+                                style: context.t.labelLarge!.copyWith(fontSize: 15, fontWeight: FontWeight.w700)),
+                          ),
+                        ]),
+                      ),
+                    ]),
+                    const SizedBox(height: 16),
+                    Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        if (_service!.canSwitchCamera)
+                          RoundButton(
+                              icon: TekIcons.switchCamera,
+                              label: l.formCheckSwitchCamera,
+                              onPhoto: true,
+                              onPressed: _starting || _stopping ? null : _switchCamera),
+                        const SizedBox(height: 8),
+                        const BetaBadge(),
+                      ]),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                          if (exercise != null)
+                            Text(fr ? exercise.nameFr : exercise.nameEn,
+                                textAlign: TextAlign.right,
+                                style: AppText.title(24, color: c.text, width: 75, height: 1)),
+                          const SizedBox(height: 10),
+                          // Read from two metres away: the number is as large as it can be.
+                          Semantics(
+                            label: l.formCheckReps(_repCount),
+                            liveRegion: true,
+                            excludeSemantics: true,
+                            child: MediaQuery.withNoTextScaling(
+                              child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.end,
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    Padding(
+                                      padding: const EdgeInsets.only(bottom: 4),
+                                      child: Text(
+                                          planned == null ? l.formCheckRepsShort(_repCount) : l.formCheckRepOf(planned),
+                                          textAlign: TextAlign.right,
+                                          style: AppText.number(20, color: c.text).copyWith(height: 1.1)),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Text('$_repCount', style: AppText.figure(132, color: c.text, height: .8)),
+                                  ]),
+                            ),
+                          ),
+                        ]),
+                      ),
+                    ]),
+                    const Spacer(),
+                    if (lines.isNotEmpty)
+                      Semantics(
+                        liveRegion: true,
+                        child: Container(
+                          color: Palette.chalk,
+                          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                          child: Row(children: [
+                            const LookGlyph(LookIcons.rise, color: Palette.carbon),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                for (final (i, text) in lines.indexed) ...[
+                                  if (i > 0) const SizedBox(height: 6),
+                                  Text(text,
+                                      style: context.t.titleMedium!.copyWith(
+                                          fontSize: 18,
+                                          height: 1.25,
+                                          fontWeight: FontWeight.w700,
+                                          color: Palette.carbon)),
+                                ],
+                              ]),
+                            ),
+                          ]),
+                        ),
+                      ),
+                    const SizedBox(height: 14),
+                    MainButton(
+                        key: const ValueKey('finish-form-set'),
+                        label: l.formCheckFinishSet,
+                        onPressed: _starting || _stopping ? null : _stop),
+                  ]),
+                ),
+              ),
             ]),
-          ),
-        ),
-      ]),
+          );
+        }),
+      ),
     );
+  }
+
+  /// The reps planned for this exercise in the workout that is running.
+  int? _plannedReps() {
+    final workout = ref.watch(workoutControllerProvider);
+    if (!workout.isWorkoutActive || workout.sessionId == null) return null;
+    final LiveSession? session = ref.watch(liveSessionProvider(workout.sessionId!)).value;
+    return session?.exercises.where((e) => e.slug == widget.exerciseSlug).firstOrNull?.repsMax;
   }
 }
 
@@ -344,7 +434,7 @@ class _PlacementGuide extends StatelessWidget {
     return DockedPage(
       appBar: _bar(context),
       gap: 12,
-      dock: [ElevatedButton(onPressed: onStart, child: Text(l.formCheckStartButton))],
+      dock: [MainButton(label: l.formCheckStartButton, chevrons: true, onPressed: onStart)],
       children: [
         if (noReps)
           CoachNote(title: l.formCheckNoReps, text: freeTry ? l.formCheckNoRepsText : l.formCheckNoRepsTextPro),
@@ -356,7 +446,7 @@ class _PlacementGuide extends StatelessWidget {
           excludeSemantics: true,
           child: Container(
             height: front ? 270 : 210,
-            decoration: BoxDecoration(color: context.c.group, borderRadius: BorderRadius.circular(24)),
+            color: context.c.group,
             padding: const EdgeInsets.all(20),
             // The steps below repeat the distance as normal, scaling text.
             child: MediaQuery.withNoTextScaling(
@@ -375,26 +465,24 @@ class _PlacementGuide extends StatelessWidget {
           ),
         ),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(CupertinoIcons.lock, size: 16, color: context.c.text2),
+          TekIcon(TekIcons.lock, size: 16, color: context.c.text2),
           const SizedBox(width: 8),
           Expanded(child: Text(l.formCheckPrivacy, style: context.t.bodyMedium)),
         ]),
         TekGroup(inset: 56, children: [
           _Step(
-              icon: CupertinoIcons.device_phone_portrait,
+              icon: TekIcons.devicePhonePortrait,
               title: l.formCheckStepPhone,
               text: liftKey == 'bench_press' ? l.formCheckStepPhoneBench : l.formCheckStepPhoneText),
           _Step(
-              icon: CupertinoIcons.arrow_left_right,
-              title: l.formCheckStepDistance(metres),
-              text: l.formCheckStepDistanceText),
+              icon: TekIcons.arrowLeftRight, title: l.formCheckStepDistance(metres), text: l.formCheckStepDistanceText),
           _Step(
-              icon: CupertinoIcons.person,
+              icon: TekIcons.person,
               title: front ? l.formCheckStepFront : l.formCheckStepSide,
               text: front ? l.formCheckStepFrontText : l.formCheckStepSideText),
-          _Step(icon: CupertinoIcons.sun_max, title: l.formCheckStepLight, text: l.formCheckStepLightText),
+          _Step(icon: TekIcons.sunMax, title: l.formCheckStepLight, text: l.formCheckStepLightText),
           _Step(
-              icon: CupertinoIcons.arrow_up_arrow_down,
+              icon: TekIcons.arrowUpArrowDown,
               title: l.formCheckStepMove,
               text: switch (liftKey) {
                 'squat' => l.formCheckMoveSquat,
@@ -423,7 +511,7 @@ class _Step extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Icon(icon, size: 24, color: context.c.tint),
+            TekIcon(icon, size: 24, color: context.c.tint),
             const SizedBox(width: 16),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -465,7 +553,7 @@ class _DistancePainter extends CustomPainter {
       ..save()
       ..translate(30, floor)
       ..rotate(-0.17)
-      ..drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(-15, -60, 30, 60), const Radius.circular(6)),
+      ..drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(-15, -60, 30, 60), const Radius.circular(2)),
           Paint()..color = c.tint)
       ..restore()
       ..drawLine(const Offset(30, floor + 18), Offset(bodyX, floor + 18), line)
@@ -498,7 +586,7 @@ class _FromAbovePainter extends CustomPainter {
     }
     canvas.drawRRect(
         RRect.fromRectAndRadius(
-            Rect.fromCenter(center: const Offset(26, y), width: 9, height: 32), const Radius.circular(4)),
+            Rect.fromCenter(center: const Offset(26, y), width: 9, height: 32), const Radius.circular(1)),
         Paint()..color = c.tint);
     // Shoulders in line with the camera, head on top, nose pointing across its view.
     final body = Paint()..color = c.text2;

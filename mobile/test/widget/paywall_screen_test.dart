@@ -7,7 +7,7 @@ import 'package:tekto/core/di/providers.dart';
 import 'package:tekto/core/l10n/gen/app_localizations.dart';
 import 'package:tekto/features/subscription/domain/pro_offers.dart';
 import 'package:tekto/features/subscription/ui/paywall_screen.dart';
-import 'package:tekto/shared/widgets/tek.dart';
+import 'package:tekto/features/subscription/ui/pro_offer_options.dart';
 
 const storePrices = [
   ProOffer(isAnnual: true, priceString: '79,99 €', price: 79.99),
@@ -45,7 +45,7 @@ Future<List<ProOffer>> pump(WidgetTester tester,
   return purchased;
 }
 
-Finder trialButton() => find.widgetWithText(ElevatedButton, 'Start 14-day free trial');
+Finder trialButton() => find.widgetWithText(ElevatedButton, 'Try 14 days free');
 
 void main() {
   testWidgets('Restore purchases and cancel-anytime are always visible (offers, no offers, offline)', (tester) async {
@@ -59,12 +59,13 @@ void main() {
   testWidgets('prices come from the store; annual is selected by default; savings computed from store prices',
       (tester) async {
     await pump(tester);
-    TekOption option(String key) => tester.widget<TekOption>(find.byKey(ValueKey(key)));
-    expect(option('offer-annual').title, contains('79,99 €'));
-    expect(option('offer-monthly').title, contains('12,99 €'));
+    ProOfferCard option(String key) => tester.widget<ProOfferCard>(find.byKey(ValueKey(key)));
+    expect(option('offer-annual').price, '79,99 €');
+    expect(option('offer-monthly').price, '12,99 €');
     expect([option('offer-annual').selected, option('offer-monthly').selected], [true, false]);
     expect(find.textContaining(r'$'), findsNothing);
     expect(find.textContaining('Save 49%'), findsOneWidget);
+    expect(find.text('6,67 € a month'), findsOneWidget, reason: 'in the store\'s own currency and format');
   });
 
   testWidgets('starting the trial buys the selected package and closes the paywall', (tester) async {
@@ -83,19 +84,33 @@ void main() {
     expect(find.text('Restore purchases'), findsOneWidget);
   });
 
-  testWidgets('offline: purchase and restore disabled with a message; the value video still shows', (tester) async {
+  testWidgets('offline: purchase and restore disabled with a message; what Pro includes still shows', (tester) async {
     await pump(tester, online: false);
     expect(find.text('Connect to the internet to start your trial.'), findsOneWidget);
     expect(tester.widget<ElevatedButton>(trialButton()).onPressed, isNull);
     expect(tester.widget<TextButton>(find.widgetWithText(TextButton, 'Restore purchases')).onPressed, isNull);
-    expect(find.byType(PaywallValueVideo), findsOneWidget);
+    expect(find.byType(ProTable), findsOneWidget);
   });
 
-  testWidgets('the value video is the one for the feature that opened the paywall', (tester) async {
-    for (final f in PaywallFeature.values) {
+  testWidgets('the page says what the feature that opened it gives, over the same table', (tester) async {
+    for (final (f, text) in [
+      (PaywallFeature.general, 'Unlock everything your coach can do.'),
+      (PaywallFeature.formCheck, 'Real-time form feedback on your key lifts.'),
+      (PaywallFeature.coach, 'Unlimited questions, answered from your own plan and workouts.'),
+      (PaywallFeature.adaptivePlan, 'Weights and sets change every week, with the reason.'),
+    ]) {
       await pump(tester, feature: f);
-      expect(tester.widget<PaywallValueVideo>(find.byType(PaywallValueVideo)).feature, f);
+      expect(find.text(text), findsOneWidget, reason: f.key);
+      expect(find.byType(ProTable), findsOneWidget);
     }
-    expect(PaywallFeature.formCheck.clipAsset, 'assets/video/paywall_form_check.mp4');
+  });
+
+  test('price per month: the yearly price over 12, written like the store writes it', () {
+    String? month(String text, double? price) => perMonth(ProOffer(isAnnual: true, priceString: text, price: price));
+    expect(month('79,99 €', 79.99), '6,67 €');
+    expect(month(r'$79.99', 79.99), r'$6.67');
+    expect(month('¥12,000', 12000), '¥1000', reason: 'no cents where the currency has none');
+    expect(month('CHF 1’080.00', 1080), 'CHF 90.00');
+    expect(month('79,99 €', null), isNull);
   });
 }

@@ -1,3 +1,4 @@
+import 'body_points.dart';
 import 'cue_engine.dart';
 import 'form_score_calculator.dart';
 import 'pose_analyzer.dart';
@@ -5,7 +6,23 @@ import 'rep_counter.dart';
 
 /// What the live screen shows after one frame.
 class FrameOutcome {
-  const FrameOutcome({required this.cues, required this.repCount, required this.repCompleted, this.hint});
+  const FrameOutcome(
+      {required this.cues,
+      required this.repCount,
+      required this.repCompleted,
+      this.hint,
+      this.deep = false,
+      this.body});
+
+  /// The same outcome with where the body is in the picture.
+  FrameOutcome withBody(BodyPoints? body) =>
+      FrameOutcome(cues: cues, repCount: repCount, repCompleted: repCompleted, hint: hint, deep: deep, body: body);
+
+  /// Squat or lunge: low enough for the rep to count.
+  final bool deep;
+
+  /// Where the joints are, to draw them over the camera.
+  final BodyPoints? body;
 
   /// What the user should change for the check to be accurate; null when all is well.
   final PositionHint? hint;
@@ -140,7 +157,12 @@ class FormCheckPipeline {
     _frames.add(tagged);
 
     return FrameOutcome(
-        cues: _cueEngine.evaluate(tagged), repCount: _counter.repCount, repCompleted: completed, hint: _hint());
+        cues: _cueEngine.evaluate(tagged),
+        repCount: _counter.repCount,
+        repCompleted: completed,
+        hint: _hint(),
+        deep:
+            visible && angle != null && _depthLifts.contains(liftKey) && angle <= _counter.thresholds.bottomThreshold);
   }
 
   /// Follows each press from full depth to the frame where it turns back down, then judges

@@ -49,12 +49,12 @@ void main() {
     await tester.tap(find.text('Continue with email'));
     await tester.pumpAndSettle();
     expect(find.byType(TextField), findsNWidgets(2), reason: 'email + password');
-    expect(find.text('Welcome back'), findsOneWidget);
+    expect(find.bySemanticsLabel('Welcome back'), findsOneWidget);
     expect(find.widgetWithText(ElevatedButton, 'Sign in'), findsOneWidget);
     await tester.ensureVisible(find.text('New to Tekto? Create an account'));
     await tester.tap(find.text('New to Tekto? Create an account'));
     await tester.pumpAndSettle();
-    expect(find.text('Create your account'), findsOneWidget);
+    expect(find.bySemanticsLabel('Create your account'), findsOneWidget);
     expect(find.widgetWithText(ElevatedButton, 'Create account'), findsOneWidget);
   });
 

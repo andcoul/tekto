@@ -19,6 +19,7 @@ import '../../features/form_check/ui/form_check_screen.dart';
 import '../../features/form_check/ui/form_summary_screen.dart';
 import '../../features/library/ui/exercise_detail_screen.dart';
 import '../../features/library/ui/exercise_list_screen.dart';
+import '../../features/library/ui/gallery_screen.dart';
 import '../../features/onboarding/domain/onboarding_controller.dart';
 import '../../features/onboarding/domain/onboarding_gate.dart';
 import '../../features/onboarding/ui/consent_screen.dart';
@@ -41,7 +42,6 @@ import '../../features/workout/ui/home_screen.dart';
 import '../../features/workout/ui/live_workout_screen.dart';
 import '../../features/workout/ui/session_preview_screen.dart';
 import '../../features/workout/ui/workout_summary_screen.dart';
-import '../../shared/models/muscle_groups.dart';
 import '../../shared/services/form_check/form_score_calculator.dart';
 
 part 'app_router.g.dart';
@@ -131,9 +131,9 @@ GoRouter appRouter(Ref ref) {
       ),
 
       // ── Main shell ──────────────────────────────────────────────────────
-      // Home, Progress, Library and Profile share the floating tab bar (TabShell);
-      // every deeper screen opens above it. (Pushing a shell screen from a screen outside the shell, such
-      // as the session preview, would build the shell twice and crash.)
+      // Home, Gallery (with the exercise list), Progress and Coach share the tab bar (TabShell); every
+      // deeper screen opens above it. (Pushing a shell screen from a screen outside the shell, such as
+      // the session preview, would build the shell twice and crash.)
       ShellRoute(
         builder: (context, state, child) => TabShell(location: state.uri.path, child: child),
         routes: [
@@ -141,18 +141,17 @@ GoRouter appRouter(Ref ref) {
             path: '/home',
             builder: (context, state) => const HomeScreen(),
           ),
-          GoRoute(path: '/profile', builder: (context, state) => const ProfileScreen()),
 
-          // ── Library ─────────────────────────────────────────────────────────
+          // ── Gallery and library ─────────────────────────────────────────────
           GoRoute(
             path: '/library',
-            builder: (context, state) => const ExerciseListScreen(),
+            builder: (context, state) => const GalleryScreen(),
             routes: [
+              // The same exercises as a list with search and equipment (before `:exerciseSlug`).
               GoRoute(
-                path: 'muscle/:group',
-                parentNavigatorKey: root,
-                redirect: (_, state) => kMuscleGroups.contains(state.pathParameters['group']) ? null : '/library',
-                builder: (context, state) => ExerciseListScreen(group: state.pathParameters['group']),
+                path: 'all',
+                pageBuilder: (context, state) =>
+                    NoTransitionPage(child: ExerciseListScreen(search: state.uri.queryParameters['search'] == '1')),
               ),
               GoRoute(
                 path: ':exerciseSlug',
@@ -176,8 +175,13 @@ GoRouter appRouter(Ref ref) {
               GoRoute(path: 'records', parentNavigatorKey: root, builder: (context, state) => const RecordsScreen()),
             ],
           ),
+
+          // ── Coach ───────────────────────────────────────────────────────────
+          GoRoute(path: '/coach', builder: (context, state) => const CoachScreen(page: true)),
         ],
       ),
+
+      GoRoute(path: '/profile', builder: (context, state) => const ProfileScreen()),
 
       GoRoute(path: '/plan', builder: (context, state) => const PlanOverviewScreen()),
 
@@ -186,7 +190,7 @@ GoRouter appRouter(Ref ref) {
         path: '/workout/:sessionId',
         builder: (context, state) {
           final sessionId = state.pathParameters['sessionId']!;
-          return LiveWorkoutScreen(sessionId: sessionId);
+          return LiveWorkoutScreen(sessionId: sessionId, exerciseSlug: state.uri.queryParameters['exercise']);
         },
       ),
       GoRoute(
@@ -199,12 +203,6 @@ GoRouter appRouter(Ref ref) {
           final sessionId = state.pathParameters['sessionId']!;
           return WorkoutSummaryScreen(sessionId: sessionId, workoutLogId: state.uri.queryParameters['log']);
         },
-      ),
-
-      // ── Coach ───────────────────────────────────────────────────────────
-      GoRoute(
-        path: '/coach',
-        builder: (context, state) => const CoachScreen(page: true),
       ),
 
       // ── Form Check ──────────────────────────────────────────────────────

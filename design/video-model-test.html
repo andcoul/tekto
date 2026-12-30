@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Which video model?</title>
+<style>body{margin:0;background:#0f0e0d;color:#f3eee9;font:16px/1.5 -apple-system,system-ui,sans-serif}main{max-width:820px;margin:auto;padding:28px 20px 60px}h1{font-size:28px;line-height:1.2;margin:0 0 6px}p{margin:0;color:#b9afa6}h2{font-size:20px;margin:34px 0 12px}.r{display:grid;grid-template-columns:1fr 1fr;gap:14px}video{width:100%;aspect-ratio:9/16;border-radius:16px;display:block;background:#1b1917}b{display:block;margin-top:10px}figure{margin:0}label{display:inline-flex;gap:8px;margin-top:14px;min-height:44px;align-items:center}input{width:20px;height:20px;accent-color:#c98a5e}</style>
+<main><h1>Which video model?</h1><p>Same pictures and same instructions for both. These are the finished loops.</p><label><input type="checkbox" id="slow">Slow motion</label><div id="out"></div></main>
+<script>
+const D=[["Bench press","bench-press","Slow and even. The bar starts just above the chest instead of touching it.","Fast. The original did several quick reps although I asked for one."],["Rope pushdown","rope-pushdown","Good path, arms finish straight.","Good path, but quick."],["Bodyweight squat","squat","Smooth, thighs about level with the floor, feet stay flat.","Good form, but fast."]];
+const out=document.getElementById("out"),slow=document.getElementById("slow");
+out.innerHTML=D.map(([t,f,a,b])=>`<h2>${t}</h2><div class="r">${[["Omni, 12 credits","omni",a],["Veo Lite, 10 credits","veo",b]].map(([n,m,x])=>`<figure><video src="models%20test%20videos/2026-12-28/loops/${f}-${m}.mp4" muted loop autoplay playsinline aria-label="${t}, ${n}"></video><b>${n}</b><p>${x}</p></figure>`).join("")}</div>`).join("");
+slow.onchange=()=>document.querySelectorAll("video").forEach(v=>v.playbackRate=slow.checked?.5:1);
+</script></html>

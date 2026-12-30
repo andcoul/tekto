@@ -1,11 +1,11 @@
 // T263 — New chat and Past chats on the coach (FR-016).
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tekto/shared/services/local_db/database.dart';
 import 'package:drift/drift.dart' show Value;
 
 import 'coach_harness.dart';
+import 'package:tekto/shared/widgets/tek.dart';
 
 Future<void> _chat(AppDatabase db, String id, String question, DateTime at, {int turns = 1}) async {
   await db.into(db.coachConversations).insert(CoachConversationsCompanion.insert(id: id, userId: 'user-1'));
@@ -27,7 +27,7 @@ void main() {
     await h.pump(tester, pro: true);
     expect(find.textContaining('Reply 14', findRichText: true), findsOneWidget);
 
-    await tester.tap(find.byIcon(CupertinoIcons.square_pencil));
+    await tester.tap(find.byIcon(TekIcons.squarePencil));
     await tester.pumpAndSettle();
     expect(find.textContaining('Reply', findRichText: true), findsNothing);
     expect(find.text('Explain my plan'), findsOneWidget);
@@ -45,7 +45,7 @@ void main() {
       await _chat(h.db, 'b', 'Rest time?', now);
       await h.pump(tester, pro: true);
 
-      await tester.tap(find.byIcon(CupertinoIcons.clock));
+      await tester.tap(find.byIcon(TekIcons.clock));
       await tester.pumpAndSettle();
       expect(find.text('Today'), findsOneWidget);
       expect(find.text('Yesterday'), findsOneWidget);
@@ -54,10 +54,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('Reply 0 to Why squats?', findRichText: true), findsOneWidget);
 
-      await tester.tap(find.byIcon(CupertinoIcons.clock));
+      await tester.tap(find.byIcon(TekIcons.clock));
       await tester.pumpAndSettle();
-      final delete =
-          find.descendant(of: find.byKey(const ValueKey('chat-a')), matching: find.byIcon(CupertinoIcons.trash));
+      final delete = find.descendant(of: find.byKey(const ValueKey('chat-a')), matching: find.byIcon(TekIcons.trash));
       await tester.tap(delete);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Cancel'));
@@ -78,7 +77,7 @@ void main() {
 
   testWidgets('says when there are no past chats', (tester) async {
     await CoachHarness().pump(tester);
-    await tester.tap(find.byIcon(CupertinoIcons.clock));
+    await tester.tap(find.byIcon(TekIcons.clock));
     await tester.pumpAndSettle();
     expect(find.text('No past chats yet'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());

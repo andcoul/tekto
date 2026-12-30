@@ -7,18 +7,18 @@ import '../di/providers.dart';
 const _key = 'appearance';
 
 /// The saved choice, read before the first frame so the app never opens in the wrong mode.
-/// Anything unreadable means "follow the phone".
+/// The design is dark, so that is what someone who never chose sees.
 Future<ThemeMode> loadAppearance(FlutterSecureStorage storage) async {
   try {
     final name = await storage.read(key: _key).timeout(const Duration(seconds: 1));
-    return ThemeMode.values.asNameMap()[name] ?? ThemeMode.system;
+    return ThemeMode.values.asNameMap()[name] ?? ThemeMode.dark;
   } on Object {
-    return ThemeMode.system;
+    return ThemeMode.dark;
   }
 }
 
 /// Set at start-up with [loadAppearance].
-final initialAppearanceProvider = Provider<ThemeMode>((_) => ThemeMode.system);
+final initialAppearanceProvider = Provider<ThemeMode>((_) => ThemeMode.dark);
 
 /// System, light or dark (Constitution VI). It belongs to this phone, not to the account, so it
 /// needs no connection and stays after a log-out.

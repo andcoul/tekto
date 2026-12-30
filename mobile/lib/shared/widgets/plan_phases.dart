@@ -63,17 +63,7 @@ class PhaseBars extends StatelessWidget {
                     child: Container(
                       height: _height(p, w) * t,
                       margin: const EdgeInsets.symmetric(horizontal: 3),
-                      decoration: BoxDecoration(
-                        borderRadius: const BorderRadius.vertical(top: Radius.circular(10), bottom: Radius.circular(4)),
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            _phaseColor(c, p),
-                            Color.alphaBlend(_phaseColor(c, p).withValues(alpha: 0.35), c.bg)
-                          ],
-                        ),
-                      ),
+                      color: _phaseColor(c, p),
                     ),
                   ),
             ]),
@@ -90,7 +80,8 @@ class PhaseBars extends StatelessWidget {
                         width: 28,
                         height: 28,
                         alignment: Alignment.center,
-                        decoration: BoxDecoration(shape: BoxShape.circle, color: w == current ? c.tint : null),
+                        decoration:
+                            w == current ? ShapeDecoration(color: c.tint, shape: const SlantBorder(cut: 6)) : null,
                         child: Text('$w',
                             style: context.t.labelMedium!.copyWith(
                                 color: w == current ? c.on : c.text2,
@@ -123,7 +114,7 @@ class PhaseRows extends StatelessWidget {
             Container(
               width: 10,
               height: 10,
-              decoration: BoxDecoration(color: _phaseColor(context.c, p), borderRadius: BorderRadius.circular(3)),
+              color: _phaseColor(context.c, p),
             ),
             const SizedBox(width: 12),
             Expanded(

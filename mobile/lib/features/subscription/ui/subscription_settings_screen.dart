@@ -23,10 +23,9 @@ class SubscriptionSettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final entitlement = ref.watch(entitlementProvider);
 
-    return Scaffold(
-      appBar: AppBar(
-          leading: const TekBack(fallback: '/settings'),
-          title: Text(AppLocalizations.of(context).settingsSubscription)),
+    return LookPage(
+      leading: const TekBack(fallback: '/settings'),
+      title: AppLocalizations.of(context).settingsSubscription,
       body: entitlement.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text(AppLocalizations.of(context).commonLoadError)),
@@ -50,15 +49,15 @@ class _Body extends ConsumerWidget {
     final end = state.periodEndsAt;
     final hours = end?.difference(ref.watch(clockProvider)()).inHours;
     final trialDays = state.isTrial && hours != null ? (hours / 24).ceil().clamp(0, 365) : null;
-    return ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 32), children: [
+    return ListView(padding: const EdgeInsets.fromLTRB(20, 18, 20, 32), children: [
       PhotoCard(
-        image: 'assets/images/hero-curl.jpg',
-        height: 380,
-        fill: true,
+        image: LookPhoto.asset('bar-end'),
+        height: 300,
+        card: true,
         top: Align(
           alignment: Alignment.topLeft,
           child: PhotoTag('Tekto ${state.isPro ? l.subscriptionProBadge : l.subscriptionFreeBadge}',
-              icon: state.isPro ? CupertinoIcons.star_fill : null, strong: state.isPro),
+              icon: state.isPro ? TekIcons.starFill : null, strong: state.isPro),
         ),
         child: Builder(
           builder: (context) =>
@@ -66,11 +65,11 @@ class _Body extends ConsumerWidget {
             if (trialDays != null) ...[
               Text(l.subTrialHead, style: context.t.titleMedium!.copyWith(color: context.c.text2)),
               const SizedBox(height: 4),
-              Text(l.subDaysLeft(trialDays), style: context.t.displayMedium),
+              Text(l.subDaysLeft(trialDays), style: AppText.title(56, color: context.c.text)),
               const SizedBox(height: 14),
               ExcludeSemantics(child: ProgressLine(trialDays / _trialDays)),
             ] else
-              Text(state.isPro ? l.subProHead : l.subFreeHead, style: context.t.displaySmall),
+              Text(state.isPro ? l.subProHead : l.subFreeHead, style: AppText.title(56, color: context.c.text)),
             if (end != null) ...[
               const SizedBox(height: 10),
               Text(state.isTrial ? l.subUntil(date.format(end)) : l.subRenewsOn(date.format(end)),
@@ -81,35 +80,29 @@ class _Body extends ConsumerWidget {
       ),
       const SizedBox(height: 20),
       if (!state.isPro) ...[
-        ElevatedButton(onPressed: () => context.push('/paywall'), child: Text(l.subSeePro)),
+        MainButton(label: l.subSeePro, chevrons: true, onPressed: () => context.push('/paywall')),
         const SizedBox(height: 20),
       ],
-      ProFeatureList(header: l.subIncluded),
+      SectionHead(l.subIncluded),
+      const SizedBox(height: 14),
+      const ProTable(history: true),
       const SizedBox(height: 24),
-      TekGroup(inset: 62, footer: l.subscriptionManageHint, children: [
+      TekGroup(footer: l.subscriptionManageHint, children: [
         if (state.isPro)
           TekRow(
-            leading: const IconBadge(CupertinoIcons.creditcard),
             title: l.subManage,
             onTap: () => _openManageSubscription(Theme.of(context).platform),
           ),
         TekRow(
-          leading: const IconBadge(CupertinoIcons.arrow_counterclockwise),
           title: l.subscriptionRestore,
           chevron: false,
           onTap: () => _restorePurchases(context, ref),
         ),
       ]),
       const SizedBox(height: 24),
-      TekGroup(inset: 62, header: l.subLegal, children: [
-        TekRow(
-            leading: const IconBadge(CupertinoIcons.lock),
-            title: l.settingsPrivacyPolicy,
-            onTap: () => _launchUrl(kPrivacyPolicyUrl)),
-        TekRow(
-            leading: const IconBadge(CupertinoIcons.doc_text),
-            title: l.subscriptionTerms,
-            onTap: () => _launchUrl(kTermsUrl)),
+      TekGroup(header: l.subLegal, children: [
+        TekRow(title: l.settingsPrivacyPolicy, onTap: () => _launchUrl(kPrivacyPolicyUrl)),
+        TekRow(title: l.subscriptionTerms, onTap: () => _launchUrl(kTermsUrl)),
       ]),
     ]);
   }

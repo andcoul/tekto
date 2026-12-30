@@ -1,4 +1,3 @@
-import 'package:tekto/features/coach/ui/coach_launcher.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,50 +6,65 @@ import 'package:go_router/go_router.dart';
 import '../../../core/di/providers.dart';
 import '../../../core/l10n/gen/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../shared/utils/weight_units.dart';
+import '../../../shared/widgets/full_video.dart';
+import '../../../shared/widgets/photo_focus.dart';
 import '../../../shared/widgets/rest_timer_widget.dart';
 import '../../../shared/widgets/set_editor.dart';
 import '../../../shared/widgets/tek.dart';
-import '../../../shared/utils/weight_units.dart';
 import '../../../shared/widgets/video_player_widget.dart';
+import '../../coach/ui/coach_launcher.dart';
 import '../../form_check/ui/form_check_screen.dart';
-import 'plate_calculator_sheet.dart';
-import 'session_preview_screen.dart';
 import '../../subscription/domain/entitlement_provider.dart';
 import '../domain/live_session.dart';
+import '../domain/plate_calculator.dart';
 import '../domain/workout_controller.dart';
 import '../domain/workout_providers.dart';
+import 'loaded_bar.dart';
+import 'plate_calculator_sheet.dart';
+import 'session_preview_screen.dart';
 
 /// Live workout (US2). Everything on this screen works offline for every user
 /// (Constitution I): the session comes from the device cache and every write goes
 /// through the sync queue. One primary action is visible at a time (Constitution VI):
-/// the current set's "Log set", "Skip rest", "Next exercise" or "Finish workout".
+/// the current set's "Log set", "Next exercise" or "Finish workout".
 ///
-/// The exercise clip fills the screen and the set sits on its dark lower part, so this screen is
-/// dark in both modes.
+/// A Chalk block with the weight and the loaded bar, then the sets; dark in both modes. The rest
+/// runs on the line above the button and never stands in the way of the next set.
 class LiveWorkoutScreen extends StatelessWidget {
-  const LiveWorkoutScreen({super.key, required this.sessionId});
+  const LiveWorkoutScreen({super.key, required this.sessionId, this.exerciseSlug});
   final String sessionId;
 
+  /// Opens the workout at this exercise.
+  final String? exerciseSlug;
+
   @override
-  Widget build(BuildContext context) =>
-      Theme(data: AppTheme.dark, child: LightStatusBar(child: _LiveWorkout(sessionId: sessionId)));
+  Widget build(BuildContext context) => Theme(
+      data: AppTheme.dark,
+      child: LightStatusBar(child: _LiveWorkout(sessionId: sessionId, exerciseSlug: exerciseSlug)));
 }
 
 class _LiveWorkout extends ConsumerStatefulWidget {
-  const _LiveWorkout({required this.sessionId});
+  const _LiveWorkout({required this.sessionId, this.exerciseSlug});
   final String sessionId;
+  final String? exerciseSlug;
 
   @override
   ConsumerState<_LiveWorkout> createState() => _LiveWorkoutState();
 }
 
 class _LiveWorkoutState extends ConsumerState<_LiveWorkout> {
-  /// The controls are hidden and the whole clip shows.
-  bool _full = false;
+  /// The set being prepared, one per exercise, so moving between exercises never carries a weight
+  /// over.
+  final _drafts = <String, SetDraft>{};
 
-  /// The set has scrolled under the top bar, which then needs its own background.
-  bool _scrolled = false;
-  final _video = GlobalKey<VideoPlayerWidgetState>();
+  @override
+  void dispose() {
+    for (final d in _drafts.values) {
+      d.dispose();
+    }
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -64,6 +78,11 @@ class _LiveWorkoutState extends ConsumerState<_LiveWorkout> {
     if (current.sessionId == widget.sessionId &&
         current.workoutLogId != null &&
         current.phase != WorkoutPhase.complete) {
+      if (widget.exerciseSlug != null) {
+        final session = await ref.read(liveSessionProvider(widget.sessionId).future);
+        final at = _asked(session);
+        if (mounted && at != null) ref.read(workoutControllerProvider.notifier).goToExercise(at);
+      }
       return;
     }
     final userId = ref.read(currentUserIdProvider);
@@ -86,13 +105,20 @@ class _LiveWorkoutState extends ConsumerState<_LiveWorkout> {
         workoutLogId: open.workoutLogId,
         sessionId: widget.sessionId,
         existing: open.sets,
-        currentExerciseIndex: firstUnfinished < 0 ? session.exercises.length - 1 : firstUnfinished,
+        currentExerciseIndex: _asked(session) ?? (firstUnfinished < 0 ? session.exercises.length - 1 : firstUnfinished),
       );
     } else {
       final id = await logs.startWorkout(widget.sessionId);
       if (!mounted) return;
-      controller.startWorkout(workoutLogId: id, sessionId: widget.sessionId);
+      controller.startWorkout(
+          workoutLogId: id, sessionId: widget.sessionId, currentExerciseIndex: _asked(session) ?? 0);
     }
+  }
+
+  /// The place of the exercise this screen was opened for.
+  int? _asked(LiveSession session) {
+    final at = session.exercises.indexWhere((e) => e.slug == widget.exerciseSlug);
+    return at < 0 ? null : at;
   }
 
   Future<void> _logSet(LiveSession session, LiveExercise ex, int setNumber, double kg, int reps) async {
@@ -158,7 +184,7 @@ class _LiveWorkoutState extends ConsumerState<_LiveWorkout> {
     final sessionAsync = ref.watch(liveSessionProvider(widget.sessionId));
     final state = ref.watch(workoutControllerProvider);
 
-    // Haptic when a rest runs out on its own (not on "Skip rest").
+    // Haptic when a rest runs out on its own.
     ref.listen(workoutControllerProvider, (prev, next) {
       if (prev?.phase == WorkoutPhase.resting && next.phase == WorkoutPhase.active && prev!.restSecondsRemaining <= 1) {
         HapticFeedback.mediumImpact();
@@ -173,144 +199,295 @@ class _LiveWorkoutState extends ConsumerState<_LiveWorkout> {
     final index =
         ready && session.exercises.isNotEmpty ? state.currentExerciseIndex.clamp(0, session.exercises.length - 1) : 0;
     final ex = ready ? session.exercises.elementAtOrNull(index) : null;
-    final resting = state.phase == WorkoutPhase.resting;
-    final isLast = ready && index == session.exercises.length - 1;
-    final logged = ex == null ? const <LoggedSet>[] : state.setsFor(ex.planExerciseId);
-    final complete = ex != null && logged.length >= ex.sets;
+    if (ex == null) {
+      return Scaffold(
+        appBar: AppBar(
+          title: Text(l.workoutTitle),
+          leading: IconButton(icon: const TekIcon(TekIcons.xmark, size: 20), tooltip: l.workoutEnd, onPressed: _leave),
+        ),
+        body: sessionAsync.hasError
+            ? EmptyState(icon: TekIcons.exclamationmarkCircle, title: l.workoutTitle, text: l.commonLoadError)
+            : const Center(child: CircularProgressIndicator()),
+      );
+    }
 
-    final full = _full && ex != null && !resting;
+    final controller = ref.read(workoutControllerProvider.notifier);
+    final resting = state.phase == WorkoutPhase.resting;
+    final isLast = index == session!.exercises.length - 1;
+    final logged = state.setsFor(ex.planExerciseId);
+    final complete = logged.length >= ex.sets;
+    final n = logged.length + 1;
+    final draft = _draft(ex, logged);
 
     return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        backgroundColor: _scrolled && !full && !resting ? context.c.bg : Colors.transparent,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        title: Text(ex == null ? l.workoutTitle : l.workoutExerciseOf(index + 1, session!.exercises.length)),
-        leading:
-            IconButton(icon: const Icon(CupertinoIcons.xmark, size: 20), tooltip: l.workoutEnd, onPressed: _confirmEnd),
-        actions: [
-          // The coach sits in the app bar, away from the set's one primary action (Constitution VI).
-          CoachButton(screen: 'live_workout', sessionId: widget.sessionId, exerciseSlug: ex?.slug),
-          TextButton(onPressed: ready ? _finish : null, child: Text(l.workoutFinishShort)),
-        ],
-        bottom: ex == null
-            ? null
-            : PreferredSize(
-                preferredSize: const Size.fromHeight(10),
-                child: _SessionProgress(session: session!, current: index, state: state),
+      bottomNavigationBar: ColoredBox(
+        color: context.c.bg,
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: resting
+                      ? RestLine(
+                          label: complete
+                              ? l.workoutRestNext(session.exercises[index + (isLast ? 0 : 1)].name(lang))
+                              : l.workoutRestBefore(n),
+                          secondsRemaining: state.restSecondsRemaining,
+                          onAdjust: controller.adjustRest,
+                        )
+                      : complete
+                          ? Text(isLast ? l.workoutLastSetDone : l.workoutThen(session.exercises[index + 1].name(lang)),
+                              style: context.t.bodyMedium!.copyWith(fontSize: 15))
+                          : _aim(l, ex, n),
+                ),
               ),
-      ),
-      bottomNavigationBar: ex == null || full
-          ? null
-          : Dock(children: [
-              if (resting)
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(backgroundColor: context.c.fill, foregroundColor: context.c.text),
-                  onPressed: ref.read(workoutControllerProvider.notifier).skipRest,
-                  child: Text(l.workoutSkipRest),
-                )
-              else if (complete)
-                ElevatedButton(
-                  onPressed:
-                      isLast ? _finish : () => ref.read(workoutControllerProvider.notifier).goToExercise(index + 1),
-                  child: Text(isLast ? l.workoutFinish : l.workoutNextExercise),
+              if (complete)
+                MainButton(
+                  label: isLast ? l.workoutFinish : l.workoutNextExercise,
+                  chevrons: !isLast,
+                  onPressed: isLast ? _finish : () => controller.goToExercise(index + 1),
                 )
               else
-                ElevatedButton.icon(
+                MainButton(
                   key: const Key('log-set'),
-                  onPressed: () => _editor(ex).currentState?.log(),
-                  icon: const Icon(CupertinoIcons.checkmark_alt, size: 20),
-                  label: Text(l.workoutLogSet(logged.length + 1)),
+                  label: l.workoutLogSet(n),
+                  onPressed: () => draft.log((kg, reps) => _logSet(session, ex, n, kg, reps)),
                 ),
             ]),
-      body: switch (sessionAsync) {
-        AsyncError() =>
-          EmptyState(icon: CupertinoIcons.exclamationmark_circle, title: l.workoutTitle, text: l.commonLoadError),
-        _ when ex == null => const Center(child: CircularProgressIndicator()),
-        _ => _stage(l, ex,
-            full: full,
-            resting: resting,
-            child: resting
-                ? _restBody(l, lang, session!, ex, index, logged, state)
-                : _setBody(l, lang, session!, ex, index, logged)),
-      },
+          ),
+        ),
+      ),
+      body: SingleChildScrollView(
+        key: ValueKey(ex.planExerciseId),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          AnnotatedRegion<SystemUiOverlayStyle>(
+            value: SystemUiOverlayStyle.dark,
+            child: Theme(
+              data: AppTheme.chalk,
+              child: ListenableBuilder(
+                listenable: draft,
+                builder: (context, _) => _block(context, l, lang, session, ex, index, logged, draft, complete),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: _below(l, lang, session, ex, index, logged, draft, complete),
+          ),
+        ]),
+      ),
     );
   }
 
-  /// The clip behind everything, then [child] unless the whole clip is asked for.
-  Widget _stage(AppLocalizations l, LiveExercise ex,
-      {required bool full, required bool resting, required Widget child}) {
-    final media = MediaQuery.of(context);
-    final top = media.padding.top + kToolbarHeight + 10;
-    return Stack(fit: StackFit.expand, children: [
-      ExcludeSemantics(
-        excluding: !full,
-        child: VideoPlayerWidget(
-          key: _video,
-          posterSlug: ex.slug,
-          isPro: ref.watch(entitlementProvider).value?.isPro ?? false,
-          // Unknown connectivity is treated as offline: never block on the network.
-          isOnline: ref.watch(isOnlineProvider).value ?? false,
-          localPath: ex.localVideoPath,
-          remoteUrl: ex.videoUrl,
-          remoteCaptions: ex.captions,
-          localCaptions: ex.localCaptions,
-          topInset: top,
-          bottomInset: full ? media.padding.bottom + 8 : media.size.height * (resting ? 0 : 0.5),
-          showCaptions: full || resting,
-        ),
-      ),
-      // Keeps the bar at the top readable over a light part of the clip.
-      IgnorePointer(
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: Container(
-            height: top + 24,
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0xCC0D0B0A), Color(0x000D0B0A)]),
-            ),
-          ),
-        ),
-      ),
-      if (resting) const IgnorePointer(child: ColoredBox(color: Color(0xD60D0B0A))),
-      if (!full) Padding(padding: EdgeInsets.only(top: resting ? top : 0), child: child),
-      if (full)
-        Positioned(
-          left: 12,
-          bottom: media.padding.bottom + 14,
-          child: RoundButton(
-            icon: CupertinoIcons.arrow_down_right_arrow_up_left,
-            label: l.workoutVideoBack,
-            onPhoto: true,
-            onPressed: () => setState(() => _full = false),
-          ),
-        ),
-    ]);
-  }
+  /// Nothing to lose yet: the way back needs no question.
+  void _leave() => context.canPop() ? context.pop() : context.go('/home');
 
   /// 7.0 → "7", 7.5 → "7.5".
   static String _rpe(num v) => v == v.roundToDouble() ? v.round().toString() : v.toString();
 
   static String _reps(LiveExercise ex) => ex.repsMin == ex.repsMax ? '${ex.repsMin}' : '${ex.repsMin}–${ex.repsMax}';
 
-  /// One editor per exercise, so moving between exercises never carries a weight over.
-  final _editors = <String, GlobalKey<SetEditorState>>{};
-  GlobalKey<SetEditorState> _editor(LiveExercise ex) => _editors['${ex.planExerciseId}/${ex.slug}'] ??= GlobalKey();
-
   String get _unit => ref.watch(userPrefsProvider).value?.unit ?? 'kg';
+
+  /// The next set starts from what was just lifted; the first from the last workout of this
+  /// exercise, or the plan's suggestion (FR-009, T136).
+  SetDraft _draft(LiveExercise ex, List<LoggedSet> logged) =>
+      _drafts['${ex.planExerciseId}/${ex.slug}/$_unit'] ??= SetDraft(
+        unit: _unit,
+        repsMin: ex.repsMin,
+        weightKg: logged.lastOrNull?.weightKg ?? ex.startWeightKg ?? ex.suggestedWeightKg,
+        reps: logged.lastOrNull?.reps,
+      );
+
+  /// What to aim for in this set (FR-007). RIR targets also show the RPE they correspond to.
+  Widget _aim(AppLocalizations l, LiveExercise ex, int n) {
+    final target = ex.rirTarget != null
+        ? l.workoutTargetRir(ex.rirTarget!, _rpe(10 - ex.rirTarget!))
+        : ex.rpeTarget != null
+            ? l.workoutTargetRpe(_rpe(ex.rpeTarget!))
+            : null;
+    return Wrap(spacing: 10, runSpacing: 2, crossAxisAlignment: WrapCrossAlignment.center, children: [
+      Text(
+        '${l.workoutSetAim(n, ex.sets, _reps(ex))}'
+        '${ex.rirTarget == null ? '' : ', ${l.workoutLeftInTank(ex.rirTarget!)}'}.',
+        style: context.t.bodyMedium!.copyWith(fontSize: 15),
+      ),
+      if (target != null)
+        Text(target,
+            key: const Key('effort-target'),
+            style: context.t.labelLarge!.copyWith(fontWeight: FontWeight.w800, color: context.c.text)),
+    ]);
+  }
 
   /// Plate calculator for the current set's weight, in the user's unit (FR-042). A bottom sheet,
   /// never a dialog over the set (Constitution VI).
-  Future<void> _openPlates(LiveExercise ex, double weight, String unit) async {
+  Future<void> _openPlates(SetDraft draft) async {
     final kg = await showModalBottomSheet<double>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => PlateCalculatorSheet(initialWeight: weight, unit: unit),
+      builder: (_) => PlateCalculatorSheet(initialWeight: draft.weight, unit: draft.unit),
     );
-    if (kg != null) _editor(ex).currentState?.setWeightKg(kg);
+    if (kg != null) draft.setWeightKg(kg);
+  }
+
+  void _watch(LiveExercise ex) => openFullVideo(
+        context,
+        (context) => VideoPlayerWidget(
+          posterSlug: ex.slug,
+          isPro: ref.read(entitlementProvider).value?.isPro ?? false,
+          // Unknown connectivity is treated as offline: never block on the network.
+          isOnline: ref.read(isOnlineProvider).value ?? false,
+          localPath: ex.localVideoPath,
+          remoteUrl: ex.videoUrl,
+          remoteCaptions: ex.captions,
+          localCaptions: ex.localCaptions,
+          topInset: MediaQuery.paddingOf(context).top + 48,
+          bottomInset: MediaQuery.paddingOf(context).bottom + 12,
+        ),
+      );
+
+  /// The Chalk block: where the user is, the exercise, the weight and the bar that makes it.
+  Widget _block(BuildContext context, AppLocalizations l, String lang, LiveSession session, LiveExercise ex, int index,
+      List<LoggedSet> logged, SetDraft draft, bool complete) {
+    final c = context.c;
+    final top = MediaQuery.viewPaddingOf(context).top;
+    final controller = ref.read(workoutControllerProvider.notifier);
+    final bold = context.t.labelLarge!.copyWith(fontSize: 15, fontWeight: FontWeight.w700);
+    final last = logged.lastOrNull;
+    // The weight on the bar: what was lifted when the exercise is done, else the set to do.
+    final weight = complete && last != null ? kgToUnit(last.weightKg, draft.unit) : draft.weight;
+    final load = plateLoad(weight, unit: draft.unit);
+    final unit = draft.unit == 'lb' ? l.unitLb : l.unitKg;
+    Widget turn(LookIcon icon, String label, int to) => Pressable(
+          onTap: to < 0 || to >= session.exercises.length ? null : () => controller.goToExercise(to),
+          label: label,
+          tooltip: label,
+          child: SizedBox(
+            width: 40,
+            height: 44,
+            child: Center(
+                child: LookGlyph(icon,
+                    size: 16,
+                    color: to < 0 || to >= session.exercises.length ? c.text.withValues(alpha: .28) : c.text)),
+          ),
+        );
+
+    return ClipPath(
+      clipper: const BottomCut(62),
+      child: ColoredBox(
+        color: c.bg,
+        child: Stack(children: [
+          Positioned(right: -23, top: top + 7, child: const Halftone()),
+          Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Padding(
+              padding: EdgeInsets.fromLTRB(20, top + 1, 6, 0),
+              child: Row(children: [
+                SlantIconButton(
+                    icon: LookIcons.back,
+                    label: l.workoutEnd,
+                    height: 44,
+                    cut: AppSizes.slantMd,
+                    color: c.text,
+                    iconColor: c.bg,
+                    onPressed: _confirmEnd),
+                const Spacer(),
+                turn(LookIcons.back, l.workoutPreviousExercise, index - 1),
+                Flexible(
+                  flex: 4,
+                  child: Text(l.workoutExerciseOf(index + 1, session.exercises.length),
+                      textAlign: TextAlign.center, style: bold.copyWith(fontSize: 16)),
+                ),
+                turn(LookIcons.forward, l.workoutNextExercise, index + 1),
+              ]),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+              child: Row(children: [
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    label: ex.name(lang),
+                    excludeSemantics: true,
+                    child: Text(ex.name(lang), style: AppText.title(30, color: c.text, width: 75, height: 1)),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                SlantIconButton(
+                    key: const Key('video-full'),
+                    icon: LookIcons.play,
+                    label: l.workoutVideoFull,
+                    height: 44,
+                    cut: AppSizes.slantMd,
+                    color: c.text,
+                    iconColor: c.bg,
+                    onPressed: () => _watch(ex)),
+              ]),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: complete && last != null
+                  ? SizedBox(
+                      height: 96,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text.rich(
+                          TextSpan(children: [
+                            TextSpan(text: last.weightKg > 0 ? formatWeight(weight) : '${last.reps}'),
+                            TextSpan(
+                                text: ' ${last.weightKg > 0 ? unit : l.workoutRepsWord(last.reps)}',
+                                style: AppText.unit(28, color: c.text)),
+                          ]),
+                          textScaler: TextScaler.noScaling,
+                          style: AppText.figure(100, color: c.text),
+                        ),
+                      ),
+                    )
+                  : WeightEditor(draft: draft),
+            ),
+            const SizedBox(height: 12),
+            if (ex.usesBarbell)
+              Pressable(
+                onTap: complete ? null : () => _openPlates(draft),
+                label: l.platesTitle,
+                tooltip: l.platesTitle,
+                center: false,
+                child: LoadedBar(load: load, unit: draft.unit),
+              )
+            else
+              ExcludeSemantics(
+                child: GestureDetector(
+                  onTap: () => _watch(ex),
+                  child: ClipPath(
+                    clipper: const TileCut(20),
+                    child: SizedBox(
+                      height: 126,
+                      child: FocusPhoto(ExercisePhoto.asset(ex.slug), fallback: (_) => ColoredBox(color: c.fill)),
+                    ),
+                  ),
+                ),
+              ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 11, 96, 44),
+              child: Text(
+                ex.usesBarbell
+                    ? (weight <= load.bar
+                        ? l.platesEmptyBar
+                        : load.exact
+                            ? l.workoutLoadSide(load.perSide.map(plateText).join(' + '))
+                            : l.platesNotExact('${formatWeight(weight)} $unit', '${plateText(load.loadable)} $unit'))
+                    : l.workoutTargetReps(ex.repsMin, ex.repsMax),
+                style: bold,
+              ),
+            ),
+          ]),
+        ]),
+      ),
+    );
   }
 
   /// "Last time 60 kg × 6. You were ready for more, so today is 62.5 kg." (FR-060)
@@ -332,7 +509,7 @@ class _LiveWorkoutState extends ConsumerState<_LiveWorkout> {
         TextSpan(
           text:
               '${last.weightKg > 0 ? l.workoutLastTime(w(last.weightKg), label, last.reps) : l.workoutLastTimeReps(last.reps)} ',
-          style: TextStyle(fontWeight: FontWeight.w600, color: context.c.text),
+          style: TextStyle(fontWeight: FontWeight.w700, color: context.c.text),
         ),
         TextSpan(text: why),
       ]),
@@ -340,258 +517,106 @@ class _LiveWorkoutState extends ConsumerState<_LiveWorkout> {
     );
   }
 
-  Widget _setBody(
-      AppLocalizations l, String lang, LiveSession session, LiveExercise ex, int index, List<LoggedSet> logged) {
-    final unit = _unit;
+  /// The sets, then what helps with them: last time or the effort, the tools and the technique.
+  Widget _below(AppLocalizations l, String lang, LiveSession session, LiveExercise ex, int index,
+      List<LoggedSet> logged, SetDraft draft, bool complete) {
+    final unit = draft.unit, label = unit == 'lb' ? l.unitLb : l.unitKg;
     final isOnline = ref.watch(isOnlineProvider).value ?? false;
-    final controller = ref.read(workoutControllerProvider.notifier);
-    final complete = logged.length >= ex.sets;
-    final n = logged.length + 1;
-    final last = logged.lastOrNull;
-    // The next set starts from what was just lifted; the first from the last workout of this
-    // exercise, or the plan's suggestion (FR-009, T136).
-    final weight = last?.weightKg ?? ex.startWeightKg ?? ex.suggestedWeightKg;
-
-    final bg = context.c.bg;
-    final now = Padding(
-        padding: const EdgeInsets.fromLTRB(20, 40, 20, 14),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-          Row(children: [
-            Expanded(child: Semantics(header: true, child: Text(ex.name(lang), style: context.t.headlineMedium))),
-            RoundButton(
-                key: const Key('video-full'),
-                icon: CupertinoIcons.arrow_up_left_arrow_down_right,
-                label: l.workoutVideoFull,
-                onPressed: () => setState(() => _full = true)),
-            const SizedBox(width: 8),
-            RoundButton(
-                icon: CupertinoIcons.chevron_left,
-                label: l.workoutPreviousExercise,
-                onPressed: index > 0 ? () => controller.goToExercise(index - 1) : null),
-            const SizedBox(width: 8),
-            RoundButton(
-                icon: CupertinoIcons.chevron_right,
-                label: l.workoutNextExercise,
-                onPressed: index < session.exercises.length - 1 ? () => controller.goToExercise(index + 1) : null),
-          ]),
-          const SizedBox(height: 4),
-          Wrap(spacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
-            Text(
-              complete
-                  ? l.summaryReps(logged.length)
-                  : '${l.workoutSetAim(n, ex.sets, _reps(ex))}'
-                      '${ex.rirTarget == null ? '' : ', ${l.workoutLeftInTank(ex.rirTarget!)}'}.',
-              style: context.t.bodyMedium!.copyWith(color: context.c.text),
-            ),
-            // Effort target (FR-007): RIR targets also show the RPE they correspond to.
-            if (!complete)
-              if (ex.rirTarget case final rir?)
-                Text(l.workoutTargetRir(rir, _rpe(10 - rir)),
-                    key: const Key('effort-target'), style: context.t.bodySmall)
-              else if (ex.rpeTarget case final rpe?)
-                Text(l.workoutTargetRpe(_rpe(rpe)), key: const Key('effort-target'), style: context.t.bodySmall),
-          ]),
-          if (ex.last != null && logged.isEmpty) ...[const SizedBox(height: 6), _lastTime(l, lang, ex, unit)],
-          const SizedBox(height: 14),
-          SetStrip(
-            planExerciseId: ex.planExerciseId,
-            total: ex.sets,
-            current: n,
-            unit: unit,
-            logged: [for (final s in logged) (weightKg: s.weightKg, reps: s.reps, record: s.isPr)],
-          ),
-          const SizedBox(height: 16),
-          if (complete)
-            ..._loggedAndEffort(l, unit, logged)
-          else
-            SetEditor(
-              key: _editor(ex),
-              setNumber: n,
-              unit: unit,
-              repsMin: ex.repsMin,
-              weightKg: weight,
-              reps: last?.reps,
-              onLog: (kg, reps) => _logSet(session, ex, n, kg, reps),
-            ),
-        ]));
-    final more = ColoredBox(
-        color: bg,
-        child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Wrap(spacing: 10, runSpacing: 10, children: [
-                // Swap before the first set only (FR-028, every tier); it needs the server.
-                if (logged.isEmpty)
-                  Tooltip(
-                    message: l.swapTitle,
-                    child: SmallButton(
-                      key: const Key('swap'),
-                      icon: CupertinoIcons.arrow_2_squarepath,
-                      label: l.workoutSwap,
-                      onPressed: isOnline
-                          ? () => swapExercise(context, ref,
-                              sessionId: widget.sessionId,
-                              planExerciseId: ex.planExerciseId,
-                              slug: ex.slug,
-                              name: ex.name(lang))
-                          : null,
-                    ),
-                  ),
-                if (ex.usesBarbell && !complete)
-                  Tooltip(
-                    message: l.platesTitle,
-                    child: SmallButton(
-                        icon: CupertinoIcons.circle_grid_hex,
-                        label: l.workoutPlates,
-                        onPressed: () => _openPlates(ex, _editor(ex).currentState?.weight ?? 0, unit)),
-                  ),
-                if (ex.formCheckSupported)
-                  SmallButton(
-                      icon: CupertinoIcons.camera,
-                      label: l.workoutFormCheck,
-                      onPressed: () => openFormCheck(context, ref, ex.slug)),
-              ]),
-              const SizedBox(height: 20),
-              // Readable offline, when the video may not be (FR-011).
-              TekGroup(header: l.workoutTechnique, children: [for (final cue in ex.keyCues(lang)) TekRow(title: cue)]),
-            ])));
-
-    // The set sits at the bottom of the screen; its tools show just below it and technique follows.
-    return LayoutBuilder(
-      builder: (context, box) => NotificationListener<ScrollNotification>(
-          onNotification: (n) {
-            final past = n.depth == 0 && n.metrics.axis == Axis.vertical ? n.metrics.pixels > 40 : _scrolled;
-            if (past != _scrolled) setState(() => _scrolled = past);
-            return false;
-          },
-          child: SingleChildScrollView(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              ConstrainedBox(
-                constraints: BoxConstraints(minHeight: (box.maxHeight - 60).clamp(0, double.infinity)),
-                child: Column(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // Tapping the clip pauses it.
-                      GestureDetector(
-                        behavior: HitTestBehavior.translucent,
-                        excludeFromSemantics: true,
-                        onTap: () => _video.currentState?.toggle(),
-                        child: SizedBox(height: box.maxHeight * 0.32),
-                      ),
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            stops: const [0, 0.2, 0.6, 1],
-                            colors: [
-                              for (final a in [0.0, 0.5, 0.8, 1.0]) bg.withValues(alpha: a)
-                            ],
-                          ),
-                        ),
-                        child: now,
-                      ),
-                    ]),
+    String kg(double v) => v > 0 ? '${formatWeight(v)} $label' : l.workoutNoWeight;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      ListenableBuilder(
+        listenable: draft,
+        builder: (context, _) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          for (var n = 1; n <= ex.sets || n <= logged.length; n++) ...[
+            if (n > 1) const SizedBox(height: 6),
+            if (n <= logged.length)
+              SetRow(
+                key: ValueKey('set-${ex.planExerciseId}-$n'),
+                number: n,
+                state: SetRowState.done,
+                weight: kg(kgToUnit(logged[n - 1].weightKg, unit)),
+                reps: '${logged[n - 1].reps} ${l.workoutRepsWord(logged[n - 1].reps)}',
+                record: logged[n - 1].isPr,
+                effort: logged[n - 1].rpe == null ? null : '${l.workoutRpe} ${_rpe(logged[n - 1].rpe!)}',
+                onTap: () => _askEffort(logged[n - 1]),
+              )
+            else
+              SetRow(
+                key: ValueKey('set-${ex.planExerciseId}-$n'),
+                number: n,
+                state: n == logged.length + 1 ? SetRowState.now : SetRowState.later,
+                weight: kg(draft.weight),
+                reps: l.workoutToDo(_reps(ex)),
+                draft: n == logged.length + 1 ? draft : null,
               ),
-              more,
-            ]),
-          )),
-    );
-  }
-
-  /// The sets of this exercise in full, then how hard the last one was.
-  List<Widget> _loggedAndEffort(AppLocalizations l, String unit, List<LoggedSet> logged) {
-    final label = unit == 'lb' ? l.unitLb : l.unitKg;
-    return [
-      Panel(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        child: Column(children: [
-          for (final s in logged)
-            LineRow(
-              first: s == logged.first,
-              title: l.workoutSetDone(formatWeight(kgToUnit(s.weightKg, unit)), label, s.reps),
-              trailing: s.isPr
-                  ? Row(mainAxisSize: MainAxisSize.min, children: [
-                      Icon(CupertinoIcons.rosette, size: 18, color: context.c.warm),
-                      const SizedBox(width: 6),
-                      Text(l.workoutNewPR, style: context.t.labelLarge!.copyWith(color: context.c.warm)),
-                    ])
-                  : Text(s.rpe == null ? l.workoutSetN(s.setNumber) : '${l.workoutRpe} ${_rpe(s.rpe!)}',
-                      style: context.t.bodyMedium),
-            ),
+          ],
         ]),
       ),
-      const SizedBox(height: 16),
-      _EffortPanel(value: logged.last.rpe, onChanged: (v) => _setEffort(logged.last, v)),
-    ];
-  }
-
-  Widget _restBody(AppLocalizations l, String lang, LiveSession session, LiveExercise ex, int index,
-      List<LoggedSet> logged, WorkoutState state) {
-    final unit = _unit;
-    final label = unit == 'lb' ? l.unitLb : l.unitKg;
-    final last = logged.lastOrNull;
-    final complete = logged.length >= ex.sets;
-    final next = complete ? session.exercises.elementAtOrNull(index + 1) : ex;
-    String w(double kg) => formatWeight(kgToUnit(kg, unit));
-
-    return ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 24), children: [
-      RestTimerWidget(
-        secondsRemaining: state.restSecondsRemaining,
-        totalSeconds: state.restTotalSeconds,
-        onAdjust: ref.read(workoutControllerProvider.notifier).adjustRest,
-      ),
-      const SizedBox(height: 20),
-      if (last != null) ...[
-        ..._loggedAndEffort(l, unit, logged),
-        const SizedBox(height: 20),
+      const SizedBox(height: 18),
+      if (logged.isNotEmpty) ...[
+        _EffortPanel(value: logged.last.rpe, onChanged: (v) => _setEffort(logged.last, v)),
+        const SizedBox(height: 18),
+      ] else if (ex.last != null) ...[
+        _lastTime(l, lang, ex, unit),
+        const SizedBox(height: 18),
       ],
-      if (next != null)
+      if (complete && index < session.exercises.length - 1) ...[
         TekGroup(header: l.workoutNextUp, children: [
           TekRow(
-            photo: next.slug,
-            title: next.name(lang),
-            subtitle: complete || last == null
-                ? plannedWork(next, unit)
-                : l.workoutNextSet(logged.length + 1, w(last.weightKg), label, last.reps),
+            photo: session.exercises[index + 1].slug,
+            title: session.exercises[index + 1].name(lang),
+            subtitle: plannedWork(session.exercises[index + 1], unit),
           ),
         ]),
+        const SizedBox(height: 18),
+      ],
+      Wrap(spacing: 4, runSpacing: 6, children: [
+        // Swap before the first set only (FR-028, every tier); it needs the server.
+        if (logged.isEmpty)
+          Tooltip(
+            message: l.swapTitle,
+            child: SmallButton(
+              key: const Key('swap'),
+              icon: TekIcons.arrow2Squarepath,
+              label: l.workoutSwap,
+              onPressed: isOnline
+                  ? () => swapExercise(context, ref,
+                      sessionId: widget.sessionId,
+                      planExerciseId: ex.planExerciseId,
+                      slug: ex.slug,
+                      name: ex.name(lang))
+                  : null,
+            ),
+          ),
+        if (ex.formCheckSupported)
+          SmallButton(
+              icon: TekIcons.camera, label: l.workoutFormCheck, onPressed: () => openFormCheck(context, ref, ex.slug)),
+        SmallButton(
+          key: const Key('coach'),
+          icon: TekIcons.chatBubble,
+          label: l.navCoach,
+          onPressed: () =>
+              openCoach(context, screen: 'live_workout', sessionId: widget.sessionId, exerciseSlug: ex.slug),
+        ),
+      ]),
+      const SizedBox(height: 22),
+      // Readable offline, when the video may not be (FR-011).
+      TekGroup(header: l.workoutTechnique, children: [for (final cue in ex.keyCues(lang)) TekRow(title: cue)]),
+      const SizedBox(height: 10),
+      Center(child: TextButton(onPressed: _finish, child: Text(l.workoutFinishShort))),
+      const SizedBox(height: 16),
     ]);
   }
-}
 
-/// One segment per exercise, as wide as its sets, filled as they are logged.
-class _SessionProgress extends StatelessWidget {
-  const _SessionProgress({required this.session, required this.current, required this.state});
-  final LiveSession session;
-  final int current;
-  final WorkoutState state;
-
-  @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 6),
-          child: Row(children: [
-            for (final (i, e) in session.exercises.indexed)
-              Expanded(
-                flex: e.sets < 1 ? 1 : e.sets,
-                child: Padding(
-                  padding: EdgeInsets.only(left: i == 0 ? 0 : 5),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(2),
-                    child: LinearProgressIndicator(
-                      minHeight: 4,
-                      value: e.sets < 1 ? 0 : (state.setsFor(e.planExerciseId).length / e.sets).clamp(0, 1),
-                      color: context.c.tint,
-                      backgroundColor: i == current ? const Color(0x99FFFFFF) : const Color(0x47FFFFFF),
-                    ),
-                  ),
-                ),
-              ),
-          ]),
-        ),
-      );
+  /// Every effort for a set that is already in the log.
+  Future<void> _askEffort(LoggedSet set) async {
+    final chosen = await showModalBottomSheet<double>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => EffortSheet(initial: set.rpe ?? 7),
+    );
+    if (chosen != null) await _setEffort(set, chosen);
+  }
 }
 
 /// How hard the last set was: 6 to 10 at a tap, every half step from 1 behind "Other" (FR-007).
@@ -673,7 +698,8 @@ class _EffortSheetState extends State<EffortSheet> {
     return SheetFrame(
       title: l.workoutEffortQuestion,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(_EffortPanel._label(_value), textAlign: TextAlign.center, style: AppText.hero(76, color: context.c.text)),
+        Text(_EffortPanel._label(_value),
+            textAlign: TextAlign.center, style: AppText.figure(92, color: context.c.text)),
         const SizedBox(height: 4),
         Text(meaning, textAlign: TextAlign.center, style: context.t.bodyLarge!.copyWith(color: context.c.text2)),
         const SizedBox(height: 16),
@@ -684,7 +710,8 @@ class _EffortSheetState extends State<EffortSheet> {
             inactiveTrackColor: context.c.fill,
             thumbColor: context.c.tint,
             overlayShape: const RoundSliderOverlayShape(overlayRadius: 24),
-            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 14),
+            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 13),
+            trackShape: const RectangularSliderTrackShape(),
             tickMarkShape: SliderTickMarkShape.noTickMark,
           ),
           child: Slider(

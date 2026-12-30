@@ -59,6 +59,19 @@ int? annualSavingsPercent(List<ProOffer> offers) {
   return saving >= 1 ? saving.round() : null;
 }
 
+/// What a yearly price comes to in one month, written the way the store writes [ProOffer.priceString]:
+/// "79,99 €" gives "6,67 €". Null when the number cannot be read from it.
+String? perMonth(ProOffer yearly) {
+  final price = yearly.price;
+  final digits = RegExp(r"\d(?:[\d.,'’\s]*\d)?").firstMatch(yearly.priceString);
+  if (price == null || digits == null) return null;
+  // One or two digits after the last mark are cents; three are thousands.
+  final cents = RegExp(r'([.,])(\d{1,2})$').firstMatch(digits[0]!);
+  final month = price / 12;
+  final text = cents == null ? '${month.round()}' : month.toStringAsFixed(cents[2]!.length).replaceAll('.', cents[1]!);
+  return yearly.priceString.replaceRange(digits.start, digits.end, text);
+}
+
 /// Store purchase seam: the default buys through RevenueCat; widget tests override it.
 @riverpod
 ProPurchase proPurchase(Ref ref) => (offer) async {

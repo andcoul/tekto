@@ -26,7 +26,8 @@ class ConsentScreen extends ConsumerWidget {
       canPop: false,
       child: DockedPage(
         dock: [
-          ElevatedButton(
+          MainButton(
+            label: l10n.consentAgree,
             onPressed: () async {
               final now = DateTime.now().toUtc();
               ref.read(onboardingControllerProvider.notifier).giveConsent(now);
@@ -41,7 +42,6 @@ class ConsentScreen extends ConsumerWidget {
               }
               if (context.mounted) context.go('/onboarding/quiz');
             },
-            child: Text(l10n.consentAgree),
           ),
           // FR-038: the privacy policy is linked from onboarding.
           TextButton(
@@ -49,12 +49,9 @@ class ConsentScreen extends ConsumerWidget {
             child: Text(l10n.settingsPrivacyPolicy),
           ),
         ],
-        padding: const EdgeInsets.fromLTRB(20, 48, 20, 24),
-        gap: 16,
+        title: l10n.consentTitle,
         children: [
-          Align(alignment: Alignment.centerLeft, child: Icon(CupertinoIcons.lock, size: 44, color: context.c.text)),
-          Semantics(header: true, child: Text(l10n.consentTitle, style: context.t.headlineLarge)),
-          Text(l10n.consentBody, style: context.t.bodyLarge),
+          Text(l10n.consentBody, style: context.t.bodyLarge!.copyWith(fontSize: 17)),
         ],
       ),
     );

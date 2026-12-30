@@ -50,7 +50,8 @@ Tekto is a premium, AI-first strength training app for iOS 16+ and Android 10+ p
 | Main clips uploaded to Cloudflare Stream with real links checked by the production seed; production release setup; published privacy policy; second angle only for exercises with a `form_check_lift_key` (2026-12-19) | Constitution IV; FR-014, FR-015, FR-038; T213–T216 |
 | Exact training days, roadmap with targets, a reason per exercise, 3 focus muscles, "Last time", Progress tab with a monthly PDF report (`pdf`, `printing`), 14-day trial (2026-12-26) | FR-055–FR-060; migration 017; T217–T227 |
 | Hosted project with explicit API permissions; clips in Storage until Cloudflare Stream (2026-12-28) | migrations 018, 019; T213, T236 |
-| Copper look, one-screen Home, light or dark choice (2026-12-28) | FR-062; Constitution VI; T241–T246, T250 |
+| Copper look, one-screen Home, light or dark choice (2026-12-28; the look was replaced on 2026-12-30) | FR-062; Constitution VI; T241–T246, T250 |
+| The owner's design followed in every screen: steel greys and one yellow, Archivo as a variable font, slanted shapes, dark by default; tabs Home, Gallery, Progress, Coach with the workout in the middle; welcome and paywall videos dropped (2026-12-30) | FR-006, FR-008, FR-013, FR-015, FR-031, FR-043, FR-048, FR-062; Constitution VI; T277–T286 |
 | Session customizing. Edits go straight to `plan_exercises` through the offline queue, so a database trigger applies the video, equipment and limitation rules; Edge Functions keep their own checks (2026-12-28) | FR-061; Constitution I, III, IV; migration 020; T248, T251 |
 
 ---

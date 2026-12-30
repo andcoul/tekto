@@ -53,11 +53,10 @@ class RecoveryScreen extends ConsumerWidget {
         ? l.recoveryHeadReady
         : l.recoveryHeadTired(blocking.take(2).map((g) => muscleGroupLabel(g, lang)).join(', '));
 
-    return Scaffold(
-      appBar: AppBar(leading: const TekBack()),
-      body: ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 32), children: [
-        Semantics(header: true, child: Text(title, style: context.t.headlineLarge)),
-        const SizedBox(height: 16),
+    return LookPage(
+      leading: const TekBack(),
+      title: title,
+      body: ListView(padding: const EdgeInsets.fromLTRB(20, 18, 20, 32), children: [
         Panel(
           child: Column(children: [
             FittedBox(

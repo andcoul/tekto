@@ -50,7 +50,7 @@ class _ExerciseSwapSheetState extends ConsumerState<ExerciseSwapSheet> {
       subtitle: l10n.swapSame,
       child: exercisesAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, __) => EmptyState(icon: CupertinoIcons.wifi_slash, title: l10n.swapTitle, text: l10n.swapFailed),
+        error: (_, __) => EmptyState(icon: TekIcons.wifiSlash, title: l10n.swapTitle, text: l10n.swapFailed),
         data: (library) {
           final current = library.where((e) => e.slug == widget.currentExerciseSlug).firstOrNull;
           final alternatives = current == null
@@ -58,7 +58,7 @@ class _ExerciseSwapSheetState extends ConsumerState<ExerciseSwapSheet> {
               : swapAlternatives(library,
                   current: current, equipment: widget.userEquipment, limitations: widget.userLimitations);
           if (alternatives.isEmpty) {
-            return EmptyState(icon: CupertinoIcons.search, title: l10n.swapTitle, text: l10n.swapNoAlternatives);
+            return EmptyState(icon: TekIcons.search, title: l10n.swapTitle, text: l10n.swapNoAlternatives);
           }
           final fr = Localizations.localeOf(context).languageCode == 'fr';
           return ListView(children: [

@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:tekto/core/l10n/gen/app_localizations.dart';
 import 'package:tekto/core/theme/app_theme.dart';
 import 'package:tekto/features/coach/domain/coach_provider.dart';
@@ -17,7 +16,7 @@ import 'package:tekto/shared/widgets/chat.dart';
 import 'package:tekto/shared/widgets/pro_gate_widget.dart';
 import 'package:tekto/shared/widgets/tek.dart';
 
-/// Slide-up coach panel accessible from any screen (FR-016, T077).
+/// The coach (FR-016, T077): a page of its own in the tab bar, and a sheet over any other screen.
 ///
 /// - The reply appears as it streams in.
 /// - `AI_UNAVAILABLE` (or any failed reply) shows an inline message, never a spinner.
@@ -26,10 +25,19 @@ import 'package:tekto/shared/widgets/tek.dart';
 /// - Free users see how many questions they have left this ISO week.
 class CoachScreen extends ConsumerStatefulWidget {
   const CoachScreen(
-      {super.key, this.screenContext, this.exerciseSlug, this.sessionId, this.onShowPaywall, this.page = false});
+      {super.key,
+      this.screenContext,
+      this.exerciseSlug,
+      this.sessionId,
+      this.onShowPaywall,
+      this.ask,
+      this.page = false});
 
-  /// True when opened by a link (`/coach`): a full screen of its own instead of a sheet.
+  /// True for the Coach tab: a page of its own instead of a sheet.
   final bool page;
+
+  /// A question already in the message box, for the user to send.
+  final String? ask;
 
   /// The screen the coach was opened from (e.g. `live_workout`, `exercise_detail`).
   final String? screenContext;
@@ -46,8 +54,11 @@ class CoachScreen extends ConsumerStatefulWidget {
 }
 
 class _CoachScreenState extends ConsumerState<CoachScreen> {
-  final _inputController = TextEditingController();
+  late final _inputController = TextEditingController(text: widget.ask);
   String _lastQuestion = '';
+
+  /// The list's own on the page; the sheet's when it is a sheet.
+  late final _pageScroll = ScrollController();
   ScrollController? _scroll;
 
   /// Shows the newest message. The list only estimates its length until the end is built, so a
@@ -83,6 +94,7 @@ class _CoachScreenState extends ConsumerState<CoachScreen> {
   @override
   void dispose() {
     _inputController.dispose();
+    _pageScroll.dispose();
     super.dispose();
   }
 
@@ -107,110 +119,104 @@ class _CoachScreenState extends ConsumerState<CoachScreen> {
     // In the scrolling part, so the message box keeps its room when the keyboard is open.
     final starters = coachState.messages.isEmpty && !unavailable;
 
-    final sheet = DraggableScrollableSheet(
-      initialChildSize: widget.page ? 1 : 0.92,
-      minChildSize: widget.page ? 1 : 0.3,
-      maxChildSize: widget.page ? 1 : 0.95,
+    final pastChats = RoundButton(icon: TekIcons.clock, label: l.coachPastChats, onPressed: busy ? null : _pastChats);
+    final newChat = RoundButton(
+        icon: TekIcons.squarePencil,
+        label: l.coachNewChat,
+        onPressed:
+            busy || coachState.messages.isEmpty ? null : () => ref.read(coachControllerProvider.notifier).newChat());
+
+    Widget chat(ScrollController scroll) => ListView.builder(
+          controller: scroll,
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+          itemCount: coachState.messages.length + (unavailable ? 1 : 0) + (starters ? 1 : 0),
+          itemBuilder: (context, index) {
+            if (starters && index == 0) return _starters(l, coachState);
+            if (index == coachState.messages.length) {
+              return ChatBubble(mine: false, child: Text(l.coachUnavailable));
+            }
+            return _MessageBubble(message: coachState.messages[index]);
+          },
+        );
+
+    final composer = Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (!isPro && coachState.quotaRemaining != null)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 6, 20, 0),
+          child: Text(
+              coachState.quotaRemaining! > 0
+                  ? l.coachQuotaRemaining(coachState.quotaRemaining!)
+                  : l.coachQuotaExhausted,
+              style: context.t.bodyMedium),
+        ),
+      ChatComposer(
+        controller: _inputController,
+        hint: l.coachInputHint,
+        sendLabel: l.coachSend,
+        sendKey: const ValueKey('coach-send'),
+        onSend: coachState.status == CoachStatus.loading ? null : _send,
+      ),
+    ]);
+
+    if (widget.page) {
+      _scroll = _pageScroll;
+      return LookPage(
+        title: l.navCoach,
+        subtitle: l.coachSubtitle,
+        action: Row(mainAxisSize: MainAxisSize.min, children: [pastChats, const SizedBox(width: 2), newChat]),
+        body: ChatTapArea(
+          child: Column(children: [
+            Expanded(child: chat(_pageScroll)),
+            // The page ends above the keyboard, or above the tab bar.
+            SafeArea(top: false, child: composer),
+          ]),
+        ),
+      );
+    }
+
+    return DraggableScrollableSheet(
+      initialChildSize: 0.92,
+      minChildSize: 0.3,
+      maxChildSize: 0.95,
       expand: false,
       builder: (context, scrollController) {
         _scroll = scrollController;
         return ChatTapArea(
             child: Column(children: [
           Padding(
-            padding: EdgeInsets.fromLTRB(20, widget.page ? 12 : 0, 12, 8),
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
             child: Row(children: [
-              const ExcludeSemantics(child: IconBadge(CupertinoIcons.chat_bubble_fill, size: 40)),
+              Expanded(child: FitTitle(l.navCoach, size: 48)),
               const SizedBox(width: 12),
-              Expanded(child: Semantics(header: true, child: Text(l.coachTitle, style: context.t.headlineSmall))),
+              pastChats,
+              const SizedBox(width: 2),
+              newChat,
+              const SizedBox(width: 2),
               RoundButton(
-                  icon: CupertinoIcons.clock,
-                  color: Colors.transparent,
-                  label: l.coachPastChats,
-                  onPressed: busy ? null : _pastChats),
-              RoundButton(
-                  icon: CupertinoIcons.square_pencil,
-                  color: Colors.transparent,
-                  label: l.coachNewChat,
-                  onPressed: busy || coachState.messages.isEmpty
-                      ? null
-                      : () => ref.read(coachControllerProvider.notifier).newChat()),
-              RoundButton(
-                  icon: CupertinoIcons.xmark,
-                  iconSize: 17,
-                  label: l.closeLabel,
-                  onPressed: () =>
-                      widget.page && !Navigator.canPop(context) ? context.go('/home') : Navigator.pop(context)),
+                  icon: TekIcons.xmark, iconSize: 17, label: l.closeLabel, onPressed: () => Navigator.pop(context)),
             ]),
           ),
-          if (!isPro && coachState.quotaRemaining != null)
-            Container(
-              alignment: AlignmentDirectional.centerStart,
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-              child: Text(
-                  coachState.quotaRemaining! > 0
-                      ? l.coachQuotaRemaining(coachState.quotaRemaining!)
-                      : l.coachQuotaExhausted,
-                  style: context.t.bodyMedium),
-            ),
-          Expanded(
-            child: ListView.builder(
-              controller: scrollController,
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              itemCount: coachState.messages.length + (unavailable ? 1 : 0) + (starters ? 1 : 0),
-              itemBuilder: (context, index) {
-                if (starters && index == 0) return _starters(l, coachState);
-                if (index == coachState.messages.length) {
-                  return ChatBubble(mine: false, child: Text(l.coachUnavailable));
-                }
-                return _MessageBubble(message: coachState.messages[index]);
-              },
-            ),
-          ),
-          SafeArea(
-            top: false,
-            // The sheet (coach_launcher) or the page already ends above the keyboard.
-            child: ChatComposer(
-              controller: _inputController,
-              hint: l.coachInputHint,
-              sendLabel: l.coachSend,
-              sendKey: const ValueKey('coach-send'),
-              onSend: coachState.status == CoachStatus.loading ? null : _send,
-            ),
-          ),
+          Expanded(child: chat(scrollController)),
+          // The sheet (coach_launcher) already ends above the keyboard.
+          SafeArea(top: false, child: composer),
         ]));
       },
     );
-    // On its own page the sheet needs the page background and Material a modal sheet provides.
-    return widget.page ? Scaffold(body: SafeArea(child: sheet)) : sheet;
   }
 
-  Widget _starters(AppLocalizations l, CoachState state) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (icon, q) in [
-            (CupertinoIcons.timer, l.coachStarterShorten),
-            (CupertinoIcons.question_circle, l.coachStarterWhy),
-            (CupertinoIcons.arrow_down_circle, l.coachStarterLighter),
-          ])
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Panel(
-                padding: EdgeInsets.zero,
-                child: TekRow(
-                  leading: IconBadge(icon),
-                  title: q,
-                  onTap: state.status == CoachStatus.loading
-                      ? null
-                      : () {
-                          _inputController.text = q;
-                          _send();
-                        },
-                ),
-              ),
-            ),
-        ],
-      );
+  Widget _starters(AppLocalizations l, CoachState state) => TekGroup(children: [
+        for (final q in [l.coachStarterShorten, l.coachStarterWhy, l.coachStarterLighter])
+          TekRow(
+            title: q,
+            onTap: state.status == CoachStatus.loading
+                ? null
+                : () {
+                    _inputController.text = q;
+                    _send();
+                  },
+          ),
+      ]);
 
   void _send() {
     final text = _inputController.text.trim();

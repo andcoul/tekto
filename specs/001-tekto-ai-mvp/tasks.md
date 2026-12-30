@@ -21,11 +21,11 @@ description: "Task list for Tekto AI MVP (regenerated 2026-11-10; extended throu
 
 **Legend**: `- [x] ✅` done and verified against the repository on 2026-11-22 · `- [ ]` still to do.
 
-**229 done / 36 open** of 265 (T182 support console deferred by the product owner). Open code work: T213 (upload the main clips), T216 (second-angle rule), T155 (second-angle clips in the content pipeline), T195 (session-complete muscle map), T196 (exercise photos), T197 (profile photo), T183 (invite app links). T212 waits for clips that fail 3 generations. T182 (support console) is deferred. The other open tasks need accounts, devices, content or people:
+**252 done / 35 open** of 287 (T182 support console deferred by the product owner). Open code work: T213 (upload the main clips), T216 (second-angle rule), T155 (second-angle clips in the content pipeline), T195 (session-complete muscle map), T183 (invite app links). T212 waits for clips that fail 3 generations. T182 (support console) is deferred. The other open tasks need accounts, devices, content or people:
 
 - **Accounts / infrastructure**: T214 production release setup, T114 staging project + secrets (blocks T075 guardrail run, T095 staging timings), T092 uptime monitor on the deployed `/health`, T133 `supabase db reset` with Docker (001–014; 014 checked on a throwaway Postgres 2026-11-20)
 - **Devices**: T135 iOS/Android build, T130 form-check threshold tuning, T095 performance run, T096 privacy audit, T097 Scenarios 1–9; T093 VoiceOver/TalkBack + tablet walkthrough (code part done)
-- **Content / people**: T022 ≥ 150 exercises (108 on 2026-11-23; 56 clips still to generate, all with AI (no filming in this version, decision 2026-11-23) — see `design/video-work.md`; batch 5 brief in `design/video-prompts-batch-5.md`), T202 regenerate the 50 clips that need a fix after the human review (T141 done), T155 second-angle pipeline, T160 second-angle clips, T215 privacy policy, T094 native-speaker review of the French (code part done), T098 store listings
+- **Content / people**: T022 ≥ 150 exercises (112 on 2026-12-29; 52 clips still to generate, all with AI (no filming in this version, decision 2026-11-23) — see `design/video-work.md`; batch 5 brief in `design/video-prompts-batch-5.md`), T202 regenerate the 5 clips that still need a fix after the human review (T141 done; 45 passed since 2026-12-28), T155 second-angle pipeline, T160 second-angle clips, T215 privacy policy, T094 native-speaker review of the French (code part done), T098 store listings
 
 Not yet verified: the Pro AI plan path and the coach against the real Claude API (needs `ANTHROPIC_API_KEY`, staging), and the Health write on a real phone. Next: T114 (unblocks T075, T095), then T135 on devices.
 
@@ -443,7 +443,7 @@ T079 · T080 · T081 (tests)
 
 ## Notes
 
-- **Total tasks**: 265 (T001–T098, plus T099–T127 added by remediation and placed inside their phases, T128–T133 and T135 in Phase 11 Convergence, T134 in Phase 8, T136–T140 in Phase 12, T141 in Phase 3, T142–T155 in Phase 13 from the 2026-11-20 clarifications, T156–T159 in Phase 14 Convergence, T160 (second-angle clip production, analyze run 10) in Phase 13, T161–T169 in Phase 15 (plan library and modern gym equipment, 2026-11-21), T170–T184 in Phase 16 (feed, friends, recovery, focus, profile, support, 2026-11-21), T185–T186 in Phase 17 (alignment, 2026-11-22), T187–T197 in Phase 18 (audit, 2026-11-22), T198–T203 in Phase 19 (video work plan, 2026-11-22/23), T204–T207 in Phase 20 (analyze run 11, 2026-12-01), T208–T212 in Phase 21 (analyze run 12, 2026-12-06), T213–T216 in Phase 22 (analyze run 14, 2026-12-19), T217–T250 in Phase 23 (confirmed MVP tour and phone test fixes, 2026-12-26/28), and T251–T265 in Phase 24 (analyze run 15, 2026-12-28).
+- **Total tasks**: 287 (T001–T098, plus T099–T127 added by remediation and placed inside their phases, T128–T133 and T135 in Phase 11 Convergence, T134 in Phase 8, T136–T140 in Phase 12, T141 in Phase 3, T142–T155 in Phase 13 from the 2026-11-20 clarifications, T156–T159 in Phase 14 Convergence, T160 (second-angle clip production, analyze run 10) in Phase 13, T161–T169 in Phase 15 (plan library and modern gym equipment, 2026-11-21), T170–T184 in Phase 16 (feed, friends, recovery, focus, profile, support, 2026-11-21), T185–T186 in Phase 17 (alignment, 2026-11-22), T187–T197 in Phase 18 (audit, 2026-11-22), T198–T203 in Phase 19 (video work plan, 2026-11-22/23), T204–T207 in Phase 20 (analyze run 11, 2026-12-01), T208–T212 in Phase 21 (analyze run 12, 2026-12-06), T213–T216 in Phase 22 (analyze run 14, 2026-12-19), T217–T250 in Phase 23 (confirmed MVP tour and phone test fixes, 2026-12-26/28), and T251–T287 in Phase 24 (analyze run 15, phone test fixes and the owner's design, 2026-12-28/30).
 - Additional test-first pairs from remediation: starting weights (T112 → T113), RevenueCat webhook (T108 → T109), auth screen (T101 → T102), home screen (T103 → T104), health sync (T106 → T107), progress screen (T117 → T119), swap for all tiers (T120 → T087), plate calculator (T121 → T122), welcome screen (T124 → T125).
 - Every Principle V unit has its test task before its implementation: `PlanAdaptationService` (T080 → T083), `FormScoreCalculator` (T059 → T063), `RepCounter` (T058 → T062), `CoachQuotaService` (T069 → T076), subscription gates (T053/T054 → T056/T057), plus `ExerciseSubstitution` (T012 → T014), `PlanValidator` (T013 → T015), `TemplatePlanBuilder` (T030 → T036), generate-plan flow (T031 → T037), week boundary (T079 → T082), free try (T061 → T064).
 - Paywall widget tests: `PaywallScreen` (T052), `TrialOfferScreen` (T033), in-workout bottom sheet (T053), coach quota paywall (T116), plan library (`program_library_test`), recovery card and focus muscles (T205).
@@ -577,8 +577,8 @@ T079 · T080 · T081 (tests)
 - [x] ✅ T193 PRD v0.2 (2026-11-15) aligned with the spec, and v0.3 (2026-11-22, T186)
 - [x] ✅ T194 Spec: out-of-scope list no longer lists social features (friends, feed and reactions are in scope since FR-049; public profiles and comments stay out)
 - [ ] T195 [US2] Session-complete muscle map in the app (approved design, tour 2.08): front and back `MuscleFigure` on `mobile/lib/features/workout/ui/workout_summary_screen.dart` lit by load per muscle, mint outline for records; widget test
-- [ ] T196 [US6] Exercise photos in the app (approved design, tour 3.02–3.04, 2.02, 5.05): use the ingest posters/thumbnails (T187) in the library, exercise detail, session preview, plan library and plan rows instead of the generic icon; cache them for offline use
-- [ ] T197 [US8] Profile photo (FR-053 "the user's photo"): pick and crop a photo, upload to a private storage bucket, show it on Profile and to friends (feed, leaderboard); included in export and deletion; the photo is visible to accepted friends only, never through a public URL (signed URLs from the private bucket)
+- [x] T196 [US6] Exercise photos in the app (approved design, tour 3.02–3.04, 2.02, 5.05): use the ingest posters/thumbnails (T187) in the library, exercise detail, session preview, plan library and plan rows instead of the generic icon; cache them for offline use
+- [x] T197 [US8] Profile photo (FR-053 "the user's photo"): pick and crop a photo, upload to a private storage bucket, show it on Profile and to friends (feed, leaderboard); included in export and deletion; the photo is visible to accepted friends only, never through a public URL. Built 2026-12-29: private bucket `avatars` read directly with the user's session (`supabase/migrations/022_profile_photos.sql`, check in `supabase/checks/`), `profile/data/profile_photo.dart`, `profile/ui/profile_photo_editor.dart`, `test/widget/profile_photo_test.dart`; put on the hosted project in T269
 
 ## Phase 19: Video work plan (2026-11-22)
 
@@ -586,7 +586,7 @@ T079 · T080 · T081 (tests)
 - [ ] T199 [US6] **Content dependency** — redo the 8 failed batch-4 clips per `design/videos-to-generate.md` §1, review them (T141), then add each exercise with EN/FR captions to `content/exercises/exercises.json`. **3 done** (2026-11-22/23: 98 sit-up, 79 machine chest press as `machine-chest-press`, 99 Russian twist as bodyweight `russian-twist`); **5 left**, to generate: 84 upright row (an unreviewed candidate exists), 91 assisted dip, 94 seated calf raise, 95 hip abduction, 100 mountain climber
 - [x] ✅ T200 [US6] Regenerate the library clips with an open coach note per `design/video-work.md` §2: Bulgarian split squat (full depth) and single-leg hip thrust (full hip extension) redone 2026-11-22 and re-ingested; the cable pull-through redo is optional and the current clip stays
 - [x] ✅ T201 Design media housekeeping (2026-11-23): `.gitignore` keeps `design/videos`, `design/images`, `design/models test videos`, `design/Onboarding to first plan` and `design_inspiration/` out of git; `content/videos/ingest.js` skips macOS `._` files; the misnamed `videos/video-prompts-batch-6.mp4` (a rejected machine chest press take) moved to `models test videos/first-takes/`
-- [ ] T202 [US6] **Content dependency** — regenerate the 50 library clips and the form-check screen clip that need a fix after the human review of 2026-11-23 (`design/videos-to-fix.md`; the reasons per clip are still to be written down); move each passing take to `design/videos/Passed/` and run `node record-review.js`. Until then the production seed fails on them (T141)
+- [ ] T202 [US6] **Content dependency** — regenerate the 50 library clips and the form-check screen clip that need a fix after the human review of 2026-11-23 (`design/videos-to-fix.md`; the reasons per clip were written from stills on 2026-12-28, and can be corrected in that file; plan and credits in `design/video-work.md`); move each passing take to `design/videos/Passed/` and run `node record-review.js`. Until then the production seed fails on them (T141)
 - [x] ✅ T203 Split the video work (2026-11-23): `design/videos-to-generate.md` (5 redos, 51 batch-6, 31 second angles, each with its latest prompt) and `design/videos-to-fix.md` (51 clips after the human review, each with its previous prompt); `video-work.md` is the overview; the batch files are history with a **Now** column from the review folders, and their prompts of clips still to generate moved out; batch 5 is a pointer
 
 ## Phase 20: Analyze run 11 (2026-12-01)
@@ -676,7 +676,7 @@ T079 · T080 · T081 (tests)
 - [x] T253 [US6] `video-download-urls` also returns clips from the public Storage bucket (FR-015), used until T213; test in `downloads.test.ts`. Hosted in T255
 - [x] T254 Spec (FR-061, FR-062), plan, data model, contracts, quickstart 15–16 and Gate 1 rows brought up to date
 - [x] T255 Hosted project: migration 020 applied and `video-download-urls` deployed (2026-12-28)
-- [ ] T256 **Product owner** — two decisions: (a) FR-061, warn or block above the weekly maximum; (b) is the hosted project (T236) for testing only? It serves the 50 clips that still need a fix (Constitution IV, T202), so it must have no real users until they are fixed or hidden
+- [ ] T256 **Product owner** — two decisions: (a) FR-061, warn or block above the weekly maximum; (b) is the hosted project (T236) for testing only? It serves the 5 clips that still need a fix (Constitution IV, T202), so it must have no real users until they are fixed or hidden
 
 **Phone test fixes (2026-12-28, second round)**
 
@@ -689,3 +689,31 @@ T079 · T080 · T081 (tests)
 - [x] T263 [US3] Coach chats: today's chat continues, a new day starts an empty one, New chat button, Past chats by day to reopen or delete (FR-016); `coach/ui/past_chats_sheet.dart`, `test/unit/coach_chats_test.dart`, `test/widget/coach_past_chats_test.dart`
 - [x] T264 [US3] Chats unused for 90 days are removed from the phone, and deleting a chat also deletes it on the server through the offline queue (FR-016, Constitution II); `test/unit/coach_chats_test.dart`
 - [x] T265 [US3] Nightly server cleanup of chats unused for 90 days: `supabase/migrations/021_coach_chat_cleanup.sql`, check in `supabase/checks/021_coach_chat_cleanup.sql`. Applied to the hosted project (2026-12-28)
+
+**Phone test fixes (2026-12-29, third round)**
+
+- [x] T266 [US3] Space between the coach's buttons; a button without a background keeps none while it is off
+- [x] T267 The phone app stays upright: iPhone and Android settings, and `main.dart`. An iPad still turns, as Apple asks of apps that share its screen
+- [x] T268 [US6] Exercise photos cut again from the clips in use, with one exposure for the whole library: `content/videos/app-photos.js` and `.json`; `app-photos.test.js` fails when a clip changes and its photo does not. Two Home photos and the movement positions in `photo_focus.dart` updated too
+- [x] T269 Hosted project: migration 022, `export-data` and `delete-account` (T197); done 2026-12-29
+- [x] T270 [US6] Library redesign (FR-013): a large photo card per muscle, shelves of photo cards with the name and equipment on the photo, a wall of photos for one muscle
+- [x] T271 [US6] One light and room colour for all exercise clips, corrected from the originals at no cost: `content/videos/light.js`, used by `ingest.js`; `light.test.js`. Clips uploaded to the hosted project and app photos cut again
+- [x] T272 [US6] Logo and name at the top left of Home, Progress, Library and Profile (`BrandHeader` in `shared/widgets/tekto_mark.dart`); the tab bar names the page, the title is read aloud (FR-048)
+- [x] T273 [US2] Rest day on Home: the next workout with its real day, how recovered its muscles are, and "Start it today" (FR-006, FR-051); `plan/domain/next_up.dart`, `next_up_test.dart`
+- [x] T274 [US3] Top of Progress: next goal with the set that reaches it, top weights for 5 to 12 reps, and the last weeks compared, instead of three number tiles (FR-040); `progress/domain/lift_goal.dart`, `lift_goal_test.dart`
+- [x] T275 [US6] Library tighter: smaller cards, gaps and corners, search and filter on one row (FR-013); photo cards app-wide use a 20 px corner
+- [x] T276 [US2] Home redesign (FR-006, FR-048, FR-051): streak and own photo at the top, shortcuts, the week as rings, one big photo card per workout to swipe through, recovery rings for its muscles, and the week as a list with a play button; workout names in wide capitals (Archivo Expanded Black, size 26); `workout/ui/home_cards.dart`, `home_recovery.dart`. Replaces the full-screen photo of T248. Settings open from Profile
+
+**The owner's design, "Tekto gym app screens" (2026-12-30)**
+
+- [x] T277 Look: palette, type, shapes and building blocks (`core/theme/app_theme.dart`, `shared/widgets/look.dart`, `tek.dart`, `tek_icons.dart`, `tekto_mark.dart`); Archivo as a variable font and `ArchivoCaps` made by `design/caps-font.mjs`; dark by default (FR-062); `test/widget/look_test.dart`, `appearance_test.dart`
+- [x] T278 [US1] Tabs Home, Gallery, Progress, Coach and the workout button (FR-048); `shared/widgets/tekto_tab_bar.dart`, `mvp_tour_test.dart`
+- [x] T279 [US2] Home (FR-006, FR-051): photo of the workout's equipment, name, one button, the week in plates, first exercise with the loaded bar, the coach's word on it; `workout/ui/home_screen.dart`, `home_cards.dart`, `home_screen_test.dart`. Replaces T276
+- [x] T280 [US6] Gallery and full library (FR-013, FR-015): `library/ui/gallery_screen.dart`, `exercise_list_screen.dart`, `shared/models/movement.dart`; `exercise_list_screen_test.dart`, `movement_names_test.dart`, `video_download_service_test.dart`. Replaces T270 and T275
+- [x] T281 [US6] Exercise page: effort per muscle, tabs for cues, mistakes and swaps, "Start set" opens the workout at that exercise (FR-014)
+- [x] T282 [US2] Live workout: every set on one row, rest on one line with the next set ready to log (FR-007, FR-008); `workout/ui/live_workout_screen.dart`
+- [x] T283 [US4] Form check with the joints drawn over the camera (never stored, Constitution II), and its summary; `form_check/ui/body_overlay.dart`, `shared/services/form_check/body_points.dart`, `body_points_test.dart`
+- [x] T284 [US5] Progress, Coach, Go Pro and the trial offer (FR-016, FR-031, FR-040)
+- [x] T285 Welcome, sign-in, quiz, plan, settings, profile, friends, milestones, history and report in the same look; all pages checked in French, on a small phone and at double text size
+- [x] T286 App icon and start screen (`design/app-icon.mjs`)
+- [ ] T287 **Product owner** — try form check on the phone: do the lines sit on the body with the front and the back camera, on iPhone and Android? (tests cover the geometry, not a real camera)

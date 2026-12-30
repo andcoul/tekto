@@ -418,7 +418,7 @@ Generates a full JSON export of the authenticated user's data.
 }
 ```
 
-The export is a single JSON file covering every user-owned table (including `coach_messages` content and consent records), stored in a private bucket and signed for 1 hour.
+The export is a single JSON file covering every user-owned table (including `coach_messages` content and consent records) and the profile photo (`profile_photo_jpeg_base64`, null without one), stored in a private bucket and signed for 1 hour.
 
 ---
 
@@ -444,7 +444,7 @@ Permanently deletes the authenticated user's account and all associated data.
 }
 ```
 
-**Note**: Cascades to all user data via `ON DELETE CASCADE` foreign keys. RevenueCat customer record is also deleted via RevenueCat REST API. Export files for the user are deleted from storage. The app then wipes the local encrypted database and its key.
+**Note**: Cascades to all user data via `ON DELETE CASCADE` foreign keys. RevenueCat customer record is also deleted via RevenueCat REST API. Export files and the profile photo of the user are deleted from storage. The app then wipes the local encrypted database and its key.
 
 ---
 
@@ -479,3 +479,5 @@ Stores the user's message in their open support thread (created if none) and ret
 ## 11. Friends (FR-049, FR-050)
 
 Plain PostgREST calls with RLS, plus RPCs: `friend_feed`, `friend_leaderboard`, `weekly_scores`, `add_friend_by_username(username)`, `accept_invite(invite_code)` (see data-model.md, migration 016).
+
+**Profile photos** (FR-053, migration 022): Storage bucket `avatars`, private, one JPEG of at most 512 KB per user at `<user_id>/avatar.jpg`. The owner writes and removes it; accepted friends read it with their own session; anyone else gets "not found". No public URL.

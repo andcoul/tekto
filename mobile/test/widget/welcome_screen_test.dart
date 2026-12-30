@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:tekto/core/l10n/gen/app_localizations.dart';
 import 'package:tekto/features/onboarding/domain/onboarding_gate.dart';
 import 'package:tekto/features/onboarding/ui/welcome_screen.dart';
+import 'package:tekto/shared/widgets/look.dart';
 
 Future<void> pump(WidgetTester tester, {Locale locale = const Locale('en')}) async {
   final router = GoRouter(initialLocation: '/onboarding/welcome', routes: [
@@ -42,20 +43,20 @@ void main() {
     });
   });
 
-  testWidgets('shows the bundled welcome video and the value promise', (tester) async {
+  testWidgets('shows the bundled picture and the value promise', (tester) async {
     await pump(tester);
-    expect(find.byType(WelcomeVideo), findsOneWidget);
-    expect(find.text('Build your strength'), findsOneWidget);
-    expect(find.textContaining('real video for every move'), findsOneWidget);
+    expect(find.byWidgetPredicate((w) => w is LookPhoto && w.name == 'bar-tall'), findsOneWidget);
+    expect(find.bySemanticsLabel('Build your strength'), findsOneWidget);
+    expect(find.textContaining('every move on video'), findsOneWidget);
   });
 
   testWidgets('the value promise is localized', (tester) async {
     await pump(tester, locale: const Locale('fr'));
-    expect(find.text('Construisez votre force'), findsOneWidget);
-    expect(find.text('Commencer'), findsOneWidget);
+    expect(find.bySemanticsLabel('Construisez votre force'), findsOneWidget);
+    expect(find.text('Créer mon plan'), findsOneWidget);
   });
 
-  for (final label in ['Get started', 'I have an account']) {
+  for (final label in ['Build my plan', 'I already have an account']) {
     testWidgets('"$label" leads to sign-in', (tester) async {
       await pump(tester);
       await tester.tap(find.text(label));

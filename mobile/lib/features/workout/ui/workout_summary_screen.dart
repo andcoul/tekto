@@ -20,6 +20,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../shared/utils/weight_units.dart';
 import '../domain/workout_controller.dart';
 import '../domain/workout_providers.dart';
+import '../../../shared/utils/names.dart';
 
 /// Workout summary (US2 acceptance scenario 4): total volume in the user's unit,
 /// exercises completed, PRs hit, and the session effort rating (1–10).
@@ -100,19 +101,19 @@ class _WorkoutSummaryScreenState extends ConsumerState<WorkoutSummaryScreen> {
 
     return Scaffold(
       bottomNavigationBar:
-          Dock(children: [ElevatedButton(onPressed: _saving ? null : _finish, child: Text(l.workoutFinishShort))]),
+          Dock(children: [MainButton(label: l.workoutFinishShort, onPressed: _saving ? null : _finish)]),
       body: summary == null
           ? Center(child: logId == null ? const SizedBox() : const CircularProgressIndicator())
           : ListView(padding: EdgeInsets.zero, children: [
               HeroCard(
-                radius: const BorderRadius.vertical(bottom: Radius.circular(AppSizes.heroRadius)),
-                padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 24, 20, 28),
+                cut: 62,
+                padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 24, 20, 20),
                 child: Builder(
                   builder: (context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(
                       session == null
                           ? l.workoutSummaryTitle
-                          : l.summaryTitleLine(session.name(lang),
+                          : l.summaryTitleLine(splitSessionName(session.name(lang)).$1,
                               ref.watch(clockProvider)().difference(summary.startedAt).inMinutes.clamp(1, 600)),
                       style: context.t.bodyLarge,
                     ),
@@ -128,7 +129,7 @@ class _WorkoutSummaryScreenState extends ConsumerState<WorkoutSummaryScreen> {
                                       .format(kgToUnit(summary.totalVolumeKg, unit).round()),
                                   label)
                               : l.workoutSummaryTitle,
-                          style: AppText.hero(64, color: context.c.text),
+                          style: AppText.figure(92, color: context.c.text, height: .88),
                         ),
                       ),
                     ),
@@ -151,7 +152,7 @@ class _WorkoutSummaryScreenState extends ConsumerState<WorkoutSummaryScreen> {
                           const SizedBox(width: 16),
                           Expanded(
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Text(l.summaryRecordTitle(fr ? r.nameFr : r.nameEn), style: context.t.headlineSmall),
+                              Text(l.summaryRecordTitle(fr ? r.nameFr : r.nameEn), style: context.t.titleLarge),
                               const SizedBox(height: 4),
                               Text(
                                   l.summaryRecordSub(
@@ -170,17 +171,17 @@ class _WorkoutSummaryScreenState extends ConsumerState<WorkoutSummaryScreen> {
                     _MusclesWorked(sets: summary.setsPerMuscle),
                     const SizedBox(height: 16),
                   ],
-                  Panel(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                      Text(l.summaryOverall, style: context.t.titleMedium),
-                      const SizedBox(height: 12),
-                      TekSegments<int>(
-                        items: {4: l.summaryEasy, 7: l.summaryRight, 9: l.summaryHard, 10: l.summaryTooHard},
-                        value: _effortRating,
-                        keyOf: (v) => ValueKey('overall-$v'),
-                        onChanged: (v) => setState(() => _effortRating = v),
-                      ),
-                    ]),
+                  const SizedBox(height: 8),
+                  SectionHead(l.summaryOverall, size: 24),
+                  const SizedBox(height: 12),
+                  Transform.translate(
+                    offset: const Offset(-3, 0),
+                    child: TekSegments<int>(
+                      items: {4: l.summaryEasy, 7: l.summaryRight, 9: l.summaryHard, 10: l.summaryTooHard},
+                      value: _effortRating,
+                      keyOf: (v) => ValueKey('overall-$v'),
+                      onChanged: (v) => setState(() => _effortRating = v),
+                    ),
                   ),
                   if (week.isNotEmpty) ...[
                     const SizedBox(height: 24),

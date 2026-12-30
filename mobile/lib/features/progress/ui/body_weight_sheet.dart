@@ -70,11 +70,7 @@ class _BodyWeightSheetState extends State<_BodyWeightSheet> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           RoundButton(
-              icon: CupertinoIcons.minus,
-              size: 56,
-              iconSize: 22,
-              label: l.weightLess(unit),
-              onPressed: () => _nudge(-0.1)),
+              icon: TekIcons.minus, size: 56, iconSize: 22, label: l.weightLess(unit), onPressed: () => _nudge(-0.1)),
           Expanded(
             child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -90,11 +86,11 @@ class _BodyWeightSheetState extends State<_BodyWeightSheet> {
                           controller: _controller,
                           autofocus: last == null,
                           textAlign: TextAlign.center,
-                          style: AppText.hero(64, color: c.text),
+                          style: AppText.figure(72, color: c.text),
                           keyboardType: const TextInputType.numberWithOptions(decimal: true),
                           decoration: InputDecoration(
                               hintText: '0',
-                              hintStyle: AppText.hero(64, color: c.text2),
+                              hintStyle: AppText.figure(72, color: c.text2),
                               filled: false,
                               isCollapsed: true,
                               border: InputBorder.none,
@@ -106,15 +102,11 @@ class _BodyWeightSheetState extends State<_BodyWeightSheet> {
                     ),
                   ),
                   const SizedBox(width: 6),
-                  Text(unit, style: context.t.headlineSmall!.copyWith(color: c.text2)),
+                  Text(unit, style: AppText.unit(22, color: c.text2)),
                 ]),
           ),
           RoundButton(
-              icon: CupertinoIcons.plus,
-              size: 56,
-              iconSize: 22,
-              label: l.weightMore(unit),
-              onPressed: () => _nudge(0.1)),
+              icon: TekIcons.plus, size: 56, iconSize: 22, label: l.weightMore(unit), onPressed: () => _nudge(0.1)),
         ]),
         const SizedBox(height: 18),
         ElevatedButton(

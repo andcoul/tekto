@@ -52,64 +52,45 @@ class _TrialOfferScreenState extends ConsumerState<TrialOfferScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context), c = context.c;
+    final l = AppLocalizations.of(context);
     final offer = selectedOffer(ref.watch(proOffersProvider).value, annual: _annual);
 
-    // Never a trial headline without a way to start it: with nothing on sale the page explains Pro
-    // and moves on.
+    // Never a trial line without a way to start it: with nothing on sale the page explains Pro and
+    // moves on.
     final offers = ref.watch(proOffersProvider);
     final none = !offers.isLoading && offer == null;
-    const photo = 250.0;
 
-    return PhotoPage(
-      photoHeight: photo,
+    return ProPage(
+      text: none ? l.paywallFeatureGeneral : l.trialTitle,
+      action:
+          SlantButton(label: l.trialSkip, color: Palette.overPhoto, height: 44, onPressed: () => context.go('/home')),
       dock: [
         if (_error != null)
-          Text(_error!, style: context.t.bodyMedium!.copyWith(color: c.bad), textAlign: TextAlign.center),
-        if (offer != null) ElevatedButton(onPressed: _busy ? null : () => _purchase(offer), child: Text(l.trialStart)),
-        if (none) ElevatedButton(onPressed: () => context.go('/home'), child: Text(l.continueButton)),
-        Text(offerTerms(l, offer), style: context.t.bodySmall, textAlign: TextAlign.center),
-      ],
-      bar: Align(
-        alignment: Alignment.topRight,
-        child: TextButton(
-          onPressed: () => context.go('/home'),
-          style: TextButton.styleFrom(
-              backgroundColor: const Color(0xA80D0B0A),
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 16)),
-          child: Text(l.trialSkip),
-        ),
-      ),
-      children: [
-        PhotoCard(
-          image: ExercisePhoto.asset('front-squat'),
-          height: 300,
-          photoHeight: photo,
-          radius: BorderRadius.zero,
-          child: Builder(
-            builder: (context) => Semantics(
-                header: true, child: Text(none ? l.paywallGeneralTitle : l.trialTitle, style: context.t.displayMedium)),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Builder(
+              builder: (context) => Text(_error!,
+                  style: context.t.bodyMedium!.copyWith(color: context.c.bad), textAlign: TextAlign.center),
+            ),
           ),
+        if (offer != null)
+          MainButton(label: l.trialStart, chevrons: true, onPressed: _busy ? null : () => _purchase(offer)),
+        if (none) MainButton(label: l.continueButton, chevrons: true, onPressed: () => context.go('/home')),
+        const SizedBox(height: 10),
+        Builder(
+          builder: (context) => Text(offerTerms(l, offer), style: context.t.bodyMedium, textAlign: TextAlign.center),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            ProOfferOptions(annual: _annual, onChanged: _busy ? null : (v) => setState(() => _annual = v)),
-            if (offer != null) ...[
-              const SizedBox(height: 24),
-              TekGroup(header: l.trialHow, children: [
-                TekRow(title: l.trialToday, subtitle: l.trialTodayBody, strong: true),
-                TekRow(title: l.trialBefore, subtitle: l.trialBeforeBody, strong: true),
-                TekRow(title: l.trialDay14, subtitle: l.trialDay14Body(offer.priceString), strong: true),
-              ]),
-            ],
-            const SizedBox(height: 24),
-            ProFeatureList(header: l.trialAdds, footer: l.trialSubtitle),
-            const SizedBox(height: 8),
-            TextButton(onPressed: _busy ? null : _restore, child: Text(l.paywallRestore)),
+        Align(child: TextButton(onPressed: _busy ? null : _restore, child: Text(l.paywallRestore))),
+      ],
+      children: [
+        const ProTable(),
+        ProOfferOptions(annual: _annual, onChanged: _busy ? null : (v) => setState(() => _annual = v)),
+        if (offer != null)
+          TekGroup(header: l.trialHow, footer: l.trialSubtitle, children: [
+            TekRow(title: l.trialToday, subtitle: l.trialTodayBody, strong: true),
+            TekRow(title: l.trialBefore, subtitle: l.trialBeforeBody, strong: true),
+            TekRow(title: l.trialDay14, subtitle: l.trialDay14Body(offer.priceString), strong: true),
           ]),
-        ),
       ],
     );
   }

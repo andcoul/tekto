@@ -83,10 +83,10 @@ class _GoalStep extends StatelessWidget {
   final ValueChanged<String> onSelect;
 
   static const _photos = {
-    'muscle': 'dumbbell-curl',
-    'strength': 'deadlift',
-    'fat_loss': 'dumbbell-lunge',
-    'general_fitness': 'kettlebell-sumo-squat',
+    'muscle': 'dumbbells',
+    'strength': 'bar-floor',
+    'fat_loss': 'ropes',
+    'general_fitness': 'kettlebells',
   };
 
   @override
@@ -103,30 +103,24 @@ class _GoalStep extends StatelessWidget {
             onTap: () => onSelect(goal),
             child: AspectRatio(
               aspectRatio: 0.82,
-              child: Stack(children: [
-                Positioned.fill(child: ExercisePhoto(photo, radius: 24)),
-                Positioned.fill(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(24),
-                      border: selected == goal ? Border.all(color: c.tint, width: 3) : null,
-                      gradient: const LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        stops: [0.45, 1],
-                        colors: [Color(0x000D0B0A), Color(0xE60D0B0A)],
-                      ),
-                    ),
+              child: ClipPath(
+                clipper: const TileCut(16),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Expanded(
+                    child: Stack(children: [
+                      Positioned.fill(child: LookPhoto(photo)),
+                      if (selected == goal) const Positioned(right: 0, bottom: 0, child: Tick()),
+                    ]),
                   ),
-                ),
-                if (selected == goal) const Positioned(top: 12, right: 12, child: Tick()),
-                Positioned(
-                  left: 14,
-                  right: 14,
-                  bottom: 14,
-                  child: Text(goalLabel(l, goal), style: context.t.titleMedium!.copyWith(color: Colors.white)),
-                ),
-              ]),
+                  // Chalk is what is chosen, everywhere in the app.
+                  Container(
+                    color: selected == goal ? c.tint : c.group,
+                    padding: const EdgeInsets.fromLTRB(14, 12, 14, 24),
+                    child: Text(goalLabel(l, goal),
+                        style: context.t.headlineSmall!.copyWith(color: selected == goal ? c.on : c.text)),
+                  ),
+                ]),
+              ),
             ),
           ),
         ),
@@ -287,7 +281,7 @@ class _EquipmentStep extends StatelessWidget {
             label: labels[e]!,
             selected: selected.contains(e),
             onTap: () => onToggle(e),
-            picture: (side) => ExercisePhoto(_photos[e]!, width: side, height: side, radius: side * 0.21),
+            picture: (side) => ExercisePhoto(_photos[e]!, width: side, height: side),
           ),
       ]),
     ]);
@@ -317,9 +311,9 @@ class _LimitationsStep extends StatelessWidget {
           label: l.quizLimitationsNothing,
           selected: state.limitations.isEmpty,
           onTap: () => [...state.limitations].forEach(ctrl.toggleLimitation),
-          picture: (side) => DecoratedBox(
-            decoration: BoxDecoration(color: c.group, borderRadius: BorderRadius.circular(side * 0.21)),
-            child: Center(child: Icon(CupertinoIcons.checkmark, size: 32, color: c.text2)),
+          picture: (side) => ColoredBox(
+            color: c.group,
+            child: Center(child: TekIcon(TekIcons.checkmark, size: 32, color: c.text2)),
           ),
         ),
       ]),
@@ -387,11 +381,8 @@ class _LiftsStepState extends ConsumerState<_LiftsStep> {
           ),
         ),
       Material(
-        color: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppSizes.borderRadiusLg),
-          side: BorderSide(color: c.track, width: 1.5),
-        ),
+        color: c.group,
+        shape: const SlantBorder(cut: AppSizes.slant),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           key: const ValueKey('add-lift'),
@@ -399,7 +390,7 @@ class _LiftsStepState extends ConsumerState<_LiftsStep> {
           child: Padding(
             padding: const EdgeInsets.all(18),
             child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Icon(CupertinoIcons.add, size: 20, color: c.tint),
+              LookGlyph(LookIcons.plus, color: c.text),
               const SizedBox(width: 8),
               Flexible(child: Text(l.quizAddLift, style: context.t.titleMedium)),
             ]),
@@ -480,7 +471,7 @@ class _LiftRowState extends State<_LiftRow> {
               IconButton(
                 tooltip: l.quizRemoveLift(widget.name),
                 onPressed: widget.onRemove,
-                icon: Icon(CupertinoIcons.xmark, size: 16, color: context.c.text2),
+                icon: TekIcon(TekIcons.xmark, size: 16, color: context.c.text2),
               ),
             ]),
             Padding(
@@ -510,7 +501,8 @@ class AddLiftSheet extends ConsumerStatefulWidget {
 
   /// Shown first, before any search.
   static const popular = [
-    'barbell-squat', 'bench-press', 'deadlift', 'overhead-press', 'barbell-row', 'hip-thrust', 'leg-press', //
+    'barbell-squat', 'bench-press', 'deadlift', 'overhead-press', 'barbell-row',
+    'hip-thrust', 'leg-press', //
     'lat-pulldown', 'dumbbell-bench-press', 'romanian-deadlift',
   ];
 
@@ -563,7 +555,7 @@ class _AddLiftSheetState extends ConsumerState<AddLiftSheet> {
                         photo: list[i].slug,
                         title: fr ? list[i].nameFr : list[i].nameEn,
                         subtitle: equipmentLabels(list[i].equipment, l),
-                        trailing: Icon(CupertinoIcons.add, size: 20, color: context.c.tint),
+                        trailing: TekIcon(TekIcons.add, size: 20, color: context.c.tint),
                         onTap: () => Navigator.pop(context, list[i].slug),
                       ),
                     ),

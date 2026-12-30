@@ -145,11 +145,14 @@ class _OnboardingQuizScreenState extends ConsumerState<OnboardingQuizScreen> {
           automaticallyImplyLeading: false,
           leading: _step == 0
               ? null
-              : IconButton(
-                  icon: const Icon(CupertinoIcons.back),
-                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                  onPressed: () => setState(() => _step--),
+              : Center(
+                  child: SlantIconButton(
+                    icon: LookIcons.back,
+                    label: MaterialLocalizations.of(context).backButtonTooltip,
+                    onPressed: () => setState(() => _step--),
+                  ),
                 ),
+          leadingWidth: 72,
           title: SizedBox(
               width: 190, child: ProgressLine((_step + 1) / total, semanticLabel: l.quizProgress(_step + 1, total))),
           actions: [
@@ -157,13 +160,14 @@ class _OnboardingQuizScreenState extends ConsumerState<OnboardingQuizScreen> {
           ],
         ),
         bottomNavigationBar: Dock(children: [
-          ElevatedButton(
+          MainButton(
             onPressed: state.canProceed(_step) ? _next : null,
-            child: Text(last
+            chevrons: last,
+            label: last
                 ? l.quizBuildPlan
                 : _step == 4 && state.focusMuscles.isNotEmpty
                     ? l.quizFocusCount(state.focusMuscles.length)
-                    : l.quizNext),
+                    : l.quizNext,
           ),
         ]),
         body: _QuestionBody(key: ValueKey(_step), title: title, body: body, child: QuizStep(step: _step, unit: _unit)),
@@ -176,20 +180,21 @@ class _OnboardingQuizScreenState extends ConsumerState<OnboardingQuizScreen> {
     final lang = Localizations.localeOf(context).languageCode;
     final s = ref.watch(onboardingControllerProvider);
     final kit = s.equipment.where((e) => e != kBodyweight).length;
-    return Scaffold(
-      appBar: AppBar(
-        leading: CloseButton(onPressed: () => context.canPop() ? context.pop() : context.go('/settings')),
-        title: Text(l.trainingTitle),
-      ),
-      bottomNavigationBar:
-          Dock(children: [ElevatedButton(onPressed: _saving ? null : _saveEdits, child: Text(l.profileEditSave))]),
+    return LookPage(
+      leading: RoundButton(
+          icon: TekIcons.xmark,
+          iconSize: 17,
+          label: MaterialLocalizations.of(context).closeButtonTooltip,
+          onPressed: () => context.canPop() ? context.pop() : context.go('/settings')),
+      title: l.trainingTitle,
+      dock: Dock(children: [MainButton(label: l.profileEditSave, onPressed: _saving ? null : _saveEdits)]),
       body: SafeArea(
         bottom: false,
         child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               PhotoStrip(
-                image: 'assets/images/hero-press.jpg',
+                image: LookPhoto.asset('plates'),
                 height: 150,
                 onTap: () => _openStep(0),
                 child: _Answer(label: l.trainingGoal, value: s.goal == null ? '' : goalLabel(l, s.goal!), large: true),
@@ -199,12 +204,12 @@ class _OnboardingQuizScreenState extends ConsumerState<OnboardingQuizScreen> {
               const SizedBox(height: 12),
               _TilePair(
                 _Tile(
-                    icon: CupertinoIcons.chart_bar,
+                    icon: TekIcons.chartBar,
                     label: l.trainingLevel,
                     value: s.level == null ? '' : levelLabel(l, s.level!),
                     onTap: () => _openStep(1)),
                 _Tile(
-                    icon: CupertinoIcons.timer,
+                    icon: TekIcons.timer,
                     label: l.trainingTime,
                     value: l.quizMinutes(s.sessionLengthMin),
                     onTap: () => _openStep(2)),
@@ -221,12 +226,12 @@ class _OnboardingQuizScreenState extends ConsumerState<OnboardingQuizScreen> {
               const SizedBox(height: 12),
               _TilePair(
                 _Tile(
-                    icon: CupertinoIcons.square_grid_2x2,
+                    icon: TekIcons.squareGrid2x2,
                     label: l.trainingEquipment,
                     value: l.trainingEquipmentCount(kit),
                     onTap: () => _openStep(3)),
                 _Tile(
-                    icon: CupertinoIcons.rosette,
+                    icon: TekIcons.rosette,
                     label: l.trainingLifts,
                     value: l.trainingLiftsCount(s.strength.length),
                     onTap: () => _openStep(6)),
@@ -234,7 +239,7 @@ class _OnboardingQuizScreenState extends ConsumerState<OnboardingQuizScreen> {
               const SizedBox(height: 12),
               TekGroup(footer: l.trainingNote, children: [
                 TekRow(
-                    leading: const IconBadge(CupertinoIcons.bandage),
+                    leading: const IconBadge(TekIcons.bandage),
                     title: l.trainingCareful,
                     value: s.limitations.isEmpty
                         ? l.quizLimitationsNothing
@@ -325,7 +330,7 @@ class _DaysCard extends StatelessWidget {
                   alignment: Alignment.center,
                   padding: const EdgeInsets.symmetric(horizontal: 3),
                   decoration:
-                      BoxDecoration(color: days.contains(d) ? c.tint : c.fill, borderRadius: BorderRadius.circular(12)),
+                      ShapeDecoration(color: days.contains(d) ? c.tint : c.fill, shape: const SlantBorder(cut: 7)),
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(names[d - 1],
@@ -371,9 +376,16 @@ class _SingleQuestion extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final (title, body) = quizHeading(l, step);
     return Scaffold(
-      appBar: AppBar(),
-      bottomNavigationBar:
-          Dock(children: [ElevatedButton(onPressed: () => Navigator.pop(context), child: Text(l.doneButton))]),
+      appBar: AppBar(
+        leadingWidth: 72,
+        leading: Center(
+          child: SlantIconButton(
+              icon: LookIcons.back,
+              label: MaterialLocalizations.of(context).backButtonTooltip,
+              onPressed: () => Navigator.pop(context)),
+        ),
+      ),
+      bottomNavigationBar: Dock(children: [MainButton(label: l.doneButton, onPressed: () => Navigator.pop(context))]),
       body: _QuestionBody(title: title, body: body, child: QuizStep(step: step, unit: unit)),
     );
   }
@@ -391,8 +403,8 @@ class _QuestionBody extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Semantics(header: true, child: Text(title, style: context.t.headlineMedium)),
-            const SizedBox(height: 6),
+            FitTitle(title, size: 56, stackedSize: 50, maxLines: 3),
+            const SizedBox(height: 10),
             Text(body, style: context.t.bodyLarge!.copyWith(color: context.c.text2)),
             const SizedBox(height: 20),
             child,

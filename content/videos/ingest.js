@@ -7,7 +7,8 @@
 // For each clip it:
 //   1. works out the exercise or screen from the file name (name-map.json),
 //   2. checks it is vertical 9:16, 4–15 s, at least 720 px wide, and loops cleanly,
-//   3. writes   out/<exercise-slug | hero/name>/loop.mp4   H.264 720×1280, source frame rate (≤ 30 fps), no audio
+//   3. gives exercise clips the shared light of the library (light.js) and
+//      writes   out/<exercise-slug | hero/name>/loop.mp4   H.264 720×1280, source frame rate (≤ 30 fps), no audio
 //               out/.../poster.jpg   first frame, full size (shown before the video plays)
 //               out/.../thumb.jpg    360 px wide (library tiles, lists)
 //   4. writes   out/manifest.json   with every result, for the upload step,
@@ -15,12 +16,14 @@
 //      (welcome and paywall clips, T132). Their captions (_en.vtt / _fr.vtt) live there too.
 // Needs ffmpeg and ffprobe on PATH. Nothing is uploaded: Cloudflare Stream upload
 // happens with the seed step once staging exists (T114).
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFile, execFileSync, spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 import { appAssetsFor, judgeClip, outputFps, resolveTarget, reviewStatusForFolder } from './checks.js';
+import { measureLight } from './light.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const inputDir = resolve(process.argv[2] ?? join(here, '../../design/videos'));
@@ -30,6 +33,7 @@ const appAssetDir = join(here, '../../mobile/assets/video');
 const map = JSON.parse(readFileSync(join(here, 'name-map.json'), 'utf8'));
 const library = new Set(JSON.parse(readFileSync(join(here, '../exercises/exercises.json'), 'utf8')).map((e) => e.slug));
 
+const runAsync = promisify(execFile);
 const run = (cmd, args) => execFileSync(cmd, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 
 function probe(file) {
@@ -63,11 +67,13 @@ const parsePsnr = (text) => {
   return m[1] === 'inf' ? 99 : Number(m[1]);
 };
 
-function convert(file, dest, fps) {
+async function convert(file, dest, fps, light) {
   mkdirSync(dest, { recursive: true });
-  run('ffmpeg', ['-v', 'error', '-y', '-i', file, '-an',
-    '-vf', `scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,fps=${outputFps(fps)},format=yuv420p`,
-    '-c:v', 'libx264', '-preset', 'slow', '-crf', '22', '-profile:v', 'high', '-movflags', '+faststart',
+  const color = light ? `,${light.filter},scale=sws_dither=bayer` : '';
+  await runAsync('ffmpeg', ['-v', 'error', '-y', '-i', file, '-an',
+    '-vf', `scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,fps=${outputFps(fps)}${color},format=yuv420p`,
+    // aq-mode 3 gives dark areas more detail: lifted shadows would show blocks otherwise.
+    '-c:v', 'libx264', '-preset', 'slow', '-crf', '22', ...(light ? ['-aq-mode', '3'] : []), '-profile:v', 'high', '-movflags', '+faststart',
     join(dest, 'loop.mp4')]);
   run('ffmpeg', ['-v', 'error', '-y', '-i', join(dest, 'loop.mp4'), '-frames:v', '1', '-q:v', '3', join(dest, 'poster.jpg')]);
   run('ffmpeg', ['-v', 'error', '-y', '-i', join(dest, 'poster.jpg'), '-vf', 'scale=360:-2', '-q:v', '4', join(dest, 'thumb.jpg')]);
@@ -97,7 +103,7 @@ if (files.length === 0) {
 mkdirSync(outputDir, { recursive: true });
 const tmp = mkdtempSync(join(tmpdir(), 'tekto-video-'));
 const results = [];
-for (const { name: f, path: file, review } of files) {
+async function ingest({ name: f, path: file, review }, index) {
   const target = resolveTarget(f, map, library);
   const entry = { file: f, review, ...target, checks: null, output: null };
   try {
@@ -107,14 +113,21 @@ for (const { name: f, path: file, review } of files) {
     entry.checks = { ...info, loopPsnr: psnr, ...verdict };
     if (verdict.ok && target.kind !== 'unknown') {
       const sub = target.kind === 'hero' ? join('hero', target.name) : (target.slug ?? join('pending', target.name));
-      convert(file, join(outputDir, sub), info.fps);
+      const light = target.kind === 'exercise' ? await measureLight(file) : null;
+      if (light) entry.light = { mean: Math.round(light.mean), dim: +light.dim.toFixed(2), lift: +light.lift.toFixed(2), shift: +light.shift.toFixed(3) };
+      await convert(file, join(outputDir, sub), info.fps, light);
       entry.output = sub;
     }
   } catch (e) {
     entry.checks = { ok: false, errors: [`Could not read the video: ${String(e.message).split('\n')[0]}`], warnings: [] };
   }
-  results.push(entry);
+  results[index] = entry;
 }
+// Three clips at a time: each encoder already uses several cores.
+const queue = [...files.entries()];
+await Promise.all(Array.from({ length: 3 }, async () => {
+  for (let next; (next = queue.shift()); ) await ingest(next[1], next[0]);
+}));
 rmSync(tmp, { recursive: true, force: true });
 writeFileSync(join(outputDir, 'manifest.json'), JSON.stringify({ createdAt: new Date().toISOString(), results }, null, 2) + '\n');
 

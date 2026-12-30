@@ -95,25 +95,25 @@ class _ExerciseEditSheetState extends State<ExerciseEditSheet> {
         const SizedBox(height: 16),
         TekGroup(inset: 62, children: [
           TekRow(
-              leading: const IconBadge(CupertinoIcons.arrow_2_squarepath),
+              leading: const IconBadge(TekIcons.arrow2Squarepath),
               title: l.swapTitle,
               subtitle: widget.online ? null : l.swapOffline,
               onTap: widget.online ? () => _close(ExerciseEdit.swap) : null),
           if (!widget.first)
             TekRow(
-                leading: const IconBadge(CupertinoIcons.arrow_up),
+                leading: const IconBadge(TekIcons.arrowUp),
                 title: l.sessionEditEarlier,
                 chevron: false,
                 onTap: () => _close(ExerciseEdit.earlier)),
           if (!widget.last)
             TekRow(
-                leading: const IconBadge(CupertinoIcons.arrow_down),
+                leading: const IconBadge(TekIcons.arrowDown),
                 title: l.sessionEditLater,
                 chevron: false,
                 onTap: () => _close(ExerciseEdit.later)),
           if (widget.canRemove)
             TekRow(
-                leading: IconBadge(CupertinoIcons.trash, color: context.c.bad),
+                leading: IconBadge(TekIcons.trash, color: context.c.bad),
                 title: l.sessionEditRemove,
                 color: context.c.bad,
                 chevron: false,
@@ -136,14 +136,14 @@ class _Stepper extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 6, 8, 6),
       child: Row(children: [
         Expanded(child: Text(label, style: context.t.bodyLarge)),
-        RoundButton(icon: CupertinoIcons.minus, iconSize: 17, label: l.sessionEditLess(label), onPressed: onLess),
+        RoundButton(icon: TekIcons.minus, iconSize: 17, label: l.sessionEditLess(label), onPressed: onLess),
         SizedBox(
           width: 64,
           child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(value, textAlign: TextAlign.center, style: AppText.number(24, color: context.c.text))),
         ),
-        RoundButton(icon: CupertinoIcons.plus, iconSize: 17, label: l.sessionEditMore(label), onPressed: onMore),
+        RoundButton(icon: TekIcons.plus, iconSize: 17, label: l.sessionEditMore(label), onPressed: onMore),
       ]),
     );
   }
@@ -173,7 +173,7 @@ class _AddExerciseSheetState extends ConsumerState<AddExerciseSheet> {
       subtitle: l.sessionAddHint,
       child: ref.watch(exercisesProvider).when(
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (_, __) => EmptyState(icon: CupertinoIcons.wifi_slash, title: l.sessionAdd, text: l.commonLoadError),
+            error: (_, __) => EmptyState(icon: TekIcons.wifiSlash, title: l.sessionAdd, text: l.commonLoadError),
             data: (library) {
               final q = _query.trim().toLowerCase();
               final found = addableExercises(library,
@@ -185,7 +185,7 @@ class _AddExerciseSheetState extends ConsumerState<AddExerciseSheet> {
                 const SizedBox(height: 12),
                 Expanded(
                   child: found.isEmpty
-                      ? EmptyState(icon: CupertinoIcons.search, title: l.sessionAdd, text: l.sessionAddNone)
+                      ? EmptyState(icon: TekIcons.search, title: l.sessionAdd, text: l.sessionAddNone)
                       : ListView.separated(
                           itemCount: found.length,
                           separatorBuilder: (_, __) => const SizedBox(height: 8),
@@ -198,7 +198,7 @@ class _AddExerciseSheetState extends ConsumerState<AddExerciseSheet> {
                               subtitle: {
                                 for (final m in found[i].musclePrimary) muscleGroupLabel(muscleGroupOf(m) ?? m, lang)
                               }.join(', '),
-                              trailing: Icon(CupertinoIcons.plus_circle_fill, size: 26, color: context.c.tint),
+                              trailing: TekIcon(TekIcons.plusCircleFill, size: 26, color: context.c.tint),
                               onTap: () => Navigator.pop(context, found[i]),
                             ),
                           ),

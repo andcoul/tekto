@@ -66,7 +66,6 @@
   "trialOfferCancelAnytime": "Cancel anytime. No charge until trial ends.",
   "homeTitle": "Today",
   "homeRestDay": "Rest day",
-  "homeRestDaySubtitle": "Recovery is part of the plan. See you tomorrow.",
   "homeStartWorkout": "Start workout",
   "planTitle": "My Plan",
   "planWeekOf": "Week {week} of {total}",
@@ -126,7 +125,7 @@
   },
   "libraryOfflineProRequired": "Offline video requires Tekto Pro",
   "coachTitle": "Coach",
-  "coachInputHint": "Ask your coach…",
+  "coachInputHint": "Ask your coach",
   "coachUnavailableOffline": "Your coach is unavailable offline. Connect to the internet to chat.",
   "coachQuotaRemaining": "{remaining, plural, =1{1 question} other{{remaining} questions}} left this week",
   "@coachQuotaRemaining": {
@@ -250,7 +249,7 @@
   "paywallMonthly": "Monthly",
   "paywallAnnual": "Annual",
   "paywallAnnualSavings": "Save 49%",
-  "paywallTrialCta": "Start 14-day free trial",
+  "paywallTrialCta": "Try 14 days free",
   "paywallRestore": "Restore purchases",
   "paywallCancelAnytime": "Cancel anytime",
   "paywallNotNow": "Not now",
@@ -310,7 +309,7 @@
   "adaptationWhyLabel": "Why",
   "formCheckFreeTryUsed": "You've used your free form check for this lift.",
   "libraryVideoUnavailable": "Video unavailable",
-  "trialStart": "Start 14-day free trial",
+  "trialStart": "Try 14 days free",
   "trialSkip": "Not now",
   "paywallPurchaseFailed": "Purchase failed. Please try again.",
   "trialTitle": "Try Pro free for 14 days",
@@ -399,8 +398,8 @@
     }
   },
   "welcomeTitle": "Build your strength",
-  "welcomeBody": "Your plan, real video for every move, form feedback and a coach, in one app.",
-  "welcomeGetStarted": "Get started",
+  "welcomeBody": "A plan made for you, every move on video, and a coach that checks your form.",
+  "welcomeGetStarted": "Build my plan",
   "swapTitle": "Swap exercise",
   "swapNoAlternatives": "No alternative fits your equipment and limitations.",
   "swapNotAllowed": "This exercise can't replace the current one.",
@@ -508,7 +507,7 @@
   "paywallFeatureFormCheck": "Real-time form feedback on your key lifts.",
   "paywallFeatureCoach": "Unlimited questions, answered from your own plan and workouts.",
   "paywallFeatureAdaptivePlan": "Weights and sets change every week, with the reason.",
-  "paywallFeatureGeneral": "A plan that adapts, unlimited coaching, form checks and monthly reports.",
+  "paywallFeatureGeneral": "Unlock everything your coach can do.",
   "formCheckBeta": "Beta",
   "formCheckBetaNote": "Form check is in beta: it can miss a rep or misjudge one.",
   "formCheckPrivacy": "The camera image stays on your phone and is never saved or sent.",
@@ -1722,7 +1721,7 @@
   "@welcomeBody": {
     "description": "MVP tour, confirmed 2026-12-26"
   },
-  "welcomeHaveAccount": "I have an account",
+  "welcomeHaveAccount": "I already have an account",
   "@welcomeHaveAccount": {
     "description": "MVP tour, confirmed 2026-12-26"
   },
@@ -2083,7 +2082,7 @@
       "min": {}
     }
   },
-  "planNextPhase": "{now}. From week {week}: {next}",
+  "planNextPhase": "{now}. From week {week}, {next}",
   "@planNextPhase": {
     "description": "MVP tour, confirmed 2026-12-26",
     "placeholders": {
@@ -2205,14 +2204,14 @@
   "@priceMonthlySub": {
     "description": "MVP tour, confirmed 2026-12-26"
   },
-  "priceAfterTrial": "14 days free, then {price} a year. Cancel anytime.",
+  "priceAfterTrial": "Then {price} a year. Cancel anytime in your store.",
   "@priceAfterTrial": {
     "description": "MVP tour, confirmed 2026-12-26",
     "placeholders": {
       "price": {}
     }
   },
-  "priceAfterTrialMonth": "14 days free, then {price} a month. Cancel anytime.",
+  "priceAfterTrialMonth": "Then {price} a month. Cancel anytime in your store.",
   "@priceAfterTrialMonth": {
     "description": "MVP tour, confirmed 2026-12-26",
     "placeholders": {
@@ -2381,21 +2380,6 @@
   "homeSeeExercises": "See the exercises",
   "@homeSeeExercises": {
     "description": "MVP tour, confirmed 2026-12-26"
-  },
-  "homeRestTitle": "Rest is where you grow",
-  "@homeRestTitle": {
-    "description": "MVP tour, confirmed 2026-12-26"
-  },
-  "homeDoneTitle": "Done for today",
-  "@homeDoneTitle": {
-    "description": "MVP tour, confirmed 2026-12-26"
-  },
-  "homeDoneBody": "{name} is finished. Rest well.",
-  "@homeDoneBody": {
-    "description": "MVP tour, confirmed 2026-12-26",
-    "placeholders": {
-      "name": {}
-    }
   },
   "homeNext": "Next",
   "@homeNext": {
@@ -3718,30 +3702,6 @@
       }
     }
   },
-  "homeMorning": "Good morning",
-  "@homeMorning": {
-    "description": "Home hero"
-  },
-  "homeAfternoon": "Good afternoon",
-  "@homeAfternoon": {
-    "description": "Home hero"
-  },
-  "homeEvening": "Good evening",
-  "@homeEvening": {
-    "description": "Home hero"
-  },
-  "homeHello": "{hello}, {name}",
-  "@homeHello": {
-    "description": "Home hero",
-    "placeholders": {
-      "hello": {},
-      "name": {}
-    }
-  },
-  "homeRestDayOther": "No workout planned for this day.",
-  "@homeRestDayOther": {
-    "description": "Home hero"
-  },
   "homeDayDone": "workout done",
   "@homeDayDone": {
     "description": "Home hero"
@@ -3916,19 +3876,8 @@
   "formCheckNoReps": "No reps were counted",
   "formCheckNoRepsText": "Check the steps below and try again. Your free try isn't used.",
   "formCheckNoRepsTextPro": "Check the steps below and try again.",
-  "progressEstMax": "Estimated max",
-  "progressFirstPoint": "Your line starts with the next workout.",
+  "progressEstMax": "Estimated one-rep max",
   "progressThisWeek": "This week",
-  "progressStatWorkouts": "Workouts",
-  "progressStatMinutes": "Minutes",
-  "progressStatLifted": "{unit} lifted",
-  "@progressStatLifted": {
-    "placeholders": {
-      "unit": {
-        "type": "String"
-      }
-    }
-  },
   "progressMuscles": "Muscles trained",
   "progressMusclesSub": "Sets this week",
   "progressMusclesSubWeek": "Sets, week of {date}",
@@ -3955,5 +3904,545 @@
   "coachYesterday": "Yesterday",
   "coachDeleteChat": "Delete chat",
   "coachDeleteChatTitle": "Delete this chat?",
-  "coachDeleteChatBody": "It is removed from this phone and from our servers. This cannot be undone."
+  "coachDeleteChatBody": "It is removed from this phone and from our servers. This cannot be undone.",
+  "photoChange": "Change your profile photo",
+  "photoTitle": "Profile photo",
+  "photoWhoSees": "Only friends you accept can see it.",
+  "photoTake": "Take a photo",
+  "photoChoose": "Choose from your photos",
+  "photoRemove": "Remove photo",
+  "photoFrame": "Move and zoom",
+  "photoUse": "Use this photo",
+  "photoSaveFailed": "Your photo wasn't saved. Check your connection and try again.",
+  "photoOpenFailed": "This photo can't be opened. Try another one.",
+  "photoNoAccess": "Tekto has no access to the camera. Allow it in your phone's settings.",
+  "homeNextUp": "Next workout: {day}",
+  "@homeNextUp": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNextMissed": "Still to do from {day}",
+  "@homeNextMissed": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNextWeek": "Next week, {day}",
+  "@homeNextWeek": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTomorrow": "tomorrow",
+  "homeStartToday": "Start it today",
+  "homeRecovered": "Your muscles are recovered",
+  "homeRecoveredSub": "Train today or keep your rest.",
+  "homeRecoveredIn": "Fully recovered in about {h} h",
+  "@homeRecoveredIn": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      }
+    }
+  },
+  "homeWeekDoneText": "Every workout is done. Rest well.",
+  "homeSeeProgress": "See my progress",
+  "progressGoal": "Next goal: {n} {unit}",
+  "@progressGoal": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "progressGoalLeft": "{n} {unit} to go",
+  "@progressGoalLeft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "progressGoalHow": "{reps} reps at {weight} would get you there.",
+  "@progressGoalHow": {
+    "placeholders": {
+      "reps": {
+        "type": "int"
+      },
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "progressBodyRatio": "{x} times your body weight",
+  "@progressBodyRatio": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "progressTopWeights": "Your top weights",
+  "progressTopWeightsSub": "About the most you can lift for each number of reps, from your estimated max.",
+  "progressReps": "{n} reps",
+  "@progressReps": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "progressWeekOf": "Week of {date}",
+  "@progressWeekOf": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "progressWeekMeta": "{n, plural, =0{No workouts} =1{1 workout} other{{n} workouts}}, {min} min",
+  "@progressWeekMeta": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "progressWeekGoal": "{n} of {goal} workouts",
+  "@progressWeekGoal": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "progressTotalLifted": "Total lifted",
+  "progressTimeTrained": "Time trained",
+  "progressToMatch": "{value} to match last week",
+  "@progressToMatch": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "progressMoreThan": "{value} more than the week before",
+  "@progressMoreThan": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "progressLessThan": "{value} less than the week before",
+  "@progressLessThan": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "progressSameAs": "Same as the week before",
+  "homeTagDone": "Done",
+  "homeStartNamed": "Start {name}",
+  "@homeStartNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "navGallery": "Gallery",
+  "homeTodayWeek": "Today, week {week} of {total}",
+  "@homeTodayWeek": {
+    "placeholders": {
+      "week": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTodayDone": "Done today, week {week} of {total}",
+  "@homeTodayDone": {
+    "placeholders": {
+      "week": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "homeMeta": "{n, plural, =1{1 exercise} other{{n} exercises}}, {min} min",
+  "@homeMeta": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "homeFirstUp": "First up",
+  "homeSetsOf": "{sets, plural, =1{1 set} other{{sets} sets}} of {reps}",
+  "@homeSetsOf": {
+    "placeholders": {
+      "sets": {
+        "type": "int"
+      },
+      "reps": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSetsAt": "{sets, plural, =1{1 set} other{{sets} sets}} of {reps} at {weight} {unit}",
+  "@homeSetsAt": {
+    "placeholders": {
+      "sets": {
+        "type": "int"
+      },
+      "reps": {
+        "type": "String"
+      },
+      "weight": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "homeAnd": "{first} and {last}",
+  "@homeAnd": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "homeCoachHigher": "You were ready for more last time, so {name} goes up {weight} {unit}.",
+  "@homeCoachHigher": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "weight": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "homeCoachLower": "{name} goes down {weight} {unit} today, so every rep stays clean.",
+  "@homeCoachLower": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "weight": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "homeCoachLighter": "This is your lighter week, so {name} goes down {weight} {unit}.",
+  "@homeCoachLighter": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "weight": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "homeCoachSame": "{name} stays at the same weight today. Add a rep if you can.",
+  "@homeCoachSame": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeCoachFirst": "First time on {name}: pick a weight you could lift two more times.",
+  "@homeCoachFirst": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeAskWhy": "Ask why",
+  "homeAskWhyQuestion": "Why this weight for {name} today?",
+  "@homeAskWhyQuestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeMore": "Your plan",
+  "homeRecoveryTitle": "Recovery",
+  "gallerySubtitle": "{n, plural, =1{1 move, on video} other{{n} moves, each one on video}}",
+  "@gallerySubtitle": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "galleryAll": "All",
+  "galleryLegs": "Legs",
+  "galleryPush": "Push",
+  "galleryPull": "Pull",
+  "galleryCore": "Core",
+  "galleryFullBody": "Full body",
+  "galleryWatch": "Watch the move",
+  "levelEasy": "Easy to learn",
+  "levelMedium": "Intermediate",
+  "levelHard": "Advanced",
+  "libraryAllKit": "All kit",
+  "libraryShowGallery": "Show the gallery",
+  "libraryOffline": "{n, plural, =0{No exercises saved offline yet} =1{1 exercise ready offline} other{{n} exercises ready offline}}",
+  "@libraryOffline": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryTrain": "Train",
+  "librarySave": "Save {name} for offline",
+  "@librarySave": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "librarySaved": "Remove the offline copy of {name}",
+  "@librarySaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "librarySaveFailed": "The video could not be saved. Check your connection.",
+  "libraryOfflinePro": "Offline video comes with Pro",
+  "libraryNoMatch": "No exercise matches that. Try a muscle, like chest, or a piece of kit.",
+  "galleryOpen": "Preview {name}",
+  "@galleryOpen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "galleryClose": "Close {name}",
+  "@galleryClose": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gallerySearch": "Search the full library",
+  "workoutLoadSide": "Load each side: {plates}",
+  "@workoutLoadSide": {
+    "placeholders": {
+      "plates": {
+        "type": "String"
+      }
+    }
+  },
+  "workoutRestBefore": "Rest before set {n}",
+  "@workoutRestBefore": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutRestNext": "Rest, then {name}",
+  "@workoutRestNext": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workoutToDo": "{reps} to do",
+  "@workoutToDo": {
+    "placeholders": {
+      "reps": {
+        "type": "String"
+      }
+    }
+  },
+  "workoutThen": "Next: {name}",
+  "@workoutThen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workoutLastSetDone": "Every set is done.",
+  "exerciseKeyCues": "Key cues",
+  "exerciseMistakes": "Mistakes",
+  "exerciseSwaps": "Swaps",
+  "exerciseEasier": "Easier: {name}",
+  "@exerciseEasier": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exerciseHarder": "Harder: {name}",
+  "@exerciseHarder": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exerciseSame": "Same muscles: {name}",
+  "@exerciseSame": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exerciseStartSet": "Start set",
+  "exerciseForm": "Form",
+  "exerciseNoMistakes": "No common mistakes noted for this move.",
+  "exerciseNoSwaps": "No other move trains the same muscles this way.",
+  "navCoach": "Coach",
+  "workoutNoWeight": "No weight",
+  "formCheckStays": "Video stays on your phone",
+  "formCheckRepOf": "rep\nof {n}",
+  "@formCheckRepOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "formCheckDepthGood": "Depth good",
+  "coachSubtitle": "Knows your plan and your history",
+  "progressWorkouts": "Workouts",
+  "progressOnePlate": "One plate per workout",
+  "progressWeeksAgo": "{n, plural, =1{1 week ago} other{{n} weeks ago}}",
+  "@progressWeeksAgo": {
+    "placeholders": {
+      "n": {
+        "type": "num"
+      }
+    }
+  },
+  "progressNewRecord": "New {name} record",
+  "@progressNewRecord": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "progressLastRecord": "{name} record",
+  "@progressLastRecord": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "progressRecordFor": "{day}, {weight} for {reps}",
+  "@progressRecordFor": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "weight": {
+        "type": "String"
+      },
+      "reps": {
+        "type": "int"
+      }
+    }
+  },
+  "progressGoalHead": "Next goal",
+  "progressTopHead": "Top weights",
+  "proTitle": "Go Pro",
+  "proTableWhat": "What you get",
+  "proTableFree": "Free",
+  "proTablePlans": "Plans",
+  "proTablePlansFree": "3 templates",
+  "proTablePlansPro": "Unlimited, built for you",
+  "proTableChanges": "Weekly changes",
+  "proTableCoachFree": "3 a week",
+  "proTableUnlimited": "Unlimited",
+  "proTableForm": "Form check",
+  "proTableFormFree": "1 per lift",
+  "proTableOffline": "Offline video",
+  "proTableHistory": "History",
+  "proTableHistoryFree": "4 weeks",
+  "proTableHistoryPro": "All of it, with a monthly report",
+  "proTableYes": "Yes",
+  "proTableNo": "No",
+  "proYearly": "Yearly",
+  "proMonthly": "Monthly",
+  "proAMonth": "{price} a month",
+  "@proAMonth": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "proEveryMonth": "every month",
+  "profileWeekLine": "{done} of {goal} workouts this week",
+  "@profileWeekLine": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  }
 }

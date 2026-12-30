@@ -96,6 +96,35 @@ void main() {
     await unmount(tester);
   });
 
+  testWidgets('top: the estimated max, the next goal with the set that reaches it, and top weights, from one workout',
+      (tester) async {
+    await setUpDb();
+    await pump(tester);
+    expect(find.text('28 kg', findRichText: true), findsOneWidget); // 22 kg × 8
+    await show(tester, '2 kg to go');
+    expect(find.text('30 kg', findRichText: true), findsOneWidget);
+    expect(find.text('6 reps at 25 kg would get you there.'), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('weeks: this week first, and a tap on a bar shows that week', (tester) async {
+    await setUpDb();
+    await pump(tester);
+    await tester.tap(find.byKey(const ValueKey('week-bar-3')));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Total lifted'), findsOneWidget);
+    expect(find.text('376 kg'), findsOneWidget);
+    expect(find.text('1 workout, 45 min'), findsOneWidget);
+    expect(find.byKey(const ValueKey('week-bar-4')), findsNothing, reason: 'free: 4 weeks');
+    await tester.ensureVisible(find.byKey(const ValueKey('week-bar-2')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('week-bar-2')));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Week of Nov 2'), findsOneWidget);
+    expect(find.text('No workouts, 0 min'), findsOneWidget);
+    await unmount(tester);
+  });
+
   testWidgets('volume: weekly sets per muscle; free gets a non-blocking Pro card instead of balance', (tester) async {
     await setUpDb();
     await pump(tester);

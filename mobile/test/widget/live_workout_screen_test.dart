@@ -51,7 +51,7 @@ void main() {
     await db.close().timeout(const Duration(seconds: 5), onTimeout: () {});
   });
 
-  Future<void> pumpWorkout(WidgetTester tester, {bool online = false}) async {
+  Future<void> pumpWorkout(WidgetTester tester, {bool online = false, String? at}) async {
     t = tester;
     tester.view.physicalSize = const Size(1080, 2340); // phone portrait, 360×780 dp
     tester.view.devicePixelRatio = 3;
@@ -60,7 +60,7 @@ void main() {
     final router = GoRouter(initialLocation: '/workout/$kSessionId', routes: [
       GoRoute(
         path: '/workout/:sessionId',
-        builder: (_, s) => LiveWorkoutScreen(sessionId: s.pathParameters['sessionId']!),
+        builder: (_, s) => LiveWorkoutScreen(sessionId: s.pathParameters['sessionId']!, exerciseSlug: at),
         routes: [GoRoute(path: 'summary', builder: (_, __) => const Text('summary screen'))],
       ),
       GoRoute(path: '/form-check/:slug', builder: (_, __) => const Text('form check')),
@@ -251,6 +251,8 @@ void main() {
     await setUpDb();
     await pumpWorkout(tester);
 
+    await tester.tap(find.byKey(const Key('video-full')));
+    await tester.pumpAndSettle();
     expect(find.text('Offline video requires Tekto Pro'), findsOneWidget);
     expect(find.byType(Dialog), findsNothing);
     expect(find.byType(AlertDialog), findsNothing);
@@ -362,8 +364,6 @@ void main() {
     await logCurrentSet(tester);
     await tester.tap(find.byTooltip('Add 15 seconds'));
     await tester.pump();
-    await tester.tap(find.widgetWithText(ElevatedButton, 'Skip rest'));
-    await tester.pump();
 
     await logCurrentSet(tester); // set 2 of the squat
 
@@ -388,8 +388,6 @@ void main() {
     await setUpDb();
     await pumpWorkout(tester);
     await logCurrentSet(tester, weight: '18');
-    await tester.tap(find.widgetWithText(ElevatedButton, 'Skip rest'));
-    await tester.pump();
 
     await logCurrentSet(tester, weight: '14');
     await scrollTo(tester, find.text('New record'));
@@ -407,17 +405,13 @@ void main() {
     expect(primaryActions(), findsOneWidget);
     expect(find.byKey(const Key('log-set')), findsOneWidget);
 
-    // Resting: only Skip rest.
+    // Resting: the next set can be logged at once, so nothing has to be skipped.
     await logCurrentSet(tester);
     expect(primaryActions(), findsOneWidget);
-    expect(find.widgetWithText(ElevatedButton, 'Skip rest'), findsOneWidget);
+    expect(find.widgetWithText(ElevatedButton, 'Log set 2'), findsOneWidget);
 
     // Exercise complete: only Next exercise.
-    await tester.tap(find.widgetWithText(ElevatedButton, 'Skip rest'));
-    await tester.pump();
     await logCurrentSet(tester);
-    await tester.tap(find.widgetWithText(ElevatedButton, 'Skip rest'));
-    await tester.pump();
     expect(primaryActions(), findsOneWidget);
     expect(find.widgetWithText(ElevatedButton, 'Next exercise'), findsOneWidget);
 
@@ -524,10 +518,22 @@ void main() {
     await unmount(tester);
   });
 
+  testWidgets('"Start set" on an exercise page opens the workout at that exercise', (tester) async {
+    await setUpDb();
+    await pumpWorkout(tester, at: 'push-up');
+    expect(find.text('Push-up'), findsOneWidget);
+    await unmount(tester);
+
+    await pumpWorkout(tester, at: 'not-in-this-workout');
+    expect(find.byKey(const Key('log-set')), findsOneWidget, reason: 'opens where it would open anyway');
+    await unmount(tester);
+  });
+
   testWidgets('Finish workout opens the summary', (tester) async {
     await setUpDb();
     await pumpWorkout(tester);
 
+    await scrollTo(tester, find.widgetWithText(TextButton, 'Finish'));
     await tester.tap(find.widgetWithText(TextButton, 'Finish'));
     await tester.pumpAndSettle();
 

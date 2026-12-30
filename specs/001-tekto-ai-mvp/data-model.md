@@ -493,6 +493,8 @@ coach_response_cache ── standalone system table (no user FK)
 
 ## Social, recovery, focus and support (2026-11-21; FR-049–FR-054; migration 016)
 
+**Profile photo** (FR-053, migration 022): not a table. One JPEG per user in the private Storage bucket `avatars` at `<user_id>/avatar.jpg`; policies `avatars_own` (owner reads and writes) and `avatars_friends_read` (accepted friends read). The phone keeps a copy of the user's own photo for offline use.
+
 | Table | Key fields | Rules |
 |---|---|---|
 | `users` (new columns) | `username` text UNIQUE (3–20, `[a-z0-9_.]`), `invite_code` text UNIQUE, `share_workouts` bool DEFAULT false (opt-in, Constitution II), `focus_muscles` text[] (≤ 3 since migration 017, FR-052 vocabulary) | username set on first visit to Friends |

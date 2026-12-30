@@ -12,6 +12,7 @@ import '../../../shared/utils/time_ago.dart';
 import '../../../shared/utils/weight_units.dart';
 import '../../../shared/widgets/muscle_figure.dart';
 import '../../../shared/widgets/tek.dart';
+import '../../profile/data/profile_photo.dart';
 import '../../workout/domain/workout_providers.dart';
 import '../data/social_api.dart';
 import 'social_widgets.dart';
@@ -31,7 +32,8 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
     ref
       ..invalidate(feedProvider)
       ..invalidate(leaderboardProvider)
-      ..invalidate(friendRequestsProvider);
+      ..invalidate(friendRequestsProvider)
+      ..invalidate(profilePhotoProvider);
     try {
       await ref.read(_ranking ? leaderboardProvider.future : feedProvider.future);
     } on Object {
@@ -52,34 +54,28 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
     final requests = ref.watch(friendRequestsProvider).value ?? const <FriendRequest>[];
     const loading = Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator()));
     final error = EmptyState(
-      icon: CupertinoIcons.wifi_slash,
+      icon: TekIcons.wifiSlash,
       title: l.friendsTitle,
       text: l.feedLoadError,
       action: SmallButton(label: l.commonTryAgain, onPressed: _refresh),
     );
     final empty = EmptyState(
-      icon: CupertinoIcons.person_2,
+      icon: TekIcons.person2,
       title: l.feedEmpty,
       text: l.feedEmptyBody,
-      action: SmallButton(label: l.friendsAddTitle, icon: CupertinoIcons.person_add, primary: true, onPressed: _add),
+      action: SmallButton(label: l.friendsAddTitle, icon: TekIcons.personAdd, primary: true, onPressed: _add),
     );
 
-    return Scaffold(
-      appBar: AppBar(leading: const TekBack(), title: Text(l.friendsTitle), actions: [
-        Padding(
-          padding: const EdgeInsets.only(right: 12),
-          child: RoundButton(
-              key: const ValueKey('friends-add'),
-              icon: CupertinoIcons.person_add,
-              label: l.friendsAddTitle,
-              onPressed: _add),
-        ),
-      ]),
+    return LookPage(
+      leading: const TekBack(),
+      title: l.friendsTitle,
+      action: RoundButton(
+          key: const ValueKey('friends-add'), icon: TekIcons.personAdd, label: l.friendsAddTitle, onPressed: _add),
       body: RefreshIndicator(
         onRefresh: _refresh,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 32),
           children: [
             TekSegments<bool>(
               items: {false: l.friendsTabWorkouts, true: l.friendsTabRanking},
@@ -113,7 +109,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
             ],
             const SizedBox(height: 16),
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Icon(CupertinoIcons.lock, size: 15, color: context.c.text2),
+              TekIcon(TekIcons.lock, size: 15, color: context.c.text2),
               const SizedBox(width: 8),
               Expanded(child: Text(l.friendsPrivacy, style: context.t.bodySmall)),
             ]),
@@ -184,7 +180,7 @@ class _Ranking extends StatelessWidget {
               child: Row(children: [
                 SizedBox(width: 24, child: Text('${i + 1}', style: e.userId == me ? t.titleMedium : t.bodyMedium)),
                 const SizedBox(width: 6),
-                InitialsAvatar(name: e.displayName),
+                PersonAvatar(userId: e.userId, name: e.displayName),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -259,15 +255,15 @@ class _PostCardState extends ConsumerState<PostCard> {
     final volume = NumberFormat.decimalPattern(lang).format(kgToUnit(p.volumeKg, unit).round());
     // The three reactions fixed by FR-049: what people send, not interface icons.
     final reactions = {
-      kReactions[0]: (CupertinoIcons.bolt_fill, l.friendsReactStrong),
-      kReactions[1]: (CupertinoIcons.flame_fill, l.friendsReactFire),
-      kReactions[2]: (CupertinoIcons.hand_thumbsup_fill, l.friendsReactClap),
+      kReactions[0]: (TekIcons.boltFill, l.friendsReactStrong),
+      kReactions[1]: (TekIcons.flameFill, l.friendsReactFire),
+      kReactions[2]: (TekIcons.handThumbsupFill, l.friendsReactClap),
     };
     return Panel(
       key: ValueKey('post-${p.workoutLogId}'),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          InitialsAvatar(name: p.displayName),
+          PersonAvatar(userId: p.userId, name: p.displayName),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -373,7 +369,7 @@ class _AddFriendSheetState extends ConsumerState<AddFriendSheet> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         ElevatedButton.icon(
           key: const ValueKey('share-link'),
-          icon: const Icon(CupertinoIcons.link, size: 20),
+          icon: const TekIcon(TekIcons.link, size: 20),
           label: Text(l.friendsShareInvite),
           onPressed: me == null
               ? null

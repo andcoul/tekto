@@ -53,7 +53,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "63529464a54a8cc7"
     }
   },
   {
@@ -105,7 +106,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "03e44cafc3876a4a"
     }
   },
   {
@@ -163,7 +165,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "6bf5758c2f782cab"
     }
   },
   {
@@ -218,7 +221,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "e3a9dfa202f86b0b"
     }
   },
   {
@@ -270,10 +274,11 @@
     "form_check_lift_key": "bench_press",
     "video_review": {
       "source": "generated",
-      "status": "needs_fix",
+      "status": "passed",
       "reviewed_by": "product owner",
-      "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "reviewed_on": "2026-12-28",
+      "attempts": 2,
+      "clip_sha": "0c02e1a9d2ad4405"
     }
   },
   {
@@ -326,7 +331,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "548c73c2aa20bb77"
     }
   },
   {
@@ -382,7 +388,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "89ec5666c9a94bbe"
     }
   },
   {
@@ -433,7 +440,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "7302e1da0b655d55"
     }
   },
   {
@@ -486,10 +494,11 @@
     "form_check_lift_key": "row",
     "video_review": {
       "source": "generated",
-      "status": "needs_fix",
+      "status": "passed",
       "reviewed_by": "product owner",
-      "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "reviewed_on": "2026-12-28",
+      "attempts": 1,
+      "clip_sha": "4651f3777c37141a"
     }
   },
   {
@@ -540,7 +549,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "5cb4031ba3e2069a"
     }
   },
   {
@@ -592,10 +602,11 @@
     "form_check_lift_key": "hip_thrust",
     "video_review": {
       "source": "generated",
-      "status": "needs_fix",
+      "status": "passed",
       "reviewed_by": "product owner",
-      "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "reviewed_on": "2026-12-28",
+      "attempts": 1,
+      "clip_sha": "01030150bda4a5d8"
     }
   },
   {
@@ -652,7 +663,8 @@
       "status": "needs_fix",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "c1e0f81126c58a59"
     }
   },
   {
@@ -706,7 +718,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "e46e7ef3a09cf9c7"
     }
   },
   {
@@ -762,7 +775,8 @@
       "status": "needs_fix",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "4802c69f17ce8551"
     }
   },
   {
@@ -818,7 +832,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "4963ba2d4ac0ce4c"
     }
   },
   {
@@ -871,7 +886,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "d4cf04d428344604"
     }
   },
   {
@@ -922,7 +938,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "2cc0880b9932e780"
     }
   },
   {
@@ -974,7 +991,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "ba3b923e12b321c0"
     }
   },
   {
@@ -1020,10 +1038,11 @@
     "form_check_lift_key": null,
     "video_review": {
       "source": "generated",
-      "status": "needs_fix",
+      "status": "passed",
       "reviewed_by": "product owner",
-      "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "reviewed_on": "2026-12-28",
+      "attempts": 1,
+      "clip_sha": "dbdf07d76e33594b"
     }
   },
   {
@@ -1076,7 +1095,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "0fa33a02ef7f717d"
     }
   },
   {
@@ -1130,7 +1150,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "dee7f29fcbfd77b3"
     }
   },
   {
@@ -1182,10 +1203,11 @@
     "form_check_lift_key": null,
     "video_review": {
       "source": "generated",
-      "status": "needs_fix",
+      "status": "passed",
       "reviewed_by": "product owner",
-      "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "reviewed_on": "2026-12-29",
+      "attempts": 2,
+      "clip_sha": "49897fd36f033a6e"
     }
   },
   {
@@ -1240,7 +1262,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "51a0c414ddcb55a8"
     }
   },
   {
@@ -1293,7 +1316,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "a2ade6677cb56780"
     }
   },
   {
@@ -1327,7 +1351,7 @@
     ],
     "video_front_url": "https://customer-tekto.cloudflarestream.com/calf-raise-front/manifest/video.m3u8",
     "video_side_url": null,
-    "video_duration_sec": 5,
+    "video_duration_sec": 7,
     "captions_en_url": "captions/calf-raise_en.vtt",
     "captions_fr_url": "captions/calf-raise_fr.vtt",
     "contraindications": [
@@ -1339,10 +1363,11 @@
     "form_check_lift_key": null,
     "video_review": {
       "source": "generated",
-      "status": "needs_fix",
+      "status": "passed",
       "reviewed_by": "product owner",
-      "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "reviewed_on": "2026-12-29",
+      "attempts": 2,
+      "clip_sha": "416de4945de409d9"
     }
   },
   {
@@ -1378,7 +1403,7 @@
     ],
     "video_front_url": "https://customer-tekto.cloudflarestream.com/lying-leg-curl-front/manifest/video.m3u8",
     "video_side_url": null,
-    "video_duration_sec": 5,
+    "video_duration_sec": 6,
     "captions_en_url": "captions/lying-leg-curl_en.vtt",
     "captions_fr_url": "captions/lying-leg-curl_fr.vtt",
     "contraindications": [
@@ -1390,10 +1415,11 @@
     "form_check_lift_key": null,
     "video_review": {
       "source": "generated",
-      "status": "needs_fix",
+      "status": "passed",
       "reviewed_by": "product owner",
-      "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "reviewed_on": "2026-12-29",
+      "attempts": 2,
+      "clip_sha": "bdd88270e38a5ff6"
     }
   },
   {
@@ -1430,7 +1456,7 @@
     ],
     "video_front_url": "https://customer-tekto.cloudflarestream.com/bodyweight-squat-front/manifest/video.m3u8",
     "video_side_url": null,
-    "video_duration_sec": 5,
+    "video_duration_sec": 6,
     "captions_en_url": "captions/bodyweight-squat_en.vtt",
     "captions_fr_url": "captions/bodyweight-squat_fr.vtt",
     "contraindications": [
@@ -1442,10 +1468,11 @@
     "form_check_lift_key": null,
     "video_review": {
       "source": "generated",
-      "status": "needs_fix",
+      "status": "passed",
       "reviewed_by": "product owner",
-      "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "reviewed_on": "2026-12-28",
+      "attempts": 1,
+      "clip_sha": "404c58e6084efcf7"
     }
   },
   {
@@ -1481,7 +1508,7 @@
     ],
     "video_front_url": "https://customer-tekto.cloudflarestream.com/cable-fly-front/manifest/video.m3u8",
     "video_side_url": null,
-    "video_duration_sec": 5,
+    "video_duration_sec": 7,
     "captions_en_url": "captions/cable-fly_en.vtt",
     "captions_fr_url": "captions/cable-fly_fr.vtt",
     "contraindications": [
@@ -1493,10 +1520,11 @@
     "form_check_lift_key": null,
     "video_review": {
       "source": "generated",
-      "status": "needs_fix",
+      "status": "passed",
       "reviewed_by": "product owner",
-      "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "reviewed_on": "2026-12-29",
+      "attempts": 2,
+      "clip_sha": "244e962355a0434d"
     }
   },
   {
@@ -1534,7 +1562,7 @@
     ],
     "video_front_url": "https://customer-tekto.cloudflarestream.com/chest-dip-front/manifest/video.m3u8",
     "video_side_url": null,
-    "video_duration_sec": 5,
+    "video_duration_sec": 7,
     "captions_en_url": "captions/chest-dip_en.vtt",
     "captions_fr_url": "captions/chest-dip_fr.vtt",
     "contraindications": [
@@ -1547,10 +1575,11 @@
     "form_check_lift_key": null,
     "video_review": {
       "source": "generated",
-      "status": "needs_fix",
+      "status": "passed",
       "reviewed_by": "product owner",
-      "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "reviewed_on": "2026-12-29",
+      "attempts": 2,
+      "clip_sha": "8822827c4c9e661a"
     }
   },
   {
@@ -1588,7 +1617,7 @@
     ],
     "video_front_url": "https://customer-tekto.cloudflarestream.com/incline-push-up-front/manifest/video.m3u8",
     "video_side_url": null,
-    "video_duration_sec": 5,
+    "video_duration_sec": 8,
     "captions_en_url": "captions/incline-push-up_en.vtt",
     "captions_fr_url": "captions/incline-push-up_fr.vtt",
     "contraindications": [
@@ -1601,10 +1630,11 @@
     "form_check_lift_key": null,
     "video_review": {
       "source": "generated",
-      "status": "needs_fix",
+      "status": "passed",
       "reviewed_by": "product owner",
-      "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "reviewed_on": "2026-12-29",
+      "attempts": 2,
+      "clip_sha": "fd19e201072cf137"
     }
   },
   {
@@ -1654,10 +1684,11 @@
     "form_check_lift_key": null,
     "video_review": {
       "source": "generated",
-      "status": "needs_fix",
+      "status": "passed",
       "reviewed_by": "product owner",
-      "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "reviewed_on": "2026-12-29",
+      "attempts": 2,
+      "clip_sha": "80ddb9312454008d"
     }
   },
   {
@@ -1709,7 +1740,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "5bab87e000702f8c"
     }
   },
   {
@@ -1759,7 +1791,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "994a7d85ab9878bd"
     }
   },
   {
@@ -1806,7 +1839,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "e5cb677d10265db2"
     }
   },
   {
@@ -1844,7 +1878,7 @@
     ],
     "video_front_url": "https://customer-tekto.cloudflarestream.com/kettlebell-swing-front/manifest/video.m3u8",
     "video_side_url": null,
-    "video_duration_sec": 5,
+    "video_duration_sec": 7,
     "captions_en_url": "captions/kettlebell-swing_en.vtt",
     "captions_fr_url": "captions/kettlebell-swing_fr.vtt",
     "contraindications": [
@@ -1856,10 +1890,11 @@
     "form_check_lift_key": null,
     "video_review": {
       "source": "generated",
-      "status": "needs_fix",
+      "status": "passed",
       "reviewed_by": "product owner",
-      "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "reviewed_on": "2026-12-29",
+      "attempts": 2,
+      "clip_sha": "5a5de3675a57a4e5"
     }
   },
   {
@@ -1912,7 +1947,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "85828378104f9c05"
     }
   },
   {
@@ -1964,7 +2000,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "2fa83c868d241143"
     }
   },
   {
@@ -2014,7 +2051,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "36ca99a5090ae904"
     }
   },
   {
@@ -2050,7 +2088,7 @@
     ],
     "video_front_url": "https://customer-tekto.cloudflarestream.com/reverse-crunch-front/manifest/video.m3u8",
     "video_side_url": null,
-    "video_duration_sec": 5,
+    "video_duration_sec": 6,
     "captions_en_url": "captions/reverse-crunch_en.vtt",
     "captions_fr_url": "captions/reverse-crunch_fr.vtt",
     "contraindications": [
@@ -2062,10 +2100,11 @@
     "form_check_lift_key": null,
     "video_review": {
       "source": "generated",
-      "status": "needs_fix",
+      "status": "passed",
       "reviewed_by": "product owner",
-      "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "reviewed_on": "2026-12-29",
+      "attempts": 2,
+      "clip_sha": "bcc00025498f7def"
     }
   },
   {
@@ -2116,7 +2155,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "620fb3f8e1efa084"
     }
   },
   {
@@ -2167,7 +2207,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "b2954184e47299ae"
     }
   },
   {
@@ -2216,7 +2257,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "46a4f088dbdb39a4"
     }
   },
   {
@@ -2268,7 +2310,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "5815b64749165dac"
     }
   },
   {
@@ -2318,7 +2361,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "2bd95db12233ce54"
     }
   },
   {
@@ -2369,10 +2413,11 @@
     "form_check_lift_key": null,
     "video_review": {
       "source": "generated",
-      "status": "needs_fix",
+      "status": "passed",
       "reviewed_by": "product owner",
-      "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "reviewed_on": "2026-12-29",
+      "attempts": 2,
+      "clip_sha": "922474bf74031f1e"
     }
   },
   {
@@ -2422,10 +2467,11 @@
     "form_check_lift_key": null,
     "video_review": {
       "source": "generated",
-      "status": "needs_fix",
+      "status": "passed",
       "reviewed_by": "product owner",
-      "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "reviewed_on": "2026-12-29",
+      "attempts": 2,
+      "clip_sha": "b16a5ddc4133b65d"
     }
   },
   {
@@ -2478,7 +2524,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "614d2f6fad302a84"
     }
   },
   {
@@ -2529,10 +2576,11 @@
     "form_check_lift_key": null,
     "video_review": {
       "source": "generated",
-      "status": "needs_fix",
+      "status": "passed",
       "reviewed_by": "product owner",
-      "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "reviewed_on": "2026-12-29",
+      "attempts": 2,
+      "clip_sha": "5a2c817013957a7f"
     }
   },
   {
@@ -2570,7 +2618,7 @@
     ],
     "video_front_url": "https://customer-tekto.cloudflarestream.com/push-press-front/manifest/video.m3u8",
     "video_side_url": null,
-    "video_duration_sec": 5,
+    "video_duration_sec": 7,
     "captions_en_url": "captions/push-press_en.vtt",
     "captions_fr_url": "captions/push-press_fr.vtt",
     "contraindications": [
@@ -2583,10 +2631,11 @@
     "form_check_lift_key": null,
     "video_review": {
       "source": "generated",
-      "status": "needs_fix",
+      "status": "passed",
       "reviewed_by": "product owner",
-      "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "reviewed_on": "2026-12-29",
+      "attempts": 2,
+      "clip_sha": "ed7e4afd187cbba6"
     }
   },
   {
@@ -2638,7 +2687,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "bfcdbad16f3e6f76"
     }
   },
   {
@@ -2689,7 +2739,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "39b2c8264707c9ca"
     }
   },
   {
@@ -2738,10 +2789,11 @@
     "form_check_lift_key": null,
     "video_review": {
       "source": "generated",
-      "status": "needs_fix",
+      "status": "passed",
       "reviewed_by": "product owner",
-      "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "reviewed_on": "2026-12-29",
+      "attempts": 2,
+      "clip_sha": "d85c6f3deac736cb"
     }
   },
   {
@@ -2778,7 +2830,7 @@
     ],
     "video_front_url": "https://customer-tekto.cloudflarestream.com/straight-arm-pulldown-front/manifest/video.m3u8",
     "video_side_url": null,
-    "video_duration_sec": 5,
+    "video_duration_sec": 6,
     "captions_en_url": "captions/straight-arm-pulldown_en.vtt",
     "captions_fr_url": "captions/straight-arm-pulldown_fr.vtt",
     "contraindications": [
@@ -2790,10 +2842,11 @@
     "form_check_lift_key": null,
     "video_review": {
       "source": "generated",
-      "status": "needs_fix",
+      "status": "passed",
       "reviewed_by": "product owner",
-      "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "reviewed_on": "2026-12-29",
+      "attempts": 2,
+      "clip_sha": "fd2e367c6f731519"
     }
   },
   {
@@ -2829,7 +2882,7 @@
     ],
     "video_front_url": "https://customer-tekto.cloudflarestream.com/cable-curl-front/manifest/video.m3u8",
     "video_side_url": null,
-    "video_duration_sec": 5,
+    "video_duration_sec": 7,
     "captions_en_url": "captions/cable-curl_en.vtt",
     "captions_fr_url": "captions/cable-curl_fr.vtt",
     "contraindications": [
@@ -2842,10 +2895,11 @@
     "form_check_lift_key": null,
     "video_review": {
       "source": "generated",
-      "status": "needs_fix",
+      "status": "passed",
       "reviewed_by": "product owner",
-      "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "reviewed_on": "2026-12-29",
+      "attempts": 2,
+      "clip_sha": "f00169a7a2366271"
     }
   },
   {
@@ -2893,10 +2947,11 @@
     "form_check_lift_key": null,
     "video_review": {
       "source": "generated",
-      "status": "needs_fix",
+      "status": "passed",
       "reviewed_by": "product owner",
-      "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "reviewed_on": "2026-12-29",
+      "attempts": 2,
+      "clip_sha": "53480e76a3c26f2b"
     }
   },
   {
@@ -2948,7 +3003,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "52d740205ca93eee"
     }
   },
   {
@@ -2986,7 +3042,7 @@
     ],
     "video_front_url": "https://customer-tekto.cloudflarestream.com/dumbbell-step-up-front/manifest/video.m3u8",
     "video_side_url": null,
-    "video_duration_sec": 7,
+    "video_duration_sec": 8,
     "captions_en_url": "captions/dumbbell-step-up_en.vtt",
     "captions_fr_url": "captions/dumbbell-step-up_fr.vtt",
     "contraindications": [
@@ -2998,10 +3054,11 @@
     "form_check_lift_key": null,
     "video_review": {
       "source": "generated",
-      "status": "needs_fix",
+      "status": "passed",
       "reviewed_by": "product owner",
-      "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "reviewed_on": "2026-12-29",
+      "attempts": 2,
+      "clip_sha": "c29348f5c25dba23"
     }
   },
   {
@@ -3055,7 +3112,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "57c35a1b123731dc"
     }
   },
   {
@@ -3091,7 +3149,7 @@
     ],
     "video_front_url": "https://customer-tekto.cloudflarestream.com/pec-deck-front/manifest/video.m3u8",
     "video_side_url": null,
-    "video_duration_sec": 7,
+    "video_duration_sec": 6,
     "captions_en_url": "captions/pec-deck_en.vtt",
     "captions_fr_url": "captions/pec-deck_fr.vtt",
     "contraindications": [
@@ -3103,10 +3161,11 @@
     "form_check_lift_key": null,
     "video_review": {
       "source": "generated",
-      "status": "needs_fix",
+      "status": "passed",
       "reviewed_by": "product owner",
-      "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "reviewed_on": "2026-12-29",
+      "attempts": 2,
+      "clip_sha": "f24f699e59399b67"
     }
   },
   {
@@ -3143,7 +3202,7 @@
     ],
     "video_front_url": "https://customer-tekto.cloudflarestream.com/bodyweight-lunge-front/manifest/video.m3u8",
     "video_side_url": null,
-    "video_duration_sec": 5,
+    "video_duration_sec": 8,
     "captions_en_url": "captions/bodyweight-lunge_en.vtt",
     "captions_fr_url": "captions/bodyweight-lunge_fr.vtt",
     "contraindications": [
@@ -3155,10 +3214,11 @@
     "form_check_lift_key": null,
     "video_review": {
       "source": "generated",
-      "status": "needs_fix",
+      "status": "passed",
       "reviewed_by": "product owner",
-      "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "reviewed_on": "2026-12-29",
+      "attempts": 2,
+      "clip_sha": "55b7d989ab526c9b"
     }
   },
   {
@@ -3211,7 +3271,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "0d18eee832b0c219"
     }
   },
   {
@@ -3248,7 +3309,7 @@
     ],
     "video_front_url": "https://customer-tekto.cloudflarestream.com/band-pull-apart-front/manifest/video.m3u8",
     "video_side_url": null,
-    "video_duration_sec": 5,
+    "video_duration_sec": 8,
     "captions_en_url": "captions/band-pull-apart_en.vtt",
     "captions_fr_url": "captions/band-pull-apart_fr.vtt",
     "contraindications": [
@@ -3260,10 +3321,11 @@
     "form_check_lift_key": null,
     "video_review": {
       "source": "generated",
-      "status": "needs_fix",
+      "status": "passed",
       "reviewed_by": "product owner",
-      "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "reviewed_on": "2026-12-29",
+      "attempts": 2,
+      "clip_sha": "b9c7032b61c3399a"
     }
   },
   {
@@ -3297,7 +3359,7 @@
     ],
     "video_front_url": "https://customer-tekto.cloudflarestream.com/cable-crunch-front/manifest/video.m3u8",
     "video_side_url": null,
-    "video_duration_sec": 7,
+    "video_duration_sec": 6,
     "captions_en_url": "captions/cable-crunch_en.vtt",
     "captions_fr_url": "captions/cable-crunch_fr.vtt",
     "contraindications": [
@@ -3309,10 +3371,11 @@
     "form_check_lift_key": null,
     "video_review": {
       "source": "generated",
-      "status": "needs_fix",
+      "status": "passed",
       "reviewed_by": "product owner",
-      "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "reviewed_on": "2026-12-29",
+      "attempts": 2,
+      "clip_sha": "b79b99f9402e4b55"
     }
   },
   {
@@ -3364,7 +3427,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "91cda00181b311f0"
     }
   },
   {
@@ -3418,7 +3482,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "a91d920eaa3cec40"
     }
   },
   {
@@ -3468,10 +3533,11 @@
     "form_check_lift_key": null,
     "video_review": {
       "source": "generated",
-      "status": "needs_fix",
+      "status": "passed",
       "reviewed_by": "product owner",
-      "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "reviewed_on": "2026-12-29",
+      "attempts": 2,
+      "clip_sha": "b64982de6c0fa2b7"
     }
   },
   {
@@ -3506,7 +3572,7 @@
     ],
     "video_front_url": "https://customer-tekto.cloudflarestream.com/skull-crusher-front/manifest/video.m3u8",
     "video_side_url": null,
-    "video_duration_sec": 5,
+    "video_duration_sec": 4,
     "captions_en_url": "captions/skull-crusher_en.vtt",
     "captions_fr_url": "captions/skull-crusher_fr.vtt",
     "contraindications": [
@@ -3518,10 +3584,11 @@
     "form_check_lift_key": null,
     "video_review": {
       "source": "generated",
-      "status": "needs_fix",
+      "status": "passed",
       "reviewed_by": "product owner",
-      "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "reviewed_on": "2026-12-29",
+      "attempts": 2,
+      "clip_sha": "68e3ff4f1e9cae43"
     }
   },
   {
@@ -3555,7 +3622,7 @@
     ],
     "video_front_url": "https://customer-tekto.cloudflarestream.com/leg-extension-front/manifest/video.m3u8",
     "video_side_url": null,
-    "video_duration_sec": 7,
+    "video_duration_sec": 4,
     "captions_en_url": "captions/leg-extension_en.vtt",
     "captions_fr_url": "captions/leg-extension_fr.vtt",
     "contraindications": [
@@ -3567,10 +3634,11 @@
     "form_check_lift_key": null,
     "video_review": {
       "source": "generated",
-      "status": "needs_fix",
+      "status": "passed",
       "reviewed_by": "product owner",
-      "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "reviewed_on": "2026-12-29",
+      "attempts": 2,
+      "clip_sha": "78bfab4eab5a1b62"
     }
   },
   {
@@ -3624,7 +3692,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "9fc059107a456b14"
     }
   },
   {
@@ -3676,7 +3745,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "fcbaaefcf0b19768"
     }
   },
   {
@@ -3730,7 +3800,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "4713411b059499ca"
     }
   },
   {
@@ -3783,7 +3854,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "f50028400ff727ac"
     }
   },
   {
@@ -3820,7 +3892,7 @@
     ],
     "video_front_url": "https://customer-tekto.cloudflarestream.com/arnold-press-front/manifest/video.m3u8",
     "video_side_url": null,
-    "video_duration_sec": 7,
+    "video_duration_sec": 8,
     "captions_en_url": "captions/arnold-press_en.vtt",
     "captions_fr_url": "captions/arnold-press_fr.vtt",
     "contraindications": [
@@ -3832,10 +3904,11 @@
     "form_check_lift_key": null,
     "video_review": {
       "source": "generated",
-      "status": "needs_fix",
+      "status": "passed",
       "reviewed_by": "product owner",
-      "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "reviewed_on": "2026-12-29",
+      "attempts": 2,
+      "clip_sha": "96492dc8c2164796"
     }
   },
   {
@@ -3886,7 +3959,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "fdaede4753d71163"
     }
   },
   {
@@ -3938,7 +4012,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "f6fe2c5b941c84e7"
     }
   },
   {
@@ -3991,7 +4066,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "3c3ca52ea35246c3"
     }
   },
   {
@@ -4029,7 +4105,7 @@
     ],
     "video_front_url": "https://customer-tekto.cloudflarestream.com/bench-dip-front/manifest/video.m3u8",
     "video_side_url": null,
-    "video_duration_sec": 7,
+    "video_duration_sec": 6,
     "captions_en_url": "captions/bench-dip_en.vtt",
     "captions_fr_url": "captions/bench-dip_fr.vtt",
     "contraindications": [
@@ -4042,10 +4118,11 @@
     "form_check_lift_key": null,
     "video_review": {
       "source": "generated",
-      "status": "needs_fix",
+      "status": "passed",
       "reviewed_by": "product owner",
-      "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "reviewed_on": "2026-12-29",
+      "attempts": 2,
+      "clip_sha": "083e24017a6a8289"
     }
   },
   {
@@ -4094,7 +4171,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "f56d85e2e2e99899"
     }
   },
   {
@@ -4131,7 +4209,7 @@
     ],
     "video_front_url": "https://customer-tekto.cloudflarestream.com/cable-pull-through-front/manifest/video.m3u8",
     "video_side_url": null,
-    "video_duration_sec": 7,
+    "video_duration_sec": 6,
     "captions_en_url": "captions/cable-pull-through_en.vtt",
     "captions_fr_url": "captions/cable-pull-through_fr.vtt",
     "contraindications": [
@@ -4143,10 +4221,11 @@
     "form_check_lift_key": null,
     "video_review": {
       "source": "generated",
-      "status": "needs_fix",
+      "status": "passed",
       "reviewed_by": "product owner",
-      "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "reviewed_on": "2026-12-29",
+      "attempts": 2,
+      "clip_sha": "bf7fc1ece93fdbcb"
     }
   },
   {
@@ -4199,7 +4278,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "ad254abcee3ad73a"
     }
   },
   {
@@ -4235,7 +4315,7 @@
     ],
     "video_front_url": "https://customer-tekto.cloudflarestream.com/concentration-curl-front/manifest/video.m3u8",
     "video_side_url": null,
-    "video_duration_sec": 7,
+    "video_duration_sec": 8,
     "captions_en_url": "captions/concentration-curl_en.vtt",
     "captions_fr_url": "captions/concentration-curl_fr.vtt",
     "contraindications": [
@@ -4247,10 +4327,11 @@
     "form_check_lift_key": null,
     "video_review": {
       "source": "generated",
-      "status": "needs_fix",
+      "status": "passed",
       "reviewed_by": "product owner",
-      "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "reviewed_on": "2026-12-29",
+      "attempts": 2,
+      "clip_sha": "64238fe0c7096b0f"
     }
   },
   {
@@ -4286,7 +4367,7 @@
     ],
     "video_front_url": "https://customer-tekto.cloudflarestream.com/hack-squat-front/manifest/video.m3u8",
     "video_side_url": null,
-    "video_duration_sec": 7,
+    "video_duration_sec": 8,
     "captions_en_url": "captions/hack-squat_en.vtt",
     "captions_fr_url": "captions/hack-squat_fr.vtt",
     "contraindications": [
@@ -4298,10 +4379,11 @@
     "form_check_lift_key": null,
     "video_review": {
       "source": "generated",
-      "status": "needs_fix",
+      "status": "passed",
       "reviewed_by": "product owner",
-      "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "reviewed_on": "2026-12-29",
+      "attempts": 2,
+      "clip_sha": "5c36fb8b4bd163f5"
     }
   },
   {
@@ -4352,7 +4434,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "b80d57326ad2d664"
     }
   },
   {
@@ -4404,7 +4487,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "748142c49eca3b3f"
     }
   },
   {
@@ -4457,7 +4541,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "2a82c34c01443712"
     }
   },
   {
@@ -4511,7 +4596,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "781111a871c10d57"
     }
   },
   {
@@ -4565,7 +4651,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "afdb7434d844a075"
     }
   },
   {
@@ -4603,7 +4690,7 @@
     ],
     "video_front_url": "https://customer-tekto.cloudflarestream.com/dumbbell-pullover-front/manifest/video.m3u8",
     "video_side_url": null,
-    "video_duration_sec": 6,
+    "video_duration_sec": 5,
     "captions_en_url": "captions/dumbbell-pullover_en.vtt",
     "captions_fr_url": "captions/dumbbell-pullover_fr.vtt",
     "contraindications": [
@@ -4615,10 +4702,11 @@
     "form_check_lift_key": null,
     "video_review": {
       "source": "generated",
-      "status": "needs_fix",
+      "status": "passed",
       "reviewed_by": "product owner",
-      "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "reviewed_on": "2026-12-29",
+      "attempts": 2,
+      "clip_sha": "d807eedaff73e151"
     }
   },
   {
@@ -4670,7 +4758,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "5bac1d7269f1241d"
     }
   },
   {
@@ -4723,7 +4812,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "4a3e5b1d3460c9bb"
     }
   },
   {
@@ -4761,7 +4851,7 @@
     ],
     "video_front_url": "https://customer-tekto.cloudflarestream.com/deficit-deadlift-front/manifest/video.m3u8",
     "video_side_url": null,
-    "video_duration_sec": 7,
+    "video_duration_sec": 8,
     "captions_en_url": "captions/deficit-deadlift_en.vtt",
     "captions_fr_url": "captions/deficit-deadlift_fr.vtt",
     "contraindications": [
@@ -4773,10 +4863,11 @@
     "form_check_lift_key": null,
     "video_review": {
       "source": "generated",
-      "status": "needs_fix",
+      "status": "passed",
       "reviewed_by": "product owner",
-      "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "reviewed_on": "2026-12-29",
+      "attempts": 2,
+      "clip_sha": "3643a2c9a212c5c1"
     }
   },
   {
@@ -4828,7 +4919,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "ff780936cfb9446d"
     }
   },
   {
@@ -4880,7 +4972,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "3e9bbb2082519cdb"
     }
   },
   {
@@ -4915,7 +5008,7 @@
     ],
     "video_front_url": "https://customer-tekto.cloudflarestream.com/spider-curl-front/manifest/video.m3u8",
     "video_side_url": null,
-    "video_duration_sec": 6,
+    "video_duration_sec": 7,
     "captions_en_url": "captions/spider-curl_en.vtt",
     "captions_fr_url": "captions/spider-curl_fr.vtt",
     "contraindications": [
@@ -4927,10 +5020,11 @@
     "form_check_lift_key": null,
     "video_review": {
       "source": "generated",
-      "status": "needs_fix",
+      "status": "passed",
       "reviewed_by": "product owner",
-      "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "reviewed_on": "2026-12-29",
+      "attempts": 2,
+      "clip_sha": "ce7cc02bcf1f6ecc"
     }
   },
   {
@@ -4977,10 +5071,11 @@
     "form_check_lift_key": null,
     "video_review": {
       "source": "generated",
-      "status": "needs_fix",
+      "status": "passed",
       "reviewed_by": "product owner",
-      "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "reviewed_on": "2026-12-29",
+      "attempts": 2,
+      "clip_sha": "daa2d2d5983a941d"
     }
   },
   {
@@ -5017,7 +5112,7 @@
     ],
     "video_front_url": "https://customer-tekto.cloudflarestream.com/curtsy-lunge-front/manifest/video.m3u8",
     "video_side_url": null,
-    "video_duration_sec": 6,
+    "video_duration_sec": 5,
     "captions_en_url": "captions/curtsy-lunge_en.vtt",
     "captions_fr_url": "captions/curtsy-lunge_fr.vtt",
     "contraindications": [
@@ -5030,10 +5125,11 @@
     "form_check_lift_key": null,
     "video_review": {
       "source": "generated",
-      "status": "needs_fix",
+      "status": "passed",
       "reviewed_by": "product owner",
-      "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "reviewed_on": "2026-12-29",
+      "attempts": 2,
+      "clip_sha": "6a040a02c2249894"
     }
   },
   {
@@ -5085,7 +5181,8 @@
       "status": "needs_fix",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "6a9857cd358d5209"
     }
   },
   {
@@ -5122,7 +5219,7 @@
     ],
     "video_front_url": "https://customer-tekto.cloudflarestream.com/single-leg-rdl-front/manifest/video.m3u8",
     "video_side_url": null,
-    "video_duration_sec": 5,
+    "video_duration_sec": 7,
     "captions_en_url": "captions/single-leg-rdl_en.vtt",
     "captions_fr_url": "captions/single-leg-rdl_fr.vtt",
     "contraindications": [
@@ -5134,10 +5231,11 @@
     "form_check_lift_key": null,
     "video_review": {
       "source": "generated",
-      "status": "needs_fix",
+      "status": "passed",
       "reviewed_by": "product owner",
-      "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "reviewed_on": "2026-12-29",
+      "attempts": 2,
+      "clip_sha": "03e368e8acfcfc3b"
     }
   },
   {
@@ -5173,7 +5271,7 @@
     ],
     "video_front_url": "https://customer-tekto.cloudflarestream.com/sit-up-front/manifest/video.m3u8",
     "video_side_url": null,
-    "video_duration_sec": 6,
+    "video_duration_sec": 5,
     "captions_en_url": "captions/sit-up_en.vtt",
     "captions_fr_url": "captions/sit-up_fr.vtt",
     "contraindications": [
@@ -5185,10 +5283,11 @@
     "form_check_lift_key": null,
     "video_review": {
       "source": "generated",
-      "status": "needs_fix",
+      "status": "passed",
       "reviewed_by": "product owner",
-      "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "reviewed_on": "2026-12-29",
+      "attempts": 2,
+      "clip_sha": "1f3d276ad56dc29f"
     }
   },
   {
@@ -5241,7 +5340,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "b4117babdd3781a1"
     }
   },
   {
@@ -5295,7 +5395,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "fd76310942425dc6"
     }
   },
   {
@@ -5347,7 +5448,8 @@
       "status": "needs_fix",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "c2a22c11379e088b"
     }
   },
   {
@@ -5401,7 +5503,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "319e3ee0c2210f74"
     }
   },
   {
@@ -5439,7 +5542,7 @@
     ],
     "video_front_url": "https://customer-tekto.cloudflarestream.com/smith-machine-bench-press-front/manifest/video.m3u8",
     "video_side_url": null,
-    "video_duration_sec": 6,
+    "video_duration_sec": 8,
     "captions_en_url": "captions/smith-machine-bench-press_en.vtt",
     "captions_fr_url": "captions/smith-machine-bench-press_fr.vtt",
     "contraindications": [
@@ -5451,10 +5554,11 @@
     "form_check_lift_key": null,
     "video_review": {
       "source": "generated",
-      "status": "needs_fix",
+      "status": "passed",
       "reviewed_by": "product owner",
-      "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "reviewed_on": "2026-12-29",
+      "attempts": 2,
+      "clip_sha": "394c27ba880ee1c6"
     }
   },
   {
@@ -5506,7 +5610,8 @@
       "status": "needs_fix",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "6827fa5f6592e566"
     }
   },
   {
@@ -5558,7 +5663,8 @@
       "status": "passed",
       "reviewed_by": "product owner",
       "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "attempts": 1,
+      "clip_sha": "44000eeb66a35a25"
     }
   },
   {
@@ -5607,10 +5713,11 @@
     "form_check_lift_key": null,
     "video_review": {
       "source": "generated",
-      "status": "needs_fix",
+      "status": "passed",
       "reviewed_by": "product owner",
-      "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "reviewed_on": "2026-12-29",
+      "attempts": 2,
+      "clip_sha": "aaecb1cf71748cd6"
     }
   },
   {
@@ -5646,7 +5753,7 @@
     ],
     "video_front_url": "https://customer-tekto.cloudflarestream.com/russian-twist-front/manifest/video.m3u8",
     "video_side_url": null,
-    "video_duration_sec": 5,
+    "video_duration_sec": 8,
     "captions_en_url": "captions/russian-twist_en.vtt",
     "captions_fr_url": "captions/russian-twist_fr.vtt",
     "contraindications": [
@@ -5658,10 +5765,228 @@
     "form_check_lift_key": null,
     "video_review": {
       "source": "generated",
-      "status": "needs_fix",
+      "status": "passed",
       "reviewed_by": "product owner",
-      "reviewed_on": "2026-11-23",
-      "attempts": 1
+      "reviewed_on": "2026-12-29",
+      "attempts": 2,
+      "clip_sha": "fa02db63746d7c94"
+    }
+  },
+  {
+    "slug": "upright-row",
+    "name_en": "Upright Row",
+    "name_fr": "Tirage menton",
+    "equipment": [
+      "barbell"
+    ],
+    "muscle_primary": [
+      "shoulders"
+    ],
+    "muscle_secondary": [
+      "traps",
+      "biceps"
+    ],
+    "cues_en": [
+      "Stand tall, hands shoulder-width on the bar, bar at your thighs.",
+      "Lead with your elbows and pull the bar up close to your body.",
+      "Stop when your elbows reach shoulder height, then lower slowly."
+    ],
+    "cues_fr": [
+      "Debout bien droit, mains largeur d'épaules, barre devant les cuisses.",
+      "Tirez la barre près du corps en menant avec les coudes.",
+      "Arrêtez quand les coudes sont à hauteur d'épaules, puis descendez lentement."
+    ],
+    "common_mistakes_en": [
+      "Pulling the elbows above the shoulders",
+      "Gripping the bar too narrow"
+    ],
+    "common_mistakes_fr": [
+      "Monter les coudes au-dessus des épaules",
+      "Prise trop serrée"
+    ],
+    "video_front_url": "https://customer-tekto.cloudflarestream.com/upright-row-front/manifest/video.m3u8",
+    "video_side_url": null,
+    "video_duration_sec": 8,
+    "captions_en_url": "captions/upright-row_en.vtt",
+    "captions_fr_url": "captions/upright-row_fr.vtt",
+    "contraindications": [
+      "shoulder",
+      "wrist"
+    ],
+    "variation_easier_slug": "lateral-raise",
+    "variation_harder_slug": null,
+    "form_check_supported": false,
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-12-28",
+      "attempts": 1,
+      "clip_sha": "51b50747f55de701"
+    }
+  },
+  {
+    "slug": "smith-incline-press",
+    "name_en": "Smith Machine Incline Press",
+    "name_fr": "Développé incliné à la Smith",
+    "equipment": [
+      "smith_machine",
+      "bench"
+    ],
+    "muscle_primary": [
+      "upper_chest"
+    ],
+    "muscle_secondary": [
+      "triceps",
+      "front_deltoid"
+    ],
+    "cues_en": [
+      "Incline bench under the bar so it lands on your upper chest.",
+      "Unhook and lower the bar to the upper chest, elbows at about 45 degrees.",
+      "Press straight up and re-hook at the top."
+    ],
+    "cues_fr": [
+      "Banc incliné placé pour que la barre arrive en haut des pectoraux.",
+      "Décrochez et descendez la barre au haut de la poitrine, coudes à environ 45 degrés.",
+      "Poussez droit vers le haut et raccrochez."
+    ],
+    "common_mistakes_en": [
+      "Bench set so the bar lands on the neck",
+      "Lifting the hips off the bench"
+    ],
+    "common_mistakes_fr": [
+      "Banc mal placé, barre au niveau du cou",
+      "Décoller les fesses du banc"
+    ],
+    "video_front_url": "https://customer-tekto.cloudflarestream.com/smith-incline-press-front/manifest/video.m3u8",
+    "video_side_url": null,
+    "video_duration_sec": 6,
+    "captions_en_url": "captions/smith-incline-press_en.vtt",
+    "captions_fr_url": "captions/smith-incline-press_fr.vtt",
+    "contraindications": [
+      "shoulder"
+    ],
+    "variation_easier_slug": "incline-dumbbell-press",
+    "variation_harder_slug": "incline-bench-press",
+    "form_check_supported": false,
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-12-28",
+      "attempts": 1,
+      "clip_sha": "eec6381102309091"
+    }
+  },
+  {
+    "slug": "smith-close-grip-bench-press",
+    "name_en": "Smith Machine Close-Grip Bench Press",
+    "name_fr": "Développé couché prise serrée à la Smith",
+    "equipment": [
+      "smith_machine",
+      "bench"
+    ],
+    "muscle_primary": [
+      "triceps"
+    ],
+    "muscle_secondary": [
+      "chest",
+      "front_deltoid"
+    ],
+    "cues_en": [
+      "Hands shoulder-width on the bar, bench set for the lower chest.",
+      "Lower the bar with the elbows tucked close to the body.",
+      "Press up until the arms are straight."
+    ],
+    "cues_fr": [
+      "Mains écartées largeur d'épaules, banc réglé pour le bas des pectoraux.",
+      "Descendez la barre, coudes serrés le long du corps.",
+      "Poussez jusqu'aux bras tendus."
+    ],
+    "common_mistakes_en": [
+      "Hands too close together",
+      "Elbows flaring out"
+    ],
+    "common_mistakes_fr": [
+      "Mains trop rapprochées",
+      "Coudes qui s'écartent"
+    ],
+    "video_front_url": "https://customer-tekto.cloudflarestream.com/smith-close-grip-bench-press-front/manifest/video.m3u8",
+    "video_side_url": null,
+    "video_duration_sec": 6,
+    "captions_en_url": "captions/smith-close-grip-bench-press_en.vtt",
+    "captions_fr_url": "captions/smith-close-grip-bench-press_fr.vtt",
+    "contraindications": [
+      "elbow",
+      "wrist"
+    ],
+    "variation_easier_slug": "diamond-push-up",
+    "variation_harder_slug": "close-grip-bench-press",
+    "form_check_supported": false,
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-12-28",
+      "attempts": 1,
+      "clip_sha": "fa286fbbb71c86c8"
+    }
+  },
+  {
+    "slug": "smith-lunge",
+    "name_en": "Smith Machine Lunge",
+    "name_fr": "Fente à la Smith",
+    "equipment": [
+      "smith_machine"
+    ],
+    "muscle_primary": [
+      "quadriceps",
+      "glutes"
+    ],
+    "muscle_secondary": [
+      "hamstrings"
+    ],
+    "cues_en": [
+      "Bar across the upper back, feet hip-width under the bar.",
+      "Step one foot forward and lower until the back knee nearly touches the floor.",
+      "Push through the front foot to step back to the start."
+    ],
+    "cues_fr": [
+      "Barre sur le haut du dos, pieds largeur de hanches sous la barre.",
+      "Avancez un pied et descendez jusqu'à frôler le sol avec le genou arrière.",
+      "Poussez sur le pied avant pour revenir au départ."
+    ],
+    "common_mistakes_en": [
+      "Stepping too short",
+      "Leaning forward"
+    ],
+    "common_mistakes_fr": [
+      "Pas trop court",
+      "Se pencher en avant"
+    ],
+    "video_front_url": "https://customer-tekto.cloudflarestream.com/smith-lunge-front/manifest/video.m3u8",
+    "video_side_url": null,
+    "video_duration_sec": 6,
+    "captions_en_url": "captions/smith-lunge_en.vtt",
+    "captions_fr_url": "captions/smith-lunge_fr.vtt",
+    "contraindications": [
+      "knee",
+      "hip"
+    ],
+    "variation_easier_slug": "bodyweight-lunge",
+    "variation_harder_slug": "bulgarian-split-squat",
+    "form_check_supported": false,
+    "form_check_lift_key": null,
+    "video_review": {
+      "source": "generated",
+      "status": "passed",
+      "reviewed_by": "product owner",
+      "reviewed_on": "2026-12-28",
+      "attempts": 1,
+      "clip_sha": "66c1c3f17f317acf"
     }
   }
 ]

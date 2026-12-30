@@ -1,15 +1,19 @@
-# Videos to generate (updated 2026-11-23)
+# Videos to generate (updated 2026-12-28)
 
 Every clip that does not exist yet, with its latest prompt. **All are generated with AI** (no filming in this version, decision 2026-11-23). Clips that exist but need a redo after the human review are in [`videos-to-fix.md`](videos-to-fix.md). The batch files keep the history of each take.
 
 | Part | Clips | What |
 |---|---|---|
-| [1 · Redos](#1--redos-5) | 5 | Batch 4 clips that never passed |
-| [2 · New exercises](#2--new-exercises-51) | 51 | Batch 6: 7 easier first, then 44 harder in Veo |
-| [3 · Second angles](#3--second-angles-31) | 31 | Side or 45° view of the form-check lifts (needs T155 to show in the app) |
-| **Total** | **87** | |
+| [1 · Redos](#1--redos-4) | 4 | Batch 4 clips that never passed |
+| [2 · New exercises](#2--new-exercises-48) | 48 | Batch 6: 5 easier first, then 43 harder |
+| [3 · Second angles](#3--second-angles-7-left-of-10) | 7 | Side or 45° view of the form-check exercises; 3 of 10 passed (needs T155 to show in the app) |
+| **Total** | **59** | |
 
-The library has 108 exercises; parts 1 and 2 add 56, which makes **164** (FR-013 asks for at least 150).
+**Reviewed on 2026-12-28: no take is waiting.** Passed: Smith incline press, Smith close-grip bench press, upright row (in the library) and the Smith lunge (in the library as `smith-lunge` since 2026-12-29), plus three side views. The other takes need a redo: the reason is under each clip below. Rejected takes are in `models test videos/first-takes/review-2026-12-28/`.
+
+**On every cable clip:** the weight stack must rise when the athlete pulls and go down when they return, and the cable stays tight (asked by the owner).
+
+The library has 112 exercises; parts 1 and 2 add 52, which makes **164** (FR-013 asks for at least 150).
 
 ## Before you start
 
@@ -17,6 +21,7 @@ The library has 108 exercises; parts 1 and 2 add 56, which makes **164** (FR-013
 
 - 9:16 vertical, 1080×1920 if possible (at least 720×1280).
 - 5 seconds (4–6 is fine), 24 or 30 fps.
+- Flow prices on 2026-12-28 (720p, 9:16, start and end picture): **Veo 3.1 Lite 10 credits** (8 s); **Omni 1.2 Flash 3 credits a second** (3 s = 9, 8 s = 24; at 360p 1 credit a second, below our minimum size). Pictures (Nano Banana 2.1) cost 0.
 - Lowest motion setting, with the camera locked.
 - MP4 (H.264), saved with the exact file name from the tracker.
 - Check before saving:
@@ -57,25 +62,15 @@ The library has 108 exercises; parts 1 and 2 add 56, which makes **164** (FR-013
 2. After the review, move it to `design/videos/Passed/` and run `cd content/videos && node ingest.js`.
 3. **Redo:** write the exercise entry and EN/FR captions in `content/exercises/exercises.json` and map it in `content/videos/name-map.json`.
    **Batch 6:** write `captions/<slug>_en.vtt` and `_fr.vtt` from the cues, then `cd content/exercises && node promote.js <slug>` (the exercise data is already in `pending-batch-6.js`).
-   **Second angle:** wait for T155 (the `sides` map that fills `video_side_url`).
+   **Second angle:** keep it in `models test videos/side-views-passed/` (the import script rejects it in `Passed/`) and wait for T155 (the `sides` map that fills `video_side_url`).
 4. `cd content/exercises && node record-review.js`, then `node --test` in `content/exercises/` and `content/videos/`.
 5. Delete its section from this file.
 
 ---
 
-## 1 · Redos (5)
+## 1 · Redos (4)
 
 Batch 4 clips that failed every try. Machines and an alternating move: harder in Veo, so start with the method given.
-
-### Upright Row — `shoulders-upright-row.mp4`
-
-**Lead and first prompt:** batch 4, #84. **What failed:** Redo — start frame made by editing a batch-3 woman photo (2026-11-19), but the Veo take failed: she squats and the bar tilts
-
-**How to try next:** Review the candidate in `models test videos/shoulders-upright-row-candidate.mp4` first. Otherwise: side three-quarter view, legs straight and still, bar stays level, elbows lead up to shoulder height.
-
-**Prompt:**
-
-> A Black woman in her 20s stands tall holding a barbell in front of her thighs with an overhand grip, hands shoulder-width apart. Front three-quarter view. Leading with her elbows, she pulls the bar straight up along her body to just below chest height, elbows no higher than her shoulders, then lowers it slowly to her thighs. Two reps. The bar stays close to her body.
 
 ### Assisted Dip — `arms-assisted-dip.mp4`
 
@@ -123,31 +118,23 @@ Batch 4 clips that failed every try. Machines and an alternating move: harder in
 
 ---
 
-## 2 · New exercises (51)
+## 2 · New exercises (48)
 
 Batch 6 (modern gym equipment). The cues, muscles, equipment and variations are in `content/exercises/pending-batch-6.js`.
 
-### Easier, do first (7)
-
-#### 140 · Smith Machine Incline Press — `chest-smith-incline-press.mp4`
-
-Slug `smith-incline-press` · smith machine, bench · lead: Black man
-
-> A Black man performs a Smith machine incline press using a matte black Smith machine (bar fixed on two vertical guide rails), a black adjustable bench. The equipment is a real design found in commercial gyms, every part solid and connected to its frame; nothing invented. The loaded bar slides along the guide rails with the athlete, plates and bar moving together in sync with every rep. Camera: side view, full body in frame. Incline bench under the bar so it lands on your upper chest. Unhook and lower the bar to the upper chest, elbows at about 45 degrees. Press straight up and re-hook at the top. Two full, slow reps with the full range of motion, ending exactly where it started. Avoid: bench set so the bar lands on the neck; lifting the hips off the bench.
-
-#### 141 · Smith Machine Close-Grip Bench Press — `arms-smith-close-grip-bench.mp4`
-
-Slug `smith-close-grip-bench-press` · smith machine, bench · lead: South Asian woman · **Earlier tries:** Skipped: image edit would not make the lockout picture
-
-> A South Asian woman performs a Smith machine close-grip bench press using a matte black Smith machine (bar fixed on two vertical guide rails), a black adjustable bench. The equipment is a real design found in commercial gyms, every part solid and connected to its frame; nothing invented. The loaded bar slides along the guide rails with the athlete, plates and bar moving together in sync with every rep. Camera: side view, full body in frame. Hands shoulder-width on the bar, bench set for the lower chest. Lower the bar with the elbows tucked close to the body. Press up until the arms are straight. Two full, slow reps with the full range of motion, ending exactly where it started. Avoid: hands too close together; elbows flaring out.
+### Easier, do first (5)
 
 #### 143 · Smith Machine Bent-Over Row — `back-smith-row.mp4`
+
+**Your review 2026-12-28: redo.** The bar is detached from its weights and from the rails.
 
 Slug `smith-bent-over-row` · smith machine · lead: Black man · **Earlier tries:** Failed 2026-11-22: stands up and shrugs instead of rowing
 
 > A Black man performs a Smith machine bent-over row using a matte black Smith machine (bar fixed on two vertical guide rails). The equipment is a real design found in commercial gyms, every part solid and connected to its frame; nothing invented. The loaded bar slides along the guide rails with the athlete, plates and bar moving together in sync with every rep. Camera: side view, full body in frame. Bar at knee height, hinge forward with a flat back, overhand grip. Row the bar to the lower ribs. Lower until the arms are straight; the torso stays still. Two full, slow reps with the full range of motion, ending exactly where it started. Avoid: standing up as you pull; rounding the back.
 
 #### 145 · Smith Machine Split Squat — `legs-smith-split-squat.mp4`
+
+**Your review 2026-12-28: redo.** There are two bars and double weights. One bar, fixed on the rails.
 
 Slug `smith-split-squat` · smith machine · lead: white woman · **Earlier tries:** Failed 2026-11-22: bar tilts steeply
 
@@ -171,7 +158,7 @@ Slug `nordic-hamstring-curl` · bodyweight, machine · lead: Black woman
 
 > A Black woman performs a nordic hamstring curl using a matte black plate-loaded or selectorized machine. The equipment is a real design found in commercial gyms, every part solid and connected to its frame; nothing invented. The weight is real and visible: the pin-loaded weight stack (or the plates loaded on the machine) rises as the athlete lifts and lowers as they return, in sync with every rep. Camera: side view, full body in frame. Kneel with the ankles locked under the pad. Lower the body forward as slowly as you can, hips straight. Catch yourself with the hands and pull back up. Two full, slow reps with the full range of motion, ending exactly where it started. Avoid: bending at the hips; dropping fast.
 
-### Harder in Veo (44)
+### Harder in Veo (43)
 
 Machines, cables, landmine, suspension, adduction, stepping lunges, small or alternating moves. Several already failed; use the methods above and expect retakes.
 
@@ -182,6 +169,8 @@ Slug `incline-machine-press` · machine · lead: Black woman
 > A Black woman performs an incline machine press using a matte black plate-loaded or selectorized machine. The equipment is a real design found in commercial gyms, every part solid and connected to its frame; nothing invented. The weight is real and visible: the pin-loaded weight stack (or the plates loaded on the machine) rises as the athlete lifts and lowers as they return, in sync with every rep. Camera: front three-quarter view, full body in frame. Seat set so the handles start level with your upper chest. Press up and forward until the arms are long, without locking. Lower slowly until you feel a stretch across the chest. Two full, slow reps with the full range of motion, ending exactly where it started. Avoid: shoulders rolling forward off the pad; cutting the range short at the bottom.
 
 #### 135 · Low-to-High Cable Fly — `chest-low-to-high-cable-fly.mp4`
+
+**Your review 2026-12-28: redo.** The movement passed, but the weights must go up when she pulls. Claude also saw: the cables come from high pulleys, not from the floor.
 
 Slug `low-to-high-cable-fly` · cable · lead: white woman
 
@@ -215,12 +204,6 @@ Static camera, unchanged framing. One smooth suspension push-up descent: she ben
 Slug `single-arm-cable-press` · cable · lead: Latina woman
 
 > A Latina woman performs a single-arm cable press using a matte black cable station. The equipment is a real design found in commercial gyms, every part solid and connected to its frame; nothing invented. The cable stays taut from the pulley to the handle, and the weight stack in the tower rises and lowers in sync with every rep. Camera: front three-quarter view, full body in frame. Pulley at chest height, stand facing away in a split stance. Press the handle straight forward without twisting the hips. Return slowly until the hand is beside the chest. Two full, slow reps with the full range of motion, ending exactly where it started. Avoid: rotating the torso to push; letting the elbow rise above the shoulder.
-
-#### 147 · Smith Machine Reverse Lunge — `legs-smith-reverse-lunge.mp4`
-
-Slug `smith-reverse-lunge` · smith machine · lead: East Asian man
-
-> An East Asian man performs a Smith machine reverse lunge using a matte black Smith machine (bar fixed on two vertical guide rails). The equipment is a real design found in commercial gyms, every part solid and connected to its frame; nothing invented. The loaded bar slides along the guide rails with the athlete, plates and bar moving together in sync with every rep. Camera: side view, full body in frame. Bar across the upper back, feet together under the bar. Step one foot back and lower until the back knee nearly touches the floor. Push through the front foot to bring the feet together again. Two full, slow reps with the full range of motion, ending exactly where it started. Avoid: stepping too short; leaning forward.
 
 #### 149 · Smith Machine Shrug — `back-smith-shrug.mp4`
 
@@ -330,6 +313,8 @@ Slug `single-leg-leg-extension` · machine · lead: Black woman
 
 #### 165 · Barbell Reverse Lunge — `legs-barbell-reverse-lunge.mp4`
 
+**Your review 2026-12-28: redo.** No reason given. Claude saw: the back knee could go lower.
+
 Slug `barbell-reverse-lunge` · barbell · lead: white woman · **Earlier tries:** Failed 2026-11-22: never steps, stays in split stance
 
 > A white woman performs a barbell reverse lunge using a matte black barbell with black plates. The equipment is a real design found in commercial gyms, every part solid and connected to its frame; nothing invented. The loaded barbell and its plates move together with the athlete in sync with every rep. Camera: front three-quarter view, full body in frame. Bar on the upper back, feet hip-width. Step back and lower until the back knee nearly touches the floor. Push through the front foot to step back up. Two full, slow reps with the full range of motion, ending exactly where it started. Avoid: front knee caving in; leaning far forward.
@@ -377,6 +362,8 @@ Slug `hip-adduction-lean-forward` · machine · lead: Black woman
 
 #### 175 · Standing Cable Hip Adduction — `legs-cable-hip-adduction.mp4`
 
+**Your review 2026-12-28: redo.** No reason given. Claude saw: the leg never moves.
+
 Slug `cable-hip-adduction` · cable · lead: white woman
 
 > A white woman performs a standing cable hip adduction using a matte black cable station. The equipment is a real design found in commercial gyms, every part solid and connected to its frame; nothing invented. The cable stays taut from the pulley to the handle, and the weight stack in the tower rises and lowers in sync with every rep. Camera: front view, full body in frame. Ankle strap on the near leg, low pulley at your side, hold the frame. Pull the leg in and across in front of the standing leg. Let it return slowly out to the side. Two full, slow reps with the full range of motion, ending exactly where it started. Avoid: leaning the torso; swinging the leg.
@@ -413,11 +400,15 @@ Slug `landmine-press` · barbell · lead: Black man
 
 #### 181 · Cable Y-Raise — `shoulders-cable-y-raise.mp4`
 
+**Your review 2026-12-28: redo.** No reason given. Claude saw: the cables stay at the waist.
+
 Slug `cable-y-raise` · cable · lead: South Asian woman
 
 > A South Asian woman performs a cable y-raise using a matte black cable station. The equipment is a real design found in commercial gyms, every part solid and connected to its frame; nothing invented. The cable stays taut from the pulley to the handle, and the weight stack in the tower rises and lowers in sync with every rep. Camera: front view, full body in frame. Low pulleys crossed, one handle in each hand. Raise the arms up and out into a Y above the head. Lower slowly to the hips. Two full, slow reps with the full range of motion, ending exactly where it started. Avoid: shrugging up; swinging the torso.
 
 #### 182 · Cable Rear Delt Fly — `shoulders-cable-rear-delt-fly.mp4`
+
+**Your review 2026-12-28: redo.** No reason given. Claude saw: the handles come off the hands, feet cut off.
 
 Slug `cable-rear-delt-fly` · cable · lead: Black woman
 
@@ -431,6 +422,8 @@ Slug `machine-lateral-raise` · machine · lead: Black man
 
 #### 186 · Behind-the-Body Cable Curl — `arms-behind-body-cable-curl.mp4`
 
+**Your review 2026-12-28: redo.** The weight stack must go up when the arm pulls.
+
 Slug `behind-body-cable-curl` · cable · lead: Black man
 
 > A Black man performs a behind-the-body cable curl using a matte black cable station. The equipment is a real design found in commercial gyms, every part solid and connected to its frame; nothing invented. The cable stays taut from the pulley to the handle, and the weight stack in the tower rises and lowers in sync with every rep. Camera: side view, full body in frame. Low pulley behind you, step forward so the arm starts behind the body. Curl the handle up; the elbow stays back. Lower slowly until the arm is long. Two full, slow reps with the full range of motion, ending exactly where it started. Avoid: elbow swinging forward; short range.
@@ -442,6 +435,8 @@ Slug `machine-preacher-curl` · machine · lead: Black woman
 > A Black woman performs a machine preacher curl using a matte black plate-loaded or selectorized machine. The equipment is a real design found in commercial gyms, every part solid and connected to its frame; nothing invented. The weight is real and visible: the pin-loaded weight stack (or the plates loaded on the machine) rises as the athlete lifts and lowers as they return, in sync with every rep. Camera: side view, full body in frame. Upper arms flat on the pad, handles at arm's length. Curl up until the forearms are vertical. Lower slowly, stopping just short of locking. Two full, slow reps with the full range of motion, ending exactly where it started. Avoid: lifting the elbows off the pad; dropping the weight.
 
 #### 189 · Cable Overhead Triceps Extension — `arms-cable-overhead-extension.mp4`
+
+**Your review 2026-12-28: redo.** No reason given. Claude saw: two loose cables that join nothing.
 
 Slug `cable-overhead-triceps-extension` · cable · lead: Latina woman
 
@@ -472,6 +467,8 @@ Static camera, unchanged framing. One smooth triceps kickback: only the right fo
 
 #### 193 · Rope Hammer Curl — `arms-cable-hammer-curl.mp4`
 
+**Your review 2026-12-28: redo.** No reason given. Claude saw: the cable comes from the top pulley.
+
 Slug `cable-hammer-curl` · cable · lead: Black man
 
 > A Black man performs a rope hammer curl using a matte black cable station. The equipment is a real design found in commercial gyms, every part solid and connected to its frame; nothing invented. The cable stays taut from the pulley to the handle, and the weight stack in the tower rises and lowers in sync with every rep. Camera: front view, full body in frame. Rope on a low pulley, palms facing each other. Curl the rope up, elbows pinned to your sides. Lower until the arms are long. Two full, slow reps with the full range of motion, ending exactly where it started. Avoid: elbows drifting forward; leaning back.
@@ -495,6 +492,8 @@ Slug `cable-hip-abduction` · cable · lead: Latina woman
 > A Latina woman performs a standing cable hip abduction using a matte black cable station. The equipment is a real design found in commercial gyms, every part solid and connected to its frame; nothing invented. The cable stays taut from the pulley to the handle, and the weight stack in the tower rises and lowers in sync with every rep. Camera: front view, full body in frame. Ankle strap on the far leg, low pulley, hold the frame. Lift the leg out to the side, toes forward. Return slowly without touching the other foot. Two full, slow reps with the full range of motion, ending exactly where it started. Avoid: leaning the torso away; turning the toes up.
 
 #### 201 · Cable Woodchop — `core-cable-woodchop.mp4`
+
+**Your review 2026-12-28: redo.** No reason given. Claude saw: she faces the machine and does not turn.
 
 Slug `cable-woodchop` · cable · lead: South Asian woman
 
@@ -526,9 +525,9 @@ Slug `machine-crunch` · machine · lead: white woman
 
 ---
 
-## 3 · Second angles (31)
+## 3 · Second angles (7 left of 10)
 
-FR-014: the 8 form-check lifts and their variants need a second video from another angle. Make each from a frame of its **main clip** (same person, same set). The app can show them once T155 is built (a `sides` map in `name-map.json` that fills `video_side_url`).
+FR-014 (Clarification 2026-12-19): only the 10 exercises with a form check need a second video from another angle. Make each from a frame of its **main clip** (same person, same set). The app can show them once T155 is built (a `sides` map in `name-map.json` that fills `video_side_url`).
 
 **Second-angle clips keep the lead, set, clothes, equipment and tempo of the main clip.** Make each one from a frame of the main clip (`design/videos/<main>.mp4`), not from a new photo, so both angles show the same person doing the same set.
 
@@ -550,34 +549,15 @@ Then the batch-4 **Negative prompt**, plus: *different person, changed clothes, 
 
 | # | File | Exercise | Form-check family | Main clip | Main clip now |
 |---|---|---|---|---|---|
-| 102 | `legs-back-squat-side.mp4` | Barbell Back Squat | squat | `legs-back-squat.mp4` | Passed |
-| 103 | `legs-goblet-squat-side.mp4` | Goblet Squat | squat | `legs-goblet-squat.mp4` | Passed |
-| 104 | `legs-front-squat-side.mp4` | Barbell Front Squat | squat | `legs-front-squat.mp4` | **Needs fix first** |
-| 105 | `legs-bodyweight-squat-side.mp4` | Bodyweight Squat | squat | `legs-bodyweight-squat.mp4` | **Needs fix first** |
-| 106 | `legs-kettlebell-sumo-squat-side.mp4` | Kettlebell Sumo Squat | squat | `legs-kettlebell-sumo-squat.mp4` | Passed |
-| 107 | `legs-deadlift-side.mp4` | Conventional Deadlift | deadlift | `legs-deadlift.mp4` | Passed |
-| 108 | `legs-romanian-deadlift-side.mp4` | Romanian Deadlift | deadlift | `legs-romanian-deadlift.mp4` | Passed |
-| 109 | `legs-sumo-deadlift-side.mp4` | Sumo Deadlift | deadlift | `legs-sumo-deadlift.mp4` | **Needs fix first** |
-| 110 | `legs-dumbbell-rdl-side.mp4` | Dumbbell Romanian Deadlift | deadlift | `legs-dumbbell-rdl.mp4` | Passed |
-| 111 | `chest-bench-press-side.mp4` | Barbell Bench Press | bench press | `chest-bench-press.mp4` | **Needs fix first** |
-| 112 | `chest-db-bench-press-side.mp4` | Dumbbell Bench Press | bench press | `chest-db-bench-press.mp4` | Passed |
-| 113 | `chest-incline-bench-press-side.mp4` | Incline Bench Press | bench press | `chest-incline-bench-press.mp4` | **Needs fix first** |
-| 114 | `chest-close-grip-bench-press-side.mp4` | Close-Grip Bench Press | bench press | `chest-close-grip-bench-press.mp4` | **Needs fix first** |
-| 115 | `chest-incline-db-press-side.mp4` | Incline Dumbbell Press | bench press | `chest-incline-db-press.mp4` | Passed |
-| 116 | `chest-decline-bench-press-side.mp4` | Decline Bench Press | bench press | `chest-decline-bench-press.mp4` | Passed |
-| 117 | `shoulders-overhead-press-side.mp4` | Barbell Overhead Press | overhead press | `shoulders-overhead-press.mp4` | Passed |
-| 118 | `shoulders-db-shoulder-press-side.mp4` | Dumbbell Shoulder Press | overhead press | `shoulders-db-shoulder-press.mp4` | Passed |
-| 119 | `shoulders-push-press-side.mp4` | Push Press | overhead press | `shoulders-push-press.mp4` | **Needs fix first** |
-| 120 | `shoulders-arnold-press-side.mp4` | Arnold Press | overhead press | `shoulders-arnold-press.mp4` | **Needs fix first** |
-| 121 | `back-barbell-row-side.mp4` | Barbell Bent-Over Row | row | `back-barbell-row.mp4` | **Needs fix first** |
-| 122 | `back-db-row-side.mp4` | Single-Arm Dumbbell Row | row | `back-db-row.mp4` | Passed |
-| 123 | `back-pendlay-row-side.mp4` | Pendlay Row | row | `back-pendlay-row.mp4` | Passed |
+| 102 | `legs-back-squat-side.mp4` | Barbell Back Squat | squat | `legs-back-squat.mp4` | Passed · **side view passed** |
+| 103 | `legs-goblet-squat-side.mp4` | Goblet Squat | squat | `legs-goblet-squat.mp4` | Passed · side view redo: not standing up properly |
+| 107 | `legs-deadlift-side.mp4` | Conventional Deadlift | deadlift | `legs-deadlift.mp4` | Passed · side view redo: the rep is not done in one go; bar must reach the floor |
+| 108 | `legs-romanian-deadlift-side.mp4` | Romanian Deadlift | deadlift | `legs-romanian-deadlift.mp4` | Passed · **side view passed** |
+| 111 | `chest-bench-press-side.mp4` | Barbell Bench Press | bench press | `chest-bench-press.mp4` | Ready to make (front clip passed 2026-12-28) |
+| 117 | `shoulders-overhead-press-side.mp4` | Barbell Overhead Press | overhead press | `shoulders-overhead-press.mp4` | Passed · side view redo: the bar goes through the face |
+| 121 | `back-barbell-row-side.mp4` | Barbell Bent-Over Row | row | `back-barbell-row.mp4` | Passed |
 | 124 | `legs-walking-lunge-side.mp4` | Dumbbell Walking Lunge | lunge | `legs-walking-lunge.mp4` | **Needs fix first** |
-| 125 | `legs-bodyweight-lunge-side.mp4` | Bodyweight Reverse Lunge | lunge | `legs-bodyweight-lunge.mp4` | **Needs fix first** |
-| 126 | `legs-bulgarian-split-squat-side.mp4` | Bulgarian Split Squat | lunge | `legs-bulgarian-split-squat.mp4` | Passed |
-| 127 | `glutes-hip-thrust-side.mp4` | Barbell Hip Thrust | hip thrust | `glutes-hip-thrust.mp4` | **Needs fix first** |
-| 128 | `glutes-single-leg-hip-thrust-side.mp4` | Single-Leg Hip Thrust | hip thrust | `glutes-single-leg-hip-thrust.mp4` | Passed |
-| 129 | `glutes-glute-bridge-side.mp4` | Glute Bridge | hip thrust | `glutes-glute-bridge.mp4` | Passed |
-| 130 | `chest-push-up-side.mp4` | Push-Up | push up | `chest-push-up.mp4` | Passed |
-| 131 | `chest-incline-push-up-side.mp4` | Incline Push-Up | push up | `chest-incline-push-up.mp4` | **Needs fix first** |
-| 132 | `chest-diamond-push-up-side.mp4` | Diamond Push-Up | push up | `chest-diamond-push-up.mp4` | Passed |
+| 127 | `glutes-hip-thrust-side.mp4` | Barbell Hip Thrust | hip thrust | `glutes-hip-thrust.mp4` | Passed |
+| 130 | `chest-push-up-side.mp4` | Push-Up | push up | `chest-push-up.mp4` | Passed · **side view passed** |
+
+Six more side views were made before the rule changed (dumbbell row, decline bench press, diamond push-up, incline dumbbell press, dumbbell RDL, kettlebell sumo squat). They are not needed.

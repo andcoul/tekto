@@ -113,25 +113,20 @@ class _MonthlyReportScreenState extends ConsumerState<MonthlyReportScreen> {
             now: now,
           );
 
-    return Scaffold(
-      appBar: AppBar(leading: const TekBack(fallback: '/progress'), actions: [
-        if (text != null)
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: RoundButton(
-                icon: CupertinoIcons.share, label: l.reportPdf, onPressed: _saving ? null : () => _savePdf(text)),
-          ),
-      ]),
+    return LookPage(
+      leading: const TekBack(fallback: '/progress'),
+      title: text?.month ?? l.reportKicker,
+      subtitle: text == null ? null : l.reportKicker,
+      action: text == null
+          ? null
+          : RoundButton(icon: TekIcons.share, label: l.reportPdf, onPressed: _saving ? null : () => _savePdf(text)),
       body: months != null && months.isEmpty
-          ? EmptyState(icon: CupertinoIcons.doc_text, title: l.reportKicker, text: l.reportNone)
+          ? EmptyState(icon: TekIcons.docText, title: l.reportKicker, text: l.reportNone)
           : report?.hasError ?? false
-              ? EmptyState(icon: CupertinoIcons.exclamationmark_circle, title: l.reportKicker, text: l.commonLoadError)
+              ? EmptyState(icon: TekIcons.exclamationmarkCircle, title: l.reportKicker, text: l.commonLoadError)
               : text == null
                   ? const Center(child: CircularProgressIndicator())
-                  : ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 32), children: [
-                      Text(l.reportKicker, style: context.t.bodyMedium),
-                      Semantics(header: true, child: Text(text.month, style: AppText.hero(54, color: context.c.text))),
-                      const SizedBox(height: 12),
+                  : ListView(padding: const EdgeInsets.fromLTRB(20, 18, 20, 32), children: [
                       Text(text.intro, style: context.t.bodyLarge),
                       _Part(title: l.reportStrength, subtitle: l.reportStrengthSub, children: [
                         if (r!.lifts.isEmpty)
@@ -169,7 +164,7 @@ class _MonthlyReportScreenState extends ConsumerState<MonthlyReportScreen> {
                       OutlinedButton.icon(
                         key: const ValueKey('report-pdf'),
                         onPressed: _saving ? null : () => _savePdf(text),
-                        icon: const Icon(CupertinoIcons.arrow_down_doc, size: 20),
+                        icon: const TekIcon(TekIcons.arrowDownDoc, size: 20),
                         label: Text(l.reportPdf),
                       ),
                       const SizedBox(height: 12),
@@ -199,8 +194,8 @@ class _Part extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(top: 32),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Semantics(header: true, child: Text(title, style: context.t.headlineSmall)),
-          if (subtitle != null) Text(subtitle!, style: context.t.bodyMedium),
+          SectionHead(title),
+          if (subtitle != null) ...[const SizedBox(height: 4), Text(subtitle!, style: context.t.bodyMedium)],
           ...children,
         ]),
       );
@@ -246,10 +241,8 @@ class _RangeRow extends StatelessWidget {
                     child: Container(
                       width: 12,
                       height: 16,
-                      decoration: BoxDecoration(
-                          color: m.under ? c.warm : c.text,
-                          borderRadius: BorderRadius.circular(4),
-                          border: Border.all(color: c.bg, width: 2)),
+                      decoration:
+                          BoxDecoration(color: m.under ? c.warm : c.text, border: Border.all(color: c.bg, width: 2)),
                     ),
                   ),
                 ]);
@@ -268,6 +261,5 @@ class _RangeRow extends StatelessWidget {
     );
   }
 
-  Widget _bar(Color color) =>
-      DecoratedBox(decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(4)));
+  Widget _bar(Color color) => ColoredBox(color: color);
 }

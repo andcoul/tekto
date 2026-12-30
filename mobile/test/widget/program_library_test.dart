@@ -89,7 +89,7 @@ void main() {
 
   testWidgets('the library lists the programs and a filter narrows them', (tester) async {
     await _pump(tester, _FakeApi(_catalog()));
-    expect(find.text('Find your next plan'), findsOneWidget);
+    expect(find.bySemanticsLabel('Find your next plan'), findsOneWidget);
     expect(find.text('Bro split'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('program-filter-three')));
     await tester.pumpAndSettle();

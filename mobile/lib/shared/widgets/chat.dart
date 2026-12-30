@@ -3,32 +3,36 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import 'tek.dart';
 
-/// One chat message. The user's own sits on the right in the main colour; the team's is green-tinted.
+/// One chat message. The user's own sits on the right on Steel; an answer is text on the page.
 class ChatBubble extends StatelessWidget {
   const ChatBubble({super.key, required this.mine, required this.child, this.label, this.team = false});
   final bool mine, team;
+
+  /// Who answers: the assistant or the team.
   final String? label;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
     final c = context.c;
-    final fg = mine ? c.on : c.text;
+    final style = context.t.bodyLarge!;
     return Align(
       alignment: mine ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
       child: Container(
-        constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.82),
-        margin: const EdgeInsets.symmetric(vertical: 5),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(
-          color: mine ? c.tint : (team ? c.goodSoft : c.group),
-          borderRadius: BorderRadius.circular(22),
-        ),
+        constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * (mine ? .68 : .82)),
+        margin: const EdgeInsets.symmetric(vertical: 8),
+        padding: mine ? const EdgeInsets.fromLTRB(16, 12, 20, 12) : EdgeInsets.zero,
+        decoration: mine ? ShapeDecoration(color: c.fill, shape: const SlantBorder(cut: 10, left: false)) : null,
         child: DefaultTextStyle.merge(
-          style: context.t.bodyLarge!.copyWith(color: fg),
+          style: style.copyWith(
+              color: c.text, height: mine ? 1.35 : 1.42, fontWeight: mine ? FontWeight.w600 : FontWeight.w400),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            if (label != null)
-              Text(label!, style: context.t.labelMedium!.copyWith(color: mine ? c.on : (team ? c.good : c.text2))),
+            if (label != null) ...[
+              Text(label!,
+                  style: context.t.labelLarge!
+                      .copyWith(fontWeight: FontWeight.w800, color: team || mine ? c.text : c.text2)),
+              const SizedBox(height: 2),
+            ],
             child,
           ]),
         ),
@@ -37,7 +41,7 @@ class ChatBubble extends StatelessWidget {
   }
 }
 
-/// The message field with its round send button.
+/// The message field with its send button, side by side as one slanted bar.
 class ChatComposer extends StatelessWidget {
   const ChatComposer({
     super.key,
@@ -57,38 +61,44 @@ class ChatComposer extends StatelessWidget {
   final Key? inputKey, sendKey;
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Expanded(
-            child: TextField(
-              key: inputKey,
-              controller: controller,
-              enabled: enabled,
-              minLines: 1,
-              maxLines: 4,
-              maxLength: 2000,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(hintText: hint, counterText: ''),
-            ),
+  Widget build(BuildContext context) {
+    final c = context.c;
+    final off = busy || onSend == null;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 8, 14, 12),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+        Expanded(
+          child: TextField(
+            key: inputKey,
+            controller: controller,
+            enabled: enabled,
+            minLines: 1,
+            maxLines: 4,
+            maxLength: 2000,
+            textCapitalization: TextCapitalization.sentences,
+            style: context.t.bodyLarge!.copyWith(fontWeight: FontWeight.w500),
+            decoration: InputDecoration(hintText: hint, counterText: ''),
           ),
-          const SizedBox(width: 8),
-          IconButton(
+        ),
+        Transform.translate(
+          offset: const Offset(-6, 0),
+          child: SlantIconButton(
             key: sendKey,
-            tooltip: sendLabel,
-            onPressed: busy ? null : onSend,
-            style: IconButton.styleFrom(
-              fixedSize: const Size.square(50),
-              backgroundColor: context.c.tint,
-              foregroundColor: context.c.on,
-              disabledBackgroundColor: context.c.fill,
-            ),
-            icon: busy
-                ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Icon(CupertinoIcons.arrow_up, size: 22),
+            icon: LookIcons.send,
+            label: sendLabel,
+            width: 62,
+            height: 50,
+            cut: AppSizes.slantMd,
+            color: off ? c.fill : c.tint,
+            iconColor: c.on,
+            onPressed: off ? null : onSend,
+            child:
+                busy ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2.5)) : null,
           ),
-        ]),
-      );
+        ),
+      ]),
+    );
+  }
 }
 
 /// A tap anywhere in the chat closes the keyboard. Buttons and links inside keep their own taps.

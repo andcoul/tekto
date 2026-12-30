@@ -11,8 +11,8 @@ Future<Uint8List> buildReportPdf(ReportText t) async {
   Future<pw.Font> font(String name) async => pw.Font.ttf(await rootBundle.load('assets/fonts/$name.ttf'));
   final regular = await font('Geist-Regular');
   final bold = await font('Geist-SemiBold');
-  final display = await font('BricolageGrotesque-ExtraBold');
-  const muted = PdfColor.fromInt(0xFF555B6B), line = PdfColor.fromInt(0xFFD5D9E3), good = PdfColor.fromInt(0xFF1B6B3A);
+  final display = await font('ArchivoExpanded-Black');
+  const muted = PdfColor.fromInt(0xFF4B555E), line = PdfColor.fromInt(0xFFD2D6D8), good = PdfColor.fromInt(0xFF101418);
   final l = t.l, r = t.r;
 
   final sub = pw.TextStyle(color: muted, fontSize: 10);

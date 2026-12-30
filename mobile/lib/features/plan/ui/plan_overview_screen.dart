@@ -15,6 +15,7 @@ import '../domain/plan_provider.dart';
 import '../domain/plan_week_provider.dart';
 import 'adaptation_card.dart';
 import 'plan_targets_card.dart';
+import '../../../shared/utils/names.dart';
 
 /// My plan: where it stands, its phases, this week's sessions and why each exercise is in it
 /// (FR-002, FR-044, FR-057, FR-058). Works offline.
@@ -24,16 +25,17 @@ class PlanOverviewScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(
-          leading: const TekBack(), title: Text(l.planTitle), actions: const [CoachButton(screen: 'plan_overview')]),
+    return LookPage(
+      leading: const TekBack(),
+      title: l.planTitle,
+      action: const CoachButton(screen: 'plan_overview'),
       body: ref.watch(activePlanProvider).when(
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (_, __) =>
-                EmptyState(icon: CupertinoIcons.exclamationmark_circle, title: l.planTitle, text: l.commonLoadError),
+                EmptyState(icon: TekIcons.exclamationmarkCircle, title: l.planTitle, text: l.commonLoadError),
             data: (plan) => plan == null
                 ? EmptyState(
-                    icon: CupertinoIcons.calendar,
+                    icon: TekIcons.calendar,
                     title: l.planNone,
                     text: l.homeNoPlanSubtitle,
                     action: ElevatedButton(
@@ -70,17 +72,17 @@ class _PlanBody extends ConsumerWidget {
       return d.session.dayOfWeek == weekday ? l.planTodayAbout(min) : l.planDayAbout(name, min);
     }
 
-    return ListView(padding: EdgeInsets.fromLTRB(20, 8, 20, MediaQuery.paddingOf(context).bottom + 24), children: [
+    return ListView(padding: EdgeInsets.fromLTRB(20, 18, 20, MediaQuery.paddingOf(context).bottom + 24), children: [
       HeroCard(
         child: Builder(
           builder: (context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(l.planWeekOf(plan.currentWeek, plan.weeksTotal), style: context.t.headlineSmall),
+            FitTitle(l.planWeekOf(plan.currentWeek, plan.weeksTotal), size: 40),
             Text(
               phase == null
                   ? plan.name
                   : after == null
                       ? phaseName(l, phase)
-                      : l.planNextPhase(phaseName(l, phase), after.fromWeek, phaseName(l, after)),
+                      : l.planNextPhase(phaseName(l, phase), after.fromWeek, lowerFirst(phaseName(l, after))),
               style: context.t.bodyMedium,
             ),
             if (plan.phases.isNotEmpty) ...[
@@ -102,8 +104,8 @@ class _PlanBody extends ConsumerWidget {
             DayStop(
               key: ValueKey('plan-day-${d.session.dayOfWeek}'),
               label: l.planDayNumber(i + 1),
-              title: fr ? d.session.nameFr : d.session.nameEn,
-              text: when(d),
+              title: splitSessionName(fr ? d.session.nameFr : d.session.nameEn).$1,
+              text: [splitSessionName(fr ? d.session.nameFr : d.session.nameEn).$2, when(d)].nonNulls.join('\n'),
               image: d.exercises.firstOrNull?.slot.exerciseSlug,
               mark: done.contains(d.session.id)
                   ? DayMark.done
@@ -122,10 +124,10 @@ class _PlanBody extends ConsumerWidget {
       if (rationale.isNotEmpty) ...[const SizedBox(height: 20), CoachNote(text: rationale)],
       const SizedBox(height: 24),
       TekGroup(children: [
-        TekRow(icon: CupertinoIcons.question_circle, title: l.planWhyLink, onTap: () => context.push('/plan/why')),
+        TekRow(icon: TekIcons.questionCircle, title: l.planWhyLink, onTap: () => context.push('/plan/why')),
         TekRow(
           key: const ValueKey('browse-programs'),
-          icon: CupertinoIcons.square_stack,
+          icon: TekIcons.squareStack,
           title: l.planBrowsePrograms,
           onTap: () => context.push('/plan/programs'),
         ),
@@ -170,7 +172,7 @@ class _PlanNoticesState extends ConsumerState<_PlanNotices> {
               child: Row(children: [
                 Expanded(child: Text(value, style: context.t.bodyMedium!.copyWith(color: context.c.text))),
                 IconButton(
-                  icon: const Icon(CupertinoIcons.xmark, size: 18),
+                  icon: const TekIcon(TekIcons.xmark, size: 18),
                   tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                   onPressed: () => setState(() => _dismissed.add(key)),
                 ),

@@ -1,9 +1,9 @@
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tekto/core/l10n/gen/app_localizations.dart';
 import 'package:tekto/core/theme/app_theme.dart';
 import 'package:tekto/features/coach/data/coach_message_repository.dart';
+import 'package:tekto/shared/widgets/tek.dart';
 
 /// Thumbs-up / thumbs-down rating for a finished assistant coach message (SC-011, T111).
 ///
@@ -35,7 +35,7 @@ class _MessageRatingWidgetState extends ConsumerState<MessageRatingWidget> {
         label: _rated! ? l.coachRateHelpful : l.coachRateNotHelpful,
         child: Padding(
           padding: const EdgeInsets.only(top: 4),
-          child: Icon(_rated! ? CupertinoIcons.hand_thumbsup_fill : CupertinoIcons.hand_thumbsdown_fill,
+          child: TekIcon(_rated! ? TekIcons.handThumbsupFill : TekIcons.handThumbsdownFill,
               size: 16, color: context.c.text2),
         ),
       );
@@ -45,12 +45,12 @@ class _MessageRatingWidgetState extends ConsumerState<MessageRatingWidget> {
       mainAxisSize: MainAxisSize.min,
       children: [
         _RateButton(
-          icon: CupertinoIcons.hand_thumbsup,
+          icon: TekIcons.handThumbsup,
           tooltip: l.coachRateHelpful,
           onPressed: () => _rate(thumbsUp: true),
         ),
         _RateButton(
-          icon: CupertinoIcons.hand_thumbsdown,
+          icon: TekIcons.handThumbsdown,
           tooltip: l.coachRateNotHelpful,
           onPressed: () => _rate(thumbsUp: false),
         ),
@@ -77,7 +77,7 @@ class _RateButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IconButton(
-        icon: Icon(icon, size: 18),
+        icon: TekIcon(icon, size: 18),
         color: context.c.text2,
         tooltip: tooltip,
         constraints: const BoxConstraints(minWidth: 48, minHeight: 48),

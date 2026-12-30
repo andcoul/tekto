@@ -1,42 +1,49 @@
 import 'package:flutter/material.dart';
 
-/// The Tekto symbol: a roof beam over a post (design/brand).
+import '../../core/theme/app_theme.dart';
+import 'look.dart';
+
+/// The Tekto symbol: a loaded bar whose two inner plates are yellow (design/brand).
 class TektoMark extends StatelessWidget {
-  const TektoMark({super.key, this.size = 28, this.color = const Color(0xFFF2A274)});
-  final double size;
-  final Color color;
+  const TektoMark({super.key, this.width = 34, this.color, this.plates = Palette.bumper});
+  final double width;
+
+  /// The bar and the outer plates; the text colour by default.
+  final Color? color;
+  final Color plates;
 
   @override
-  Widget build(BuildContext context) =>
-      ExcludeSemantics(child: CustomPaint(size: Size.square(size), painter: _MarkPainter(color)));
+  Widget build(BuildContext context) => ExcludeSemantics(
+      child: CustomPaint(size: Size(width, width * 24 / 34), painter: _MarkPainter(color ?? context.c.text, plates)));
 }
 
 class _MarkPainter extends CustomPainter {
-  _MarkPainter(this.color);
-  final Color color;
+  _MarkPainter(this.color, this.plates);
+  final Color color, plates;
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.scale(size.width / 64);
-    final beam = Path()
-      ..moveTo(8, 18)
-      ..lineTo(56, 10)
-      ..lineTo(56, 23)
-      ..lineTo(8, 27)
-      ..close();
     canvas
-      ..drawPath(beam, Paint()..color = color)
-      ..drawPath(
-          beam,
-          Paint()
-            ..color = color
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 4
-            ..strokeJoin = StrokeJoin.round)
-      ..drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(25, 32, 14, 24), const Radius.circular(3)),
-          Paint()..color = color);
+      ..scale(size.width / 34)
+      ..drawPath(svgPath('M0 10.5h34v3H0zM5 5h4v14H5zM25 5h4v14h-4z'), Paint()..color = color)
+      ..drawPath(svgPath('M10 0h5v24h-5zM19 0h5v24h-5z'), Paint()..color = plates);
   }
 
   @override
-  bool shouldRepaint(_MarkPainter old) => old.color != color;
+  bool shouldRepaint(_MarkPainter old) => old.color != color || old.plates != plates;
+}
+
+/// The symbol with the name.
+class TektoBrand extends StatelessWidget {
+  const TektoBrand({super.key});
+
+  @override
+  Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.3,
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          const TektoMark(),
+          const SizedBox(width: 9),
+          Text('Tekto', style: AppText.button(24, color: context.c.text)),
+        ]),
+      );
 }

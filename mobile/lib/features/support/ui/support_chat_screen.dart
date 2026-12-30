@@ -57,8 +57,9 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
     final ids = {for (final m in live) m.id};
     final messages = [...live, ..._sent.where((m) => !ids.contains(m.id))]
       ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
-    return Scaffold(
-      appBar: AppBar(leading: const TekBack(), title: Text(l.supportTitle)),
+    return LookPage(
+      leading: const TekBack(),
+      title: l.supportTitle,
       body: SafeArea(
         child: ChatTapArea(
             child: Column(children: [
@@ -96,7 +97,7 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.base),
                 child: SmallButton(
                   key: const ValueKey('support-human'),
-                  icon: CupertinoIcons.person,
+                  icon: TekIcons.person,
                   label: l.supportHuman,
                   onPressed: _sending ? null : () => _send(human: true),
                 ),
