@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -56,6 +57,10 @@ class FilteredExercises extends _$FilteredExercises {
 @Riverpod(keepAlive: true)
 VideoDownloadService videoDownloadService(Ref ref) =>
     VideoDownloadService.live(db: ref.watch(appDatabaseProvider), dio: ref.watch(dioClientProvider));
+
+/// The exercises whose video is on this device.
+final offlineExercisesProvider =
+    StreamProvider.autoDispose<Set<String>>((ref) => ref.watch(videoDownloadServiceProvider).watchDownloads());
 
 /// The offline copy of [slug]'s video, if one was downloaded on this device.
 @riverpod

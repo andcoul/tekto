@@ -2,7 +2,6 @@
 import 'dart:convert';
 
 import 'package:drift/native.dart';
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,6 +12,7 @@ import 'package:tekto/shared/services/local_db/database.dart';
 import 'package:tekto/shared/services/sync/sync_queue.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:tekto/shared/services/api/supabase_client.dart';
+import 'package:tekto/shared/widgets/tek.dart';
 
 class _NoNetwork implements TektoDioClient {
   @override
@@ -65,7 +65,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byTooltip('Helpful'), findsNothing);
     expect(find.byTooltip('Not helpful'), findsNothing);
-    expect(find.byIcon(CupertinoIcons.hand_thumbsup_fill), findsOneWidget);
+    expect(find.byIcon(TekIcons.handThumbsupFill), findsOneWidget);
 
     final rows = (await tester.runAsync(() => db.select(db.syncQueueTable).get()))!;
     expect(rows.map((r) => (r.operation, r.tableName_)), [('update', 'coach_messages')]);
@@ -75,6 +75,6 @@ void main() {
   testWidgets('an already rated message shows its rating and no buttons', (tester) async {
     await pump(tester, initial: false);
     expect(find.byTooltip('Helpful'), findsNothing);
-    expect(find.byIcon(CupertinoIcons.hand_thumbsdown_fill), findsOneWidget);
+    expect(find.byIcon(TekIcons.handThumbsdownFill), findsOneWidget);
   });
 }

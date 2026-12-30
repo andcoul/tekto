@@ -40,11 +40,12 @@ class AdaptationSummaryScreen extends ConsumerWidget {
     }
 
     return DockedPage(
-      appBar: AppBar(leading: const TekBack(fallback: '/plan'), title: Text(l.adaptationTitle(summary.week))),
+      leading: const TekBack(fallback: '/plan'),
+      title: l.adaptationTitle(summary.week),
       dock: [
-        ElevatedButton(
+        MainButton(
+          label: l.adaptationGotIt,
           onPressed: () => context.canPop() ? context.pop() : context.go('/plan'),
-          child: Text(l.adaptationGotIt),
         ),
       ],
       children: [
@@ -59,7 +60,7 @@ class AdaptationSummaryScreen extends ConsumerWidget {
                         : down.isEmpty
                             ? l.adaptHeadSame
                             : l.adaptHeadDown,
-                    style: context.t.displayMedium),
+                    style: context.t.displaySmall),
               ),
               const SizedBox(height: 8),
               Text(l.adaptationSessionsCompleted(summary.sessionsCompleted, summary.sessionsScheduled),

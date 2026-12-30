@@ -305,12 +305,9 @@ class BodyAreaTile extends StatelessWidget {
   }
 }
 
-Widget _tile(BuildContext context, double size, bool round, CustomPainter painter) => ClipRRect(
-      borderRadius: BorderRadius.circular(round ? size / 2 : size * 0.21),
-      child: ColoredBox(
-        color: context.c.group,
-        child: SizedBox.square(dimension: size, child: CustomPaint(painter: painter)),
-      ),
+Widget _tile(BuildContext context, double size, bool round, CustomPainter painter) => ColoredBox(
+      color: context.c.group,
+      child: ClipRect(child: SizedBox.square(dimension: size, child: CustomPaint(painter: painter))),
     );
 
 /// One colour of a figure's key.
@@ -324,10 +321,7 @@ class KeySwatch extends StatelessWidget {
         Container(
           width: 12,
           height: 12,
-          decoration: BoxDecoration(
-              color: color,
-              borderRadius: BorderRadius.circular(4),
-              border: Border.all(color: context.c.text2, width: 0.5)),
+          decoration: BoxDecoration(color: color, border: Border.all(color: context.c.text2, width: 0.5)),
         ),
         const SizedBox(width: 6),
         Text(label, style: context.t.bodySmall),

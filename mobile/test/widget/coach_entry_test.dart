@@ -3,7 +3,6 @@
 import 'dart:async';
 
 import 'package:drift/native.dart';
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -102,7 +101,7 @@ void main() {
     await tester.pumpAndSettle();
     tester.view.viewInsets = const FakeViewPadding(bottom: 1008); // 336 points
     await tester.pumpAndSettle();
-    final box = tester.getRect(find.byType(TextField)), send = tester.getRect(find.byIcon(CupertinoIcons.arrow_up));
+    final box = tester.getRect(find.byType(TextField)), send = tester.getRect(find.byKey(const ValueKey('coach-send')));
     for (final r in [box, send]) {
       expect(r.bottom, lessThanOrEqualTo(812 - 336));
       expect(r.top, greaterThan(300), reason: 'right above the keyboard, not lifted twice');
@@ -129,7 +128,7 @@ void main() {
     await tester.tap(find.byTooltip('Coach'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'Why is this in my plan?');
-    await tester.tap(find.byIcon(CupertinoIcons.arrow_up));
+    await tester.tap(find.byKey(const ValueKey('coach-send')));
     for (var i = 0; i < 200 && api.sent == null; i++) {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
       await tester.pump();
@@ -143,7 +142,7 @@ void main() {
     await tester.tap(find.byTooltip('Coach'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'Am I improving?');
-    await tester.tap(find.byIcon(CupertinoIcons.arrow_up));
+    await tester.tap(find.byKey(const ValueKey('coach-send')));
     for (var i = 0; i < 200 && api.sent == null; i++) {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
       await tester.pump();

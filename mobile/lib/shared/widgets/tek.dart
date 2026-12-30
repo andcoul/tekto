@@ -1,8 +1,7 @@
-// Shared parts of the confirmed tour (design/app-tour/mvp.css, T218). Every screen is built from
-// these, so spacing, touch targets (48 dp) and colours stay the same everywhere.
+// Shared parts of every screen (approved design of 2026-12-30, design/README.md), so spacing, touch
+// targets (48 dp), shapes and colours stay the same everywhere. The shapes are in look.dart.
 import 'dart:math' as math;
 
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -10,42 +9,41 @@ import 'package:intl/intl.dart';
 
 import '../../core/l10n/gen/app_localizations.dart';
 import '../../core/theme/app_theme.dart';
+import 'look.dart';
 import 'photo_focus.dart';
+import 'tek_icons.dart';
 
-export 'package:flutter/cupertino.dart' show CupertinoIcons;
+export 'look.dart';
+export 'tek_icons.dart';
 
 // ── Photos ─────────────────────────────────────────────────────────────────────────────────
 
 /// Bundled photo of an exercise; a plain tile when the exercise has none yet.
 class ExercisePhoto extends StatelessWidget {
-  const ExercisePhoto(this.slug, {super.key, this.width, this.height, this.radius = 12});
+  const ExercisePhoto(this.slug, {super.key, this.width, this.height});
   final String slug;
   final double? width, height;
-  final double radius;
 
   static String asset(String slug) => 'assets/images/ex/$slug.jpg';
 
   @override
-  Widget build(BuildContext context) => ClipRRect(
-        borderRadius: BorderRadius.circular(radius),
-        child: FocusPhoto(
-          asset(slug),
+  Widget build(BuildContext context) => FocusPhoto(
+        asset(slug),
+        width: width,
+        height: height,
+        fallback: (context) => Container(
           width: width,
           height: height,
-          fallback: (context) => Container(
-            width: width,
-            height: height,
-            color: context.c.fill,
-            alignment: Alignment.center,
-            child: Icon(CupertinoIcons.photo, color: context.c.text2, size: 20),
-          ),
+          color: context.c.fill,
+          alignment: Alignment.center,
+          child: LookGlyph(LookIcons.barbell, color: context.c.text2),
         ),
       );
 }
 
 // ── Surfaces ───────────────────────────────────────────────────────────────────────────────
 
-/// Plain rounded panel.
+/// Plain Rack panel with straight corners.
 class Panel extends StatelessWidget {
   const Panel({super.key, required this.child, this.padding = const EdgeInsets.all(16), this.onTap});
   final Widget child;
@@ -55,28 +53,23 @@ class Panel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
         color: context.c.group,
-        borderRadius: BorderRadius.circular(AppSizes.borderRadiusLg),
-        clipBehavior: Clip.antiAlias,
         child: InkWell(
             onTap: onTap, child: Padding(padding: padding, child: SizedBox(width: double.infinity, child: child))),
       );
 }
 
-/// The dark hero surface: its content uses the hero palette in light and dark mode.
-class HeroCard extends StatelessWidget {
-  const HeroCard({super.key, required this.child, this.padding = const EdgeInsets.all(20), this.radius});
+/// A Chalk surface with Carbon text: whatever is selected or most important on the screen.
+class ChalkPanel extends StatelessWidget {
+  const ChalkPanel({super.key, required this.child, this.padding = const EdgeInsets.all(18)});
   final Widget child;
   final EdgeInsets padding;
-  final BorderRadius? radius;
 
   @override
   Widget build(BuildContext context) => Theme(
-        data: AppTheme.hero,
+        data: AppTheme.chalk,
         child: Builder(
           builder: (context) => Material(
             color: context.c.bg,
-            borderRadius: radius ?? BorderRadius.circular(AppSizes.heroRadius),
-            clipBehavior: Clip.antiAlias,
             child: DefaultTextStyle(
               style: context.t.bodyLarge!,
               child: Padding(padding: padding, child: SizedBox(width: double.infinity, child: child)),
@@ -86,8 +79,24 @@ class HeroCard extends StatelessWidget {
       );
 }
 
-/// Photo card: the person fills the top, and the text sits below on the dark fade, never over a
-/// face. Grows with its text (Home, plan library, page headers).
+/// The most important card of a page: Chalk, cut on the diagonal at the bottom like the photos.
+class HeroCard extends StatelessWidget {
+  const HeroCard({super.key, required this.child, this.padding = const EdgeInsets.all(20), this.cut = 26});
+  final Widget child;
+  final EdgeInsets padding;
+
+  /// How far the lower edge rises to the right.
+  final double cut;
+
+  @override
+  Widget build(BuildContext context) => ClipPath(
+        clipper: BottomCut(cut),
+        child: ChalkPanel(padding: padding.copyWith(bottom: padding.bottom + cut * .8), child: child),
+      );
+}
+
+/// A photo cut on the diagonal with a title on its lower edge: the top of a page, or a [card] in a
+/// list. Grows with its text.
 class PhotoCard extends StatelessWidget {
   const PhotoCard({
     super.key,
@@ -96,79 +105,59 @@ class PhotoCard extends StatelessWidget {
     this.height = 356,
     this.photoHeight,
     this.clear = 0,
-    this.radius,
     this.top,
-    this.fill = false,
+    this.card = false,
+    this.overlap = 64,
   });
-
-  /// The photo fills the whole card and the text sits on its dark lower part.
-  final bool fill;
 
   /// Asset path.
   final String image;
   final double height;
 
-  /// Height of the photo; the text starts over its faded bottom edge.
+  /// Height of the photo; the text starts [overlap] above its lower edge.
   final double? photoHeight;
+  final double overlap;
 
   /// Space covered by the status bar.
   final double clear;
-  final BorderRadius? radius;
   final Widget child;
   final Widget? top;
 
-  static const _dark = Color(0xFF0D0B0A);
+  /// On its own Rack surface instead of on the page.
+  final bool card;
 
   @override
   Widget build(BuildContext context) {
-    final photo = fill ? height : photoHeight ?? height * 0.74;
-    return ClipRRect(
-      borderRadius: radius ?? BorderRadius.circular(AppSizes.heroRadius),
-      child: Theme(
-        data: AppTheme.hero,
-        child: ColoredBox(
-          color: _dark,
-          child: Stack(children: [
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              height: fill ? null : photo,
-              bottom: fill ? 0 : null,
-              child: Stack(fit: StackFit.expand, children: [
-                FocusPhoto(image, clear: clear, fallback: (_) => const ColoredBox(color: Color(0xFF1B1816))),
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      stops: fill ? const [0.38, 0.72, 1] : const [0.55, 0.8, 1],
-                      colors: fill
-                          ? const [Color(0x000D0B0A), Color(0xB30D0B0A), Color(0xF20D0B0A)]
-                          : const [Color(0x000D0B0A), Color(0x8C0D0B0A), _dark],
-                    ),
-                  ),
-                ),
-              ]),
-            ),
-            if (top != null) Positioned(top: 14, left: 14, right: 14, child: top!),
-            ConstrainedBox(
-              constraints: BoxConstraints(minHeight: height),
-              child: Align(
-                alignment: Alignment.bottomLeft,
-                heightFactor: 1,
-                child: Builder(
-                  builder: (context) => DefaultTextStyle(
-                    style: context.t.bodyLarge!,
-                    child: Padding(padding: EdgeInsets.fromLTRB(20, fill ? 72 : photo - 40, 20, 20), child: child),
-                  ),
-                ),
-              ),
-            ),
-          ]),
+    final photo = photoHeight ?? height * 0.74;
+    final content = Stack(children: [
+      CutPhoto(
+        height: photo,
+        share: .84,
+        stops: const [0, .28, .55, 1],
+        shade: [card ? .3 : .5, 0, 0, .85],
+        child: FocusPhoto(image, clear: clear, fallback: (_) => const ColoredBox(color: Palette.rack)),
+      ),
+      if (top != null) Positioned(top: 14, left: 14, right: 14, child: top!),
+      ConstrainedBox(
+        constraints: BoxConstraints(minHeight: height, minWidth: double.infinity),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(20, photo - overlap, 20, card ? 20 : 8),
+          child: DefaultTextStyle(style: context.t.bodyLarge!, child: child),
         ),
       ),
-    );
+    ]);
+    // Light mode keeps the dark page under the photo's text readable.
+    return card
+        ? Theme(
+            data: AppTheme.hero,
+            child: Builder(
+              builder: (context) => ColoredBox(
+                color: context.c.bg,
+                child: DefaultTextStyle(style: context.t.bodyLarge!, child: content),
+              ),
+            ),
+          )
+        : content;
   }
 }
 
@@ -200,44 +189,48 @@ class _PhotoPageState extends State<PhotoPage> {
   @override
   Widget build(BuildContext context) {
     final inset = MediaQuery.paddingOf(context).top;
-    final light = !_past || Theme.of(context).brightness == Brightness.dark;
-    return Scaffold(
-      bottomNavigationBar: widget.dock.isEmpty ? null : Dock(children: widget.dock),
-      body: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: light ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
-        child: Stack(children: [
-          NotificationListener<ScrollNotification>(
-            onNotification: (n) {
-              final past = n.metrics.axis == Axis.vertical &&
-                  n.metrics.pixels > widget.photoHeight - inset - (widget.bar == null ? 0 : 64);
-              if (n.metrics.axis == Axis.vertical && past != _past) setState(() => _past = past);
-              return false;
-            },
-            child: ListView(padding: EdgeInsets.zero, children: widget.children),
+    // The title crosses the edge of the photo, so the page is dark in both modes.
+    return Theme(
+      data: AppTheme.dark,
+      child: Builder(
+        builder: (context) => Scaffold(
+          bottomNavigationBar: widget.dock.isEmpty ? null : Dock(children: widget.dock),
+          body: LightStatusBar(
+            child: Stack(children: [
+              NotificationListener<ScrollNotification>(
+                onNotification: (n) {
+                  final past = n.metrics.axis == Axis.vertical &&
+                      n.metrics.pixels > widget.photoHeight - inset - (widget.bar == null ? 0 : 64);
+                  if (n.metrics.axis == Axis.vertical && past != _past) setState(() => _past = past);
+                  return false;
+                },
+                child: ListView(padding: EdgeInsets.zero, children: widget.children),
+              ),
+              if (_past)
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: inset + (widget.bar == null ? 0 : 64),
+                  child: ColoredBox(color: context.c.bg),
+                ),
+              if (widget.bar case final bar?)
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: SafeArea(
+                      bottom: false, child: Padding(padding: const EdgeInsets.fromLTRB(20, 4, 20, 0), child: bar)),
+                ),
+            ]),
           ),
-          if (_past)
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              height: inset + (widget.bar == null ? 0 : 64),
-              child: ColoredBox(color: context.c.bg),
-            ),
-          if (widget.bar case final bar?)
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child:
-                  SafeArea(bottom: false, child: Padding(padding: const EdgeInsets.fromLTRB(12, 8, 12, 0), child: bar)),
-            ),
-        ]),
+        ),
       ),
     );
   }
 }
 
-/// Small label on a photo, such as the day of a session.
+/// Small label on a photo, its left edge slanted, such as the day of a session.
 class PhotoTag extends StatelessWidget {
   const PhotoTag(this.text, {super.key, this.icon, this.strong = false});
   final String text;
@@ -246,89 +239,71 @@ class PhotoTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = TekColors.hero, color = strong ? c.on : c.text;
+    final color = strong ? Palette.carbon : Palette.chalk;
     return DecoratedBox(
-      decoration:
-          BoxDecoration(color: strong ? c.tint : const Color(0xB30D0B0A), borderRadius: BorderRadius.circular(8)),
+      decoration: ShapeDecoration(
+          color: strong ? Palette.chalk : Palette.carbon, shape: const SlantBorder(cut: 9, right: false)),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        padding: const EdgeInsets.fromLTRB(18, 7, 12, 7),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          if (icon != null) ...[Icon(icon, size: 13, color: color), const SizedBox(width: 6)],
-          Flexible(child: Text(text, style: context.t.labelLarge!.copyWith(color: color))),
+          if (icon != null) ...[TekIcon(icon, size: 14, color: color), const SizedBox(width: 6)],
+          Flexible(child: Text(text, style: context.t.labelLarge!.copyWith(color: color, fontWeight: FontWeight.w700))),
         ]),
       ),
     );
   }
 }
 
-/// Wide card: text on the left, the photo on the right melting into it. Dark in both modes, like
-/// every photo card. Grows with its text.
+/// Row with a photo on the left, its right edge slanted, and text beside it. Grows with its text.
 class PhotoStrip extends StatelessWidget {
   const PhotoStrip(
-      {super.key, required this.image, required this.child, this.height = 116, this.selected = false, this.onTap});
+      {super.key,
+      required this.image,
+      required this.child,
+      this.height = 96,
+      this.photoWidth = 116,
+      this.selected = false,
+      this.trailing,
+      this.onTap});
   final String image;
   final Widget child;
-  final double height;
+  final double height, photoWidth;
 
-  /// Outlined in the accent colour (today's session).
+  /// Today's: a yellow edge.
   final bool selected;
+  final Widget? trailing;
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => Theme(
-        data: AppTheme.hero,
-        child: Builder(builder: (context) {
-          final c = context.c;
-          return Material(
-            color: c.bg,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppSizes.borderRadiusLg),
-              side: selected ? BorderSide(color: c.tint, width: 2) : BorderSide.none,
+  Widget build(BuildContext context) => Material(
+        color: context.c.group,
+        child: InkWell(
+          onTap: onTap,
+          child: Stack(children: [
+            Positioned(
+              left: 0,
+              top: 0,
+              bottom: 0,
+              width: photoWidth,
+              child: SlantClip(
+                cut: 18,
+                left: false,
+                child: FocusPhoto(image, fallback: (_) => ColoredBox(color: context.c.fill)),
+              ),
             ),
-            clipBehavior: Clip.antiAlias,
-            child: Stack(children: [
-              Positioned.fill(
-                child: FractionallySizedBox(
-                  alignment: Alignment.centerRight,
-                  widthFactor: 0.58,
-                  child: Stack(clipBehavior: Clip.none, fit: StackFit.expand, children: [
-                    FocusPhoto(image, fallback: (_) => const SizedBox()),
-                    // One point wider, so the photo's edge never shows as a line.
-                    Positioned(
-                      left: -1,
-                      top: 0,
-                      right: 0,
-                      bottom: 0,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(stops: const [0.01, 0.6], colors: [c.bg, c.bg.withValues(alpha: 0)]),
-                        ),
-                      ),
-                    ),
-                  ]),
-                ),
+            if (selected) Positioned(left: 0, top: 0, bottom: 0, width: 5, child: ColoredBox(color: context.c.action)),
+            ConstrainedBox(
+              constraints: BoxConstraints(minHeight: height, minWidth: double.infinity),
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(photoWidth + 14, 12, 14, 12),
+                child: Row(children: [
+                  Expanded(child: DefaultTextStyle(style: context.t.bodyMedium!, child: child)),
+                  if (trailing != null) ...[const SizedBox(width: 12), trailing!],
+                ]),
               ),
-              InkWell(
-                onTap: onTap,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: height, minWidth: double.infinity),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    heightFactor: 1,
-                    child: FractionallySizedBox(
-                      widthFactor: 0.66,
-                      alignment: Alignment.centerLeft,
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
-                        child: DefaultTextStyle(style: context.t.bodyMedium!, child: child),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ]),
-          );
-        }),
+            ),
+          ]),
+        ),
       );
 }
 
@@ -347,66 +322,39 @@ class DayStop {
   final VoidCallback? onTap;
 }
 
-/// The training days of a week from top to bottom: a rail with what is done, and a photo card each.
+/// The training days of a week from top to bottom: the plate of the day, and a photo row each.
 class DayTimeline extends StatelessWidget {
   const DayTimeline({super.key, required this.days});
   final List<DayStop> days;
 
   @override
-  Widget build(BuildContext context) {
-    final c = context.c;
-    Widget rail(bool shown, bool done) =>
-        Expanded(child: Container(width: 2, color: shown ? (done ? c.tint : c.track) : null));
-    return Column(children: [
-      for (final (i, d) in days.indexed)
-        IntrinsicHeight(
-          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            ExcludeSemantics(
-              child: SizedBox(
-                width: 24,
-                child: Column(children: [
-                  rail(i > 0, i > 0 && days[i - 1].mark == DayMark.done),
-                  Container(
-                    width: 24,
-                    height: 24,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: d.mark == DayMark.done ? c.tint : null,
-                      border:
-                          Border.all(color: d.mark == DayMark.planned || d.mark == null ? c.track : c.tint, width: 3),
-                    ),
-                    child: d.mark == DayMark.done ? Icon(CupertinoIcons.checkmark, size: 12, color: c.on) : null,
-                  ),
-                  rail(i < days.length - 1, d.mark == DayMark.done),
-                ]),
-              ),
-            ),
-            const SizedBox(width: 12),
+  Widget build(BuildContext context) => Column(children: [
+        for (final (i, d) in days.indexed) ...[
+          if (i > 0) const SizedBox(height: 8),
+          Row(children: [
+            WeekPlate(d.mark ?? DayMark.planned),
+            const SizedBox(width: 14),
             Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 5),
-                child: PhotoStrip(
-                  key: d.key,
-                  image: ExercisePhoto.asset(d.image ?? ''),
-                  selected: d.mark == DayMark.today,
-                  onTap: d.onTap,
-                  child: Builder(
-                    builder: (context) =>
-                        Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                      Text(d.label, style: context.t.labelMedium!.copyWith(color: context.c.tint)),
-                      const SizedBox(height: 2),
-                      Text(d.title, style: context.t.titleLarge),
-                      const SizedBox(height: 2),
-                      Text(d.text),
-                    ]),
-                  ),
+              child: PhotoStrip(
+                key: d.key,
+                image: ExercisePhoto.asset(d.image ?? ''),
+                selected: d.mark == DayMark.today,
+                onTap: d.onTap,
+                child: Builder(
+                  builder: (context) =>
+                      Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                    Text(d.label, style: context.t.labelMedium),
+                    const SizedBox(height: 2),
+                    Text(d.title, style: context.t.titleLarge),
+                    const SizedBox(height: 2),
+                    Text(d.text),
+                  ]),
                 ),
               ),
             ),
           ]),
-        ),
-    ]);
-  }
+        ],
+      ]);
 }
 
 /// Back to the previous screen, or to [fallback] when this one was opened directly. Screens inside
@@ -422,34 +370,32 @@ class TekBack extends StatelessWidget {
     final label = MaterialLocalizations.of(context).backButtonTooltip;
     void back() => context.canPop() ? context.pop() : context.go(fallback);
     return onPhoto
-        ? RoundButton(icon: CupertinoIcons.back, label: label, onPhoto: true, onPressed: back)
-        : IconButton(icon: const Icon(CupertinoIcons.back), tooltip: label, onPressed: back);
+        ? RoundButton(icon: TekIcons.back, label: label, onPhoto: true, onPressed: back)
+        : SlantIconButton(icon: LookIcons.back, label: label, onPressed: back);
   }
 }
 
-/// What the coach has to say: a chat icon and one or two short sentences.
+/// What the coach has to say: the rising chevrons and one or two short sentences.
 class CoachNote extends StatelessWidget {
   const CoachNote({super.key, this.title, required this.text});
   final String? title;
   final String text;
 
   @override
-  Widget build(BuildContext context) => Panel(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(CupertinoIcons.chat_bubble, size: 20, color: context.c.text2),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text.rich(
-              TextSpan(children: [
-                if (title != null) TextSpan(text: '$title ', style: const TextStyle(fontWeight: FontWeight.w600)),
-                TextSpan(text: text),
-              ]),
-              style: context.t.bodyMedium!.copyWith(color: context.c.text),
-            ),
+  Widget build(BuildContext context) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Padding(
+            padding: const EdgeInsets.only(top: 3), child: LookGlyph(LookIcons.rise, size: 26, color: context.c.text)),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Text.rich(
+            TextSpan(children: [
+              if (title != null) TextSpan(text: '$title\n', style: const TextStyle(fontWeight: FontWeight.w700)),
+              TextSpan(text: text),
+            ]),
+            style: context.t.bodyMedium!.copyWith(color: context.c.text),
           ),
-        ]),
-      );
+        ),
+      ]);
 }
 
 // ── Grouped lists ──────────────────────────────────────────────────────────────────────────
@@ -469,13 +415,11 @@ class TekGroup extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
       if (header != null)
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 7),
-          child: Semantics(header: true, child: Text(header!, style: context.t.labelLarge!.copyWith(color: c.text2))),
+          padding: const EdgeInsets.fromLTRB(0, 0, 0, 10),
+          child: Semantics(header: true, child: Text(header!, style: AppText.button(22, color: c.text))),
         ),
       Material(
         color: c.group,
-        borderRadius: BorderRadius.circular(AppSizes.borderRadiusLg),
-        clipBehavior: Clip.antiAlias,
         child: Column(children: [
           for (var i = 0; i < children.length; i++) ...[
             if (i > 0)
@@ -485,12 +429,12 @@ class TekGroup extends StatelessWidget {
         ]),
       ),
       if (footer != null)
-        Padding(padding: const EdgeInsets.fromLTRB(16, 7, 16, 0), child: Text(footer!, style: context.t.bodySmall)),
+        Padding(padding: const EdgeInsets.only(top: 8), child: Text(footer!, style: context.t.bodySmall)),
     ]);
   }
 }
 
-/// A small icon on a copper-tinted square, in front of a row.
+/// A small icon on a slanted square, in front of a row.
 class IconBadge extends StatelessWidget {
   const IconBadge(this.icon, {super.key, this.color, this.size = 34});
   final IconData icon;
@@ -499,13 +443,12 @@ class IconBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        width: size,
+        width: size + 6,
         height: size,
-        decoration: BoxDecoration(
-          color: color?.withValues(alpha: 0.16) ?? context.c.soft,
-          borderRadius: BorderRadius.circular(size * 0.3),
-        ),
-        child: Icon(icon, size: size * 0.53, color: color ?? context.c.tint),
+        alignment: Alignment.center,
+        decoration: ShapeDecoration(
+            color: color?.withValues(alpha: 0.18) ?? context.c.fill, shape: SlantBorder(cut: size * .2)),
+        child: TekIcon(icon, size: size * 0.53, color: color ?? context.c.text),
       );
 }
 
@@ -545,17 +488,17 @@ class TekRow extends StatelessWidget {
     final c = context.c, t = context.t;
     final lead = leading ??
         (photo != null
-            ? ExercisePhoto(photo!, width: 56, height: 56)
+            ? SlantPhoto(ExercisePhoto.asset(photo!), width: 74, height: 56, cut: 12)
             : icon != null
-                ? SizedBox(width: 24, child: Icon(icon, size: 20, color: c.text2))
+                ? SizedBox(width: 24, child: TekIcon(icon, size: 20, color: c.text2))
                 : null);
     return InkWell(
       onTap: onTap,
       onLongPress: onLongPress,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 52),
+        constraints: const BoxConstraints(minHeight: 56),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
           child: LayoutBuilder(
               builder: (context, box) => Row(children: [
                     if (lead != null) ...[lead, const SizedBox(width: 12)],
@@ -564,11 +507,11 @@ class TekRow extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(title,
+                            WholeWords(title,
                                 style: strong
-                                    ? t.titleMedium!.copyWith(color: color)
-                                    : t.bodyLarge!.copyWith(color: color)),
-                            if (subtitle != null) Text(subtitle!, style: t.bodyMedium),
+                                    ? t.titleLarge!.copyWith(fontSize: 17, color: color)
+                                    : t.titleMedium!.copyWith(color: color)),
+                            if (subtitle != null) Text(subtitle!, style: t.bodySmall),
                           ]),
                     ),
                     if (value != null) ...[
@@ -586,7 +529,7 @@ class TekRow extends StatelessWidget {
                     if (trailing != null) ...[const SizedBox(width: 12), trailing!],
                     if (trailing == null && onTap != null && chevron) ...[
                       const SizedBox(width: 8),
-                      Icon(CupertinoIcons.chevron_forward, size: 15, color: c.text2),
+                      TekIcon(TekIcons.chevronForward, size: 15, color: c.text2),
                     ],
                   ])),
         ),
@@ -597,7 +540,7 @@ class TekRow extends StatelessWidget {
 
 // ── Choices ────────────────────────────────────────────────────────────────────────────────
 
-/// Full-width single choice.
+/// Full-width single choice; the chosen one turns Chalk and gets a check.
 class TekOption extends StatelessWidget {
   const TekOption(
       {super.key,
@@ -614,45 +557,46 @@ class TekOption extends StatelessWidget {
   final Widget? above, trailing;
 
   @override
-  Widget build(BuildContext context) {
-    final c = context.c, t = context.t;
-    return Semantics(
-      button: true,
-      selected: selected,
-      child: Material(
-        color: selected ? c.soft : c.group,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppSizes.borderRadiusLg),
-          side: selected ? BorderSide(color: c.tint, width: 2) : BorderSide.none,
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 60),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-              child: Column(mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
-                if (above != null) ...[above!, const SizedBox(height: 4)],
-                Row(children: [
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(title, style: subtitle == null ? t.bodyLarge : t.titleMedium),
-                      if (subtitle != null) Text(subtitle!, style: t.bodyMedium),
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        selected: selected,
+        child: Theme(
+          data: selected ? AppTheme.chalk : Theme.of(context),
+          child: Builder(builder: (context) {
+            final c = context.c, t = context.t;
+            return Material(
+              color: c.group,
+              shape: const SlantBorder(cut: AppSizes.slantMd),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: onTap,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 60),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 11),
+                    child:
+                        Column(mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
+                      if (above != null) ...[above!, const SizedBox(height: 4)],
+                      Row(children: [
+                        Expanded(
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text(title, style: t.titleLarge!.copyWith(fontSize: 17)),
+                            if (subtitle != null) Text(subtitle!, style: t.bodyMedium),
+                          ]),
+                        ),
+                        const SizedBox(width: 12),
+                        if (trailing != null) ...[trailing!, const SizedBox(width: 8)],
+                        SizedBox(
+                            width: 24, child: selected ? LookGlyph(LookIcons.done, size: 22, color: c.text) : null),
+                      ]),
                     ]),
                   ),
-                  const SizedBox(width: 12),
-                  if (trailing != null) ...[trailing!, const SizedBox(width: 8)],
-                  Icon(selected ? CupertinoIcons.checkmark_circle_fill : CupertinoIcons.circle,
-                      size: 24, color: selected ? c.tint : c.text2),
-                ]),
-              ]),
-            ),
-          ),
+                ),
+              ),
+            );
+          }),
         ),
-      ),
-    );
-  }
+      );
 }
 
 /// Picture tile with its name below; any number can be selected.
@@ -683,7 +627,6 @@ class TekTile extends StatelessWidget {
         opacity: dimmed ? 0.45 : 1,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(20),
           child: Column(children: [
             AspectRatio(
               aspectRatio: 1,
@@ -693,13 +636,10 @@ class TekTile extends StatelessWidget {
                   if (selected) ...[
                     Positioned.fill(
                       child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(box.maxWidth * 0.21),
-                          border: Border.all(color: c.tint, width: 3),
-                        ),
+                        decoration: BoxDecoration(border: Border.all(color: c.tint, width: 3)),
                       ),
                     ),
-                    const Positioned(top: 8, right: 8, child: Tick()),
+                    const Positioned(top: 0, right: 0, child: Tick()),
                   ],
                 ]),
               ),
@@ -707,7 +647,8 @@ class TekTile extends StatelessWidget {
             const SizedBox(height: 6),
             Text(label,
                 textAlign: TextAlign.center,
-                style: context.t.bodyMedium!.copyWith(color: c.text, fontWeight: selected ? FontWeight.w600 : null)),
+                style: context.t.bodyMedium!
+                    .copyWith(color: c.text, fontWeight: selected ? FontWeight.w700 : FontWeight.w500)),
           ]),
         ),
       ),
@@ -734,18 +675,21 @@ class TileGrid extends StatelessWidget {
       });
 }
 
+/// The check of a selected tile.
 class Tick extends StatelessWidget {
   const Tick({super.key});
   @override
   Widget build(BuildContext context) => Container(
-        width: 28,
+        width: 36,
         height: 28,
-        decoration: BoxDecoration(color: context.c.tint, shape: BoxShape.circle),
-        child: Icon(CupertinoIcons.checkmark, size: 15, color: context.c.on),
+        alignment: Alignment.center,
+        decoration: ShapeDecoration(color: context.c.tint, shape: const SlantBorder(cut: 8, right: false)),
+        child: Padding(
+            padding: const EdgeInsets.only(left: 6), child: LookGlyph(LookIcons.done, size: 16, color: context.c.on)),
       );
 }
 
-/// Pill chip; the selected one is filled with the text colour, never blue.
+/// Slanted filter; the chosen one is Chalk. Drawn 44 high inside a 48 dp target.
 class TekChip extends StatelessWidget {
   const TekChip(
       {super.key,
@@ -754,52 +698,51 @@ class TekChip extends StatelessWidget {
       required this.onTap,
       this.icon,
       this.expand = false,
+      this.fontSize = 17,
+      this.onPhoto = false,
       this.semanticLabel});
   final String label;
-  final bool selected, expand;
+  final bool selected, expand, onPhoto;
   final VoidCallback? onTap;
   final IconData? icon;
+  final double fontSize;
   final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
     final c = context.c;
     final color = selected ? c.on : c.text;
-    return Semantics(
-      button: true,
-      selected: selected,
+    return Pressable(
+      onTap: onTap,
       label: semanticLabel ?? label,
-      excludeSemantics: true,
-      child: Material(
-        color: selected ? c.tint : c.fill,
-        shape: const StadiumBorder(),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Container(
-            constraints: const BoxConstraints(minHeight: AppSizes.minTapTarget, minWidth: AppSizes.minTapTarget),
-            padding: EdgeInsets.symmetric(horizontal: expand ? 4 : 16),
-            child: Row(
-                mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (icon != null) ...[Icon(icon, size: 17, color: color), const SizedBox(width: 6)],
-                  Flexible(
-                    child: Text(label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: context.t.bodyMedium!
-                            .copyWith(color: color, fontWeight: selected ? FontWeight.w600 : FontWeight.w500)),
-                  ),
-                ]),
-          ),
-        ),
+      selected: selected,
+      center: !expand,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+        margin: expand ? const EdgeInsets.symmetric(vertical: 2) : EdgeInsets.zero,
+        padding: EdgeInsets.symmetric(horizontal: expand ? 10 : 17, vertical: 4),
+        decoration: ShapeDecoration(
+            color: selected ? c.tint : (onPhoto ? Palette.overPhoto : c.group),
+            shape: const SlantBorder(cut: AppSizes.slantChip)),
+        child: Row(
+            mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (icon != null) ...[TekIcon(icon, size: 17, color: color), const SizedBox(width: 6)],
+              Flexible(
+                // Side by side the chips share the width: a long word gets smaller, never cut.
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(label, maxLines: 1, style: AppText.chip(fontSize, color: color)),
+                ),
+              ),
+            ]),
       ),
     );
   }
 }
 
-/// Segmented control for two to four short choices.
+/// Two to four short choices side by side.
 class TekSegments<T> extends StatelessWidget {
   const TekSegments({super.key, required this.items, required this.value, required this.onChanged, this.keyOf});
   final Map<T, String> items;
@@ -808,28 +751,24 @@ class TekSegments<T> extends StatelessWidget {
   final Key Function(T)? keyOf;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-        decoration: BoxDecoration(color: context.c.fill, borderRadius: BorderRadius.circular(26)),
-        child: Padding(
-          padding: const EdgeInsets.all(2),
-          child: Row(children: [
-            for (final e in items.entries)
-              Expanded(
-                child: TekChip(
-                    key: keyOf?.call(e.key),
-                    label: e.value,
-                    selected: e.key == value,
-                    expand: true,
-                    onTap: () => onChanged(e.key)),
-              ),
-          ]),
-        ),
-      );
+  Widget build(BuildContext context) => Row(children: [
+        for (final (i, e) in items.entries.indexed) ...[
+          if (i > 0) const SizedBox(width: 2),
+          Expanded(
+            child: TekChip(
+                key: keyOf?.call(e.key),
+                label: e.value,
+                selected: e.key == value,
+                expand: true,
+                onTap: () => onChanged(e.key)),
+          ),
+        ],
+      ]);
 }
 
 // ── Buttons ────────────────────────────────────────────────────────────────────────────────
 
-/// Compact pill button.
+/// Compact slanted button.
 class SmallButton extends StatelessWidget {
   const SmallButton(
       {super.key, required this.label, required this.onPressed, this.icon, this.primary = false, this.color});
@@ -842,25 +781,25 @@ class SmallButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.c;
-    final fg = primary ? c.on : color ?? c.text;
-    return TextButton(
-      onPressed: onPressed,
-      style: TextButton.styleFrom(
-        backgroundColor: primary ? c.tint : c.fill,
-        foregroundColor: fg,
-        minimumSize: const Size(AppSizes.minTapTarget, AppSizes.minTapTarget),
-        padding: const EdgeInsets.symmetric(horizontal: 18),
-        shape: const StadiumBorder(),
+    final fg = onPressed == null ? c.text2 : (primary ? c.onAction : color ?? c.text);
+    return Pressable(
+      onTap: onPressed,
+      label: label,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 44),
+        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 8),
+        decoration: ShapeDecoration(
+            color: primary && onPressed != null ? c.action : c.fill, shape: const SlantBorder(cut: AppSizes.slantMd)),
+        child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
+          if (icon != null) ...[TekIcon(icon, size: 17, color: fg), const SizedBox(width: 8)],
+          Flexible(child: Text(label, textAlign: TextAlign.center, style: AppText.button(17, color: fg))),
+        ]),
       ),
-      child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
-        if (icon != null) ...[Icon(icon, size: 17, color: fg), const SizedBox(width: 7)],
-        Flexible(child: Text(label, textAlign: TextAlign.center)),
-      ]),
     );
   }
 }
 
-/// Round button, 48 dp, for bars and for controls over photos.
+/// Slanted square button with one icon, 48 dp, for bars and for controls over photos.
 class RoundButton extends StatelessWidget {
   const RoundButton(
       {super.key,
@@ -870,27 +809,33 @@ class RoundButton extends StatelessWidget {
       this.size = 48,
       this.iconSize = 20,
       this.onPhoto = false,
-      this.color});
+      this.color,
+      this.iconColor});
   final IconData icon;
   final String label;
   final VoidCallback? onPressed;
   final double size, iconSize;
   final bool onPhoto;
-  final Color? color;
+  final Color? color, iconColor;
 
   @override
-  Widget build(BuildContext context) => IconButton(
-        tooltip: label,
-        onPressed: onPressed,
-        style: IconButton.styleFrom(
-          fixedSize: Size.square(size),
-          minimumSize: Size.square(size),
-          backgroundColor: onPhoto ? const Color(0xA80D0B0A) : color ?? context.c.fill,
-          foregroundColor: onPhoto ? Colors.white : context.c.text,
-          disabledBackgroundColor: color ?? context.c.fill.withValues(alpha: 0.5),
-        ),
-        icon: Icon(icon, size: iconSize),
-      );
+  Widget build(BuildContext context) {
+    final c = context.c;
+    return Pressable(
+      onTap: onPressed,
+      label: label,
+      tooltip: label,
+      child: Container(
+        width: size,
+        height: size - 4,
+        alignment: Alignment.center,
+        decoration:
+            ShapeDecoration(color: onPhoto ? Palette.overPhoto : color ?? c.fill, shape: SlantBorder(cut: size * .21)),
+        child: TekIcon(icon,
+            size: iconSize, color: onPressed == null ? c.text2 : iconColor ?? (onPhoto ? Palette.chalk : c.text)),
+      ),
+    );
+  }
 }
 
 /// Page with one docked main action at the bottom that content scrolls under.
@@ -902,30 +847,31 @@ class DockedPage extends StatelessWidget {
       required this.dock,
       this.padding,
       this.gap = 20,
-      this.behindAppBar = false});
+      this.title,
+      this.leading});
   final PreferredSizeWidget? appBar;
+
+  /// With a title the page looks like every other one: [LookPage].
+  final String? title;
+  final Widget? leading;
   final List<Widget> children;
   final List<Widget> dock;
   final EdgeInsets? padding;
   final double gap;
-  final bool behindAppBar;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: appBar,
-        extendBodyBehindAppBar: behindAppBar,
-        bottomNavigationBar: dock.isEmpty ? null : Dock(children: dock),
-        body: SafeArea(
-          top: !behindAppBar,
-          bottom: false,
-          child: ListView(
-            padding: padding ?? const EdgeInsets.fromLTRB(20, 8, 20, 24),
-            children: [
-              for (var i = 0; i < children.length; i++) ...[if (i > 0) SizedBox(height: gap), children[i]],
-            ],
-          ),
-        ),
-      );
+  Widget build(BuildContext context) {
+    final below = dock.isEmpty ? null : Dock(children: dock);
+    final list = ListView(
+      padding: padding ?? EdgeInsets.fromLTRB(20, title == null ? 8 : 18, 20, 24),
+      children: [
+        for (var i = 0; i < children.length; i++) ...[if (i > 0) SizedBox(height: gap), children[i]],
+      ],
+    );
+    return title == null
+        ? Scaffold(appBar: appBar, bottomNavigationBar: below, body: SafeArea(bottom: false, child: list))
+        : LookPage(title: title!, leading: leading, dock: below, body: list);
+  }
 }
 
 class Dock extends StatelessWidget {
@@ -938,7 +884,7 @@ class Dock extends StatelessWidget {
         child: SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+            padding: const EdgeInsets.fromLTRB(20, 10, 20, 8),
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               for (var i = 0; i < children.length; i++) ...[if (i > 0) const SizedBox(height: 6), children[i]],
             ]),
@@ -954,10 +900,7 @@ class SectionTitle extends StatelessWidget {
   final Widget? trailing;
 
   @override
-  Widget build(BuildContext context) => Row(children: [
-        Expanded(child: Semantics(header: true, child: Text(text, style: context.t.headlineSmall))),
-        if (trailing != null) trailing!,
-      ]);
+  Widget build(BuildContext context) => SectionHead(text, trailing: trailing);
 }
 
 // ── Plates, week and phases ────────────────────────────────────────────────────────────────
@@ -991,6 +934,9 @@ List<double> _lbShapes(double lb) {
   return out;
 }
 
+/// The plates to draw for [weight] in [unit], one side of the bar.
+List<double> barPlates(double weight, String unit) => unit == 'lb' ? _lbShapes(weight) : platesPerSide(weight);
+
 /// A barbell carrying the plates for a weight. Decorative: the weight is always written next to it.
 class BarbellDrawing extends StatelessWidget {
   const BarbellDrawing({super.key, required this.weight, this.unit = 'kg', this.height = 74});
@@ -1005,8 +951,7 @@ class BarbellDrawing extends StatelessWidget {
         child: SizedBox(
           height: height,
           width: double.infinity,
-          child: CustomPaint(
-              painter: _BarbellPainter(unit == 'lb' ? _lbShapes(weight) : platesPerSide(weight), context.c)),
+          child: CustomPaint(painter: _BarbellPainter(barPlates(weight, unit), context.c)),
         ),
       );
 }
@@ -1025,29 +970,20 @@ class _BarbellPainter extends CustomPainter {
     canvas
       ..translate(size.width / 2, size.height / 2)
       ..scale(scale);
-    void box(double x, double w, double h, Color color, [double r = 2]) => canvas.drawRRect(
-        RRect.fromRectAndRadius(Rect.fromLTWH(x, -h / 2, w, h), Radius.circular(r)), Paint()..color = color);
-    box(-110.5, 221, 4, c.text2);
+    void box(double x, double w, double h, Color color) =>
+        canvas.drawRect(Rect.fromLTWH(x, -h / 2, w, h), Paint()..color = color);
+    box(-110.5, 221, 5, c.text2);
     for (final side in [1.0, -1.0]) {
       canvas
         ..save()
         ..scale(side, 1);
-      box(116, 58, 7, c.track);
-      box(110, 6, 16, c.text2);
+      box(116, 58, 8, c.text2);
+      box(110, 6, 20, c.text);
       var x = 118.0;
-      for (final p in plates) {
+      for (final (i, p) in plates.indexed) {
         if (x > 170) break; // more plates than the sleeve shows
-        box(
-            x,
-            _w[p]!,
-            _h[p]!,
-            p >= 20
-                ? c.steel
-                : p >= 5
-                    ? c.steel2
-                    : c.text2,
-            3);
-        x += _w[p]! + 3;
+        box(x, _w[p]!, _h[p]!, switch (i % 3) { 0 => c.text, 1 => c.steel2, _ => c.track });
+        x += _w[p]! + 2;
       }
       canvas.restore();
     }
@@ -1068,108 +1004,130 @@ String weekdayName(int weekday, String languageCode) {
 /// Mark of one day in the week bar.
 enum DayMark { rest, planned, today, done }
 
-/// The week as a loaded bar: training days are plates, rest days are gaps on the bar.
+/// One day of the week as a plate: tall on a training day, a sliver on a rest day.
+class WeekPlate extends StatelessWidget {
+  const WeekPlate(this.mark, {super.key, this.width = 14, this.height = 34});
+  final DayMark mark;
+  final double width, height;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    return SizedBox(
+      width: width,
+      height: height,
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        child: Container(
+          height: mark == DayMark.rest ? 6 : height,
+          color: switch (mark) { DayMark.done => c.text, DayMark.today => c.action, _ => c.fill },
+        ),
+      ),
+    );
+  }
+}
+
+/// The week in plates: done in Chalk, today in yellow, still to come in Steel.
 class WeekBar extends StatelessWidget {
-  const WeekBar({super.key, required this.marks, required this.semanticLabel, this.onTapDay, this.selectable = false});
+  const WeekBar(
+      {super.key,
+      required this.marks,
+      required this.semanticLabel,
+      this.onTapDay,
+      this.selectable = false,
+      this.today});
 
   /// Monday first, seven entries.
   final List<DayMark> marks;
   final String semanticLabel;
 
-  /// Set in the day picker: called with the weekday, 1 = Monday.
+  /// Called with the weekday, 1 = Monday. In the day picker every day can be tapped.
   final ValueChanged<int>? onTapDay;
   final bool selectable;
 
+  /// Weekday whose name is written in bold.
+  final int? today;
+
   @override
   Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context), c = context.c;
+    final l = AppLocalizations.of(context);
     final days = weekdayShort(l);
     final lang = Localizations.localeOf(context).languageCode;
-    final full = [for (var i = 1; i <= 7; i++) weekdayName(i, lang)];
-    final row = Stack(children: [
-      Positioned(
-        left: 0,
-        right: 0,
-        top: 21,
-        child: Container(height: 6, decoration: BoxDecoration(color: c.track, borderRadius: BorderRadius.circular(3))),
-      ),
-      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        for (var i = 0; i < 7; i++)
-          Expanded(
-            child: _day(context, marks[i], days[i], full[i], onTapDay == null ? null : () => onTapDay!(i + 1),
-                Key('day-${i + 1}')),
-          ),
-      ]),
+    final row = Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      for (var i = 0; i < 7; i++)
+        Expanded(
+          child: _day(
+              context,
+              marks[i],
+              days[i],
+              weekdayName(i + 1, lang),
+              i + 1 == today || marks[i] == DayMark.today,
+              onTapDay == null || (!selectable && marks[i] == DayMark.rest) ? null : () => onTapDay!(i + 1),
+              Key('day-${i + 1}')),
+        ),
     ]);
-    if (selectable) return row;
+    if (onTapDay != null) return row;
     return Semantics(label: semanticLabel, excludeSemantics: true, child: row);
   }
 
-  Widget _day(BuildContext context, DayMark mark, String short, String full, VoidCallback? onTap, Key key) {
+  Widget _day(BuildContext context, DayMark mark, String short, String full, bool bold, VoidCallback? onTap, Key key) {
     final c = context.c;
-    final on = mark != DayMark.rest;
-    final plate = switch (mark) {
-      DayMark.rest when !selectable => Container(
-          width: 8, height: 20, decoration: BoxDecoration(color: c.track, borderRadius: BorderRadius.circular(3))),
-      DayMark.done => Plate(size: 42, color: c.tint, child: Icon(CupertinoIcons.checkmark, size: 18, color: c.on)),
-      DayMark.today => Container(
-          width: 42,
-          height: 42,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(color: c.bg, shape: BoxShape.circle, border: Border.all(color: c.tint, width: 3)),
-          child: Icon(CupertinoIcons.play_fill, size: 15, color: c.tint)),
-      _ => Container(
-          width: 42,
-          height: 42,
-          decoration: BoxDecoration(
-              color: selectable ? c.group : c.bg,
-              shape: BoxShape.circle,
-              border: Border.all(color: c.track, width: 3))),
-    };
-    final content = Column(children: [
-      SizedBox(height: 48, child: Center(child: plate)),
-      const SizedBox(height: 2),
+    final strong = bold || (selectable && mark == DayMark.done);
+    final content = Column(mainAxisSize: MainAxisSize.min, children: [
+      WeekPlate(mark, width: selectable ? 22 : 14, height: selectable ? 48 : 34),
+      const SizedBox(height: 8),
       MediaQuery.withClampedTextScaling(
-        maxScaleFactor: 1.4,
+        maxScaleFactor: 1.3,
         child: Text(short,
             maxLines: 1,
-            style: context.t.bodySmall!
-                .copyWith(color: on ? c.text : c.text2, fontWeight: on ? FontWeight.w600 : FontWeight.w400)),
+            style: context.t.labelMedium!
+                .copyWith(color: strong ? c.text : c.text2, fontWeight: strong ? FontWeight.w800 : FontWeight.w500)),
       ),
     ]);
-    if (onTap == null) return content;
+    final l = AppLocalizations.of(context);
+    final label = selectable
+        ? full
+        : '$full, ${switch (mark) {
+            DayMark.done => l.homeDayDone,
+            DayMark.rest => l.homeRestDay,
+            _ => l.homeDayWorkout,
+          }}';
+    if (onTap == null) return Semantics(label: label, excludeSemantics: true, child: content);
     return Semantics(
       button: true,
-      selected: mark == DayMark.done,
-      label: full,
+      selected: selectable ? mark == DayMark.done : null,
+      label: label,
       excludeSemantics: true,
       child: InkResponse(key: key, onTap: onTap, radius: 30, child: content),
     );
   }
 }
 
-/// A solid weight plate with something in the middle.
+/// A weight plate seen from the front, with something in the middle.
 class Plate extends StatelessWidget {
-  const Plate({super.key, required this.size, required this.color, required this.child});
+  const Plate({super.key, required this.size, required this.color, required this.child, this.ring});
   final double size;
   final Color color;
+  final Color? ring;
   final Widget child;
 
   @override
   Widget build(BuildContext context) => Container(
         width: size,
         height: size,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: color,
-          shape: BoxShape.circle,
-          border: Border.all(color: Color.alphaBlend(const Color(0x26000000), color), width: math.max(3, size * 0.07)),
+        padding: EdgeInsets.all(size * .07),
+        decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        child: Container(
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: ring ?? context.c.bg, width: math.max(1.5, size * .02))),
+          child: child,
         ),
-        child: child,
       );
 }
 
-/// Milestone or score plate: a number with a word below. Bronze only for records.
+/// Milestone or score plate: a number with a word below. Records are Chalk, the rest Steel.
 class Medal extends StatelessWidget {
   const Medal(
       {super.key, required this.value, required this.label, this.record = false, this.progress = 1, this.size = 96});
@@ -1187,7 +1145,7 @@ class Medal extends StatelessWidget {
     final color = !reached
         ? c.text2
         : record
-            ? TekColors.onBronze
+            ? c.on
             : c.text;
     final text = MediaQuery.withClampedTextScaling(
       maxScaleFactor: 1.1,
@@ -1196,18 +1154,18 @@ class Medal extends StatelessWidget {
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text(value, style: AppText.number(size * 0.3, color: color)),
+            Text(value, style: AppText.figure(size * 0.36, color: color)),
             Text(label, style: context.t.labelSmall!.copyWith(color: color)),
           ]),
         ),
       ),
     );
-    if (reached) return Plate(size: size, color: record ? TekColors.bronze : c.plate, child: text);
+    if (reached) return Plate(size: size, color: record ? c.tint : c.plate, ring: record ? c.on : c.track, child: text);
     return SizedBox.square(
       dimension: size,
       child: Stack(fit: StackFit.expand, children: [
         CircularProgressIndicator(
-            value: progress, strokeWidth: 6, color: c.text2, backgroundColor: c.fill, strokeCap: StrokeCap.round),
+            value: progress, strokeWidth: 6, color: c.text2, backgroundColor: c.fill, strokeCap: StrokeCap.butt),
         Center(child: text),
       ]),
     );
@@ -1225,7 +1183,6 @@ class ProgressLine extends StatelessWidget {
   Widget build(BuildContext context) => LinearProgressIndicator(
         value: value.clamp(0, 1),
         minHeight: height,
-        borderRadius: BorderRadius.circular(height / 2),
         color: context.c.tint,
         backgroundColor: context.c.fill,
         semanticsLabel: semanticLabel,
@@ -1244,7 +1201,7 @@ class LineRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(title, style: strong ? context.t.titleMedium : context.t.bodyLarge),
+      Text(title, style: strong ? context.t.titleLarge!.copyWith(fontSize: 17) : context.t.titleMedium),
       if (subtitle != null)
         Text(subtitle!, style: context.t.bodyMedium!.copyWith(fontFeatures: const [FontFeature.tabularFigures()])),
     ]);
@@ -1284,9 +1241,9 @@ class EmptyState extends StatelessWidget {
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 24),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Icon(icon, size: 52, color: context.c.text2),
-            const SizedBox(height: 16),
-            Text(title, textAlign: TextAlign.center, style: context.t.headlineSmall),
+            TekIcon(icon, size: 48, color: context.c.text2),
+            const SizedBox(height: 18),
+            Text(title, textAlign: TextAlign.center, style: AppText.title(34, color: context.c.text, height: .95)),
             const SizedBox(height: 8),
             Text(text, textAlign: TextAlign.center, style: context.t.bodyLarge!.copyWith(color: context.c.text2)),
             if (action != null) ...[const SizedBox(height: 22), action!],
@@ -1316,13 +1273,17 @@ class SheetFrame extends StatelessWidget {
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Semantics(header: true, child: Text(title, style: context.t.headlineSmall)),
-                  if (subtitle != null) Text(subtitle!, style: context.t.bodyMedium),
+                  Semantics(
+                      header: true, child: Text(title, style: AppText.title(34, color: context.c.text, height: .95))),
+                  if (subtitle != null) ...[
+                    const SizedBox(height: 4),
+                    Text(subtitle!, style: context.t.bodyMedium),
+                  ],
                 ]),
               ),
               const SizedBox(width: 12),
               RoundButton(
-                  icon: CupertinoIcons.xmark,
+                  icon: TekIcons.xmark,
                   iconSize: 17,
                   label: AppLocalizations.of(context).closeLabel,
                   onPressed: () => Navigator.pop(context)),
@@ -1336,33 +1297,44 @@ class SheetFrame extends StatelessWidget {
   }
 }
 
-/// Rounded search field.
+/// Slanted search field.
 class SearchField extends StatelessWidget {
-  const SearchField({super.key, required this.hint, required this.onChanged, this.controller, this.onClear});
+  const SearchField(
+      {super.key, required this.hint, required this.onChanged, this.controller, this.onClear, this.autofocus = false});
   final String hint;
   final ValueChanged<String> onChanged;
   final TextEditingController? controller;
   final VoidCallback? onClear;
+  final bool autofocus;
 
   @override
   Widget build(BuildContext context) => TextField(
         controller: controller,
+        autofocus: autofocus,
         onChanged: onChanged,
         textInputAction: TextInputAction.search,
+        style: context.t.bodyLarge,
         decoration: InputDecoration(
           hintText: hint,
-          prefixIcon: Icon(CupertinoIcons.search, size: 20, color: context.c.text2),
+          constraints: const BoxConstraints(minHeight: 50),
+          contentPadding: const EdgeInsets.symmetric(vertical: 13),
+          prefixIcon: Padding(
+            padding: const EdgeInsets.only(left: 22, right: 12),
+            child: Center(widthFactor: 1, heightFactor: 1, child: LookGlyph(LookIcons.search, color: context.c.text2)),
+          ),
+          prefixIconConstraints: const BoxConstraints(minWidth: 54, minHeight: 48),
           suffixIcon: onClear == null
               ? null
-              : IconButton(
-                  tooltip: AppLocalizations.of(context).libraryClearSearch,
-                  icon: Icon(CupertinoIcons.xmark_circle_fill, size: 18, color: context.c.text2),
-                  onPressed: onClear),
-          enabledBorder: const OutlineInputBorder(
-              borderRadius: BorderRadius.all(Radius.circular(24)), borderSide: BorderSide.none),
-          focusedBorder: OutlineInputBorder(
-              borderRadius: const BorderRadius.all(Radius.circular(24)),
-              borderSide: BorderSide(color: context.c.tint, width: 2)),
+              : Padding(
+                  padding: const EdgeInsets.only(right: 12),
+                  child: IconButton(
+                      tooltip: AppLocalizations.of(context).libraryClearSearch,
+                      icon: TekIcon(TekIcons.xmark, size: 16, color: context.c.text2),
+                      onPressed: onClear),
+                ),
+          border: const SlantInputBorder(cut: AppSizes.slant),
+          enabledBorder: const SlantInputBorder(cut: AppSizes.slant),
+          focusedBorder: SlantInputBorder(cut: AppSizes.slant, borderSide: BorderSide(color: context.c.tint, width: 2)),
         ),
       );
 }

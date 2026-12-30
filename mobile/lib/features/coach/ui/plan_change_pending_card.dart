@@ -26,13 +26,7 @@ class PlanChangePendingCard extends ConsumerWidget {
     final change = message.planChangeProposed!;
     final rejected = ref.watch(coachControllerProvider.select((s) => s.rejectedChangeIds.contains(message.id)));
 
-    if (message.planChangeApplied) {
-      return _StatusChip(
-          icon: CupertinoIcons.checkmark_circle_fill, label: l.coachChangeApplied, color: context.c.good);
-    }
-    if (rejected) {
-      return _StatusChip(icon: CupertinoIcons.xmark_circle, label: l.coachChangeDismissed, color: context.c.text2);
-    }
+    final applied = message.planChangeApplied;
 
     final language = Localizations.localeOf(context).languageCode;
     final slugs = {change['old_exercise_slug'], change['new_exercise_slug']}.whereType<String>().toList()..sort();
@@ -40,28 +34,46 @@ class PlanChangePendingCard extends ConsumerWidget {
     final unit = ref.watch(userPrefsProvider).value?.unit ?? 'kg';
     final reason = (language == 'fr' ? change['reason_fr'] : change['reason_en']) as String? ?? '';
 
-    return Padding(
-      padding: const EdgeInsets.only(top: 6, bottom: 4),
-      child: Panel(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(l.coachPlanChangePending, style: context.t.bodyMedium),
+    final c = context.c;
+    return Container(
+      color: c.group,
+      margin: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(l.coachPlanChangePending, style: context.t.bodyMedium),
+        const SizedBox(height: 6),
+        Text(describePlanChange(change, l, names: names, unit: unit),
+            style: context.t.titleMedium!.copyWith(fontSize: 18, height: 1.25, fontWeight: FontWeight.w800)),
+        if (reason.isNotEmpty) ...[const SizedBox(height: 6), Text(reason, style: context.t.bodyMedium)],
+        const SizedBox(height: 14),
+        if (applied || rejected)
+          Semantics(
+            liveRegion: true,
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 48),
+              alignment: Alignment.center,
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+              decoration: ShapeDecoration(color: applied ? c.tint : c.fill, shape: const SlantBorder()),
+              child: Text(applied ? l.coachChangeApplied : l.coachChangeDismissed,
+                  textAlign: TextAlign.center, style: AppText.button(19, color: applied ? c.on : c.text2)),
+            ),
+          )
+        else ...[
+          SlantButton(
+            label: l.coachApplyChange,
+            primary: true,
+            expand: true,
+            height: 48,
+            fontSize: 19,
+            onPressed: () => ref.read(coachControllerProvider.notifier).confirmChange(message.id),
+          ),
           const SizedBox(height: 4),
-          Text(describePlanChange(change, l, names: names, unit: unit), style: context.t.titleMedium),
-          if (reason.isNotEmpty) ...[const SizedBox(height: 4), Text(reason, style: context.t.bodyMedium)],
-          const SizedBox(height: 14),
-          Wrap(spacing: 8, runSpacing: 8, children: [
-            SmallButton(
-              label: l.coachApplyChange,
-              primary: true,
-              onPressed: () => ref.read(coachControllerProvider.notifier).confirmChange(message.id),
-            ),
-            SmallButton(
-              label: l.coachDeclineChange,
-              onPressed: () => ref.read(coachControllerProvider.notifier).rejectChange(message.id),
-            ),
-          ]),
-        ]),
-      ),
+          TextButton(
+            onPressed: () => ref.read(coachControllerProvider.notifier).rejectChange(message.id),
+            child: Text(l.coachDeclineChange),
+          ),
+        ],
+      ]),
     );
   }
 }
@@ -109,19 +121,3 @@ final _exerciseNamesProvider =
   final rows = await ExerciseDao(ref.watch(appDatabaseProvider)).getBySlugs(key.slugs.split(','));
   return {for (final e in rows) e.slug: key.language == 'fr' ? e.nameFr : e.nameEn};
 });
-
-class _StatusChip extends StatelessWidget {
-  const _StatusChip({required this.icon, required this.label, required this.color});
-  final IconData icon;
-  final String label;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => Row(
-        children: [
-          Icon(icon, color: color, size: 18),
-          const SizedBox(width: 4),
-          Text(label, style: context.t.bodyMedium!.copyWith(color: color)),
-        ],
-      );
-}

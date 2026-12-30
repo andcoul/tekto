@@ -8,6 +8,7 @@ import '../../../shared/widgets/tek.dart';
 import '../../coach/ui/coach_launcher.dart';
 import '../domain/plan_provider.dart';
 import '../domain/plan_week_provider.dart';
+import '../../../shared/utils/names.dart';
 
 /// Why each exercise of this week is in the plan (FR-058), readable offline.
 class PlanWhyScreen extends ConsumerWidget {
@@ -23,18 +24,17 @@ class PlanWhyScreen extends ConsumerWidget {
         : ref.watch(planWeekProvider((planId: plan.id, week: plan.currentWeek))).value ?? const <PlanDay>[];
     final hasReasons = week.any((d) => d.exercises.any((x) => (fr ? x.slot.reasonFr : x.slot.reasonEn) != null));
 
-    return Scaffold(
-      appBar: AppBar(leading: const TekBack(fallback: '/plan')),
+    return LookPage(
+      leading: const TekBack(fallback: '/plan'),
+      title: l.planWhyLink,
       body: SafeArea(
         top: false,
-        child: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 32), children: [
-          Semantics(header: true, child: Text(l.planWhyLink, style: context.t.headlineLarge)),
-          const SizedBox(height: 8),
+        child: ListView(padding: const EdgeInsets.fromLTRB(20, 14, 20, 32), children: [
           Text(l.planWhyBody, style: context.t.bodyLarge!.copyWith(color: context.c.text2)),
           const SizedBox(height: 24),
           if (week.isNotEmpty && !hasReasons) ...[CoachNote(text: l.planWhyMissing), const SizedBox(height: 24)],
           for (final d in week) ...[
-            TekGroup(header: fr ? d.session.nameFr : d.session.nameEn, inset: 84, children: [
+            TekGroup(header: splitSessionName(fr ? d.session.nameFr : d.session.nameEn).$1, inset: 84, children: [
               for (final x in d.exercises)
                 TekRow(
                   photo: x.slot.exerciseSlug,
@@ -49,7 +49,7 @@ class PlanWhyScreen extends ConsumerWidget {
           if (plan != null)
             OutlinedButton.icon(
               onPressed: () => openCoach(context, screen: 'plan_overview'),
-              icon: const Icon(CupertinoIcons.chat_bubble, size: 18),
+              icon: const TekIcon(TekIcons.chatBubble, size: 18),
               label: Text(l.planAskCoach),
             ),
         ]),

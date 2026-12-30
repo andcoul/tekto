@@ -38,7 +38,7 @@ class PastChatsSheet extends ConsumerWidget {
       child: chats == null
           ? const SizedBox()
           : chats.isEmpty
-              ? EmptyState(icon: CupertinoIcons.chat_bubble, title: l.coachNoPastChats, text: l.coachNoPastChatsBody)
+              ? EmptyState(icon: TekIcons.chatBubble, title: l.coachNoPastChats, text: l.coachNoPastChatsBody)
               : ListView(children: [
                   for (final MapEntry(key: day, value: list) in days.entries)
                     Padding(
@@ -52,7 +52,7 @@ class PastChatsSheet extends ConsumerWidget {
                             trailing: IconButton(
                               tooltip: l.coachDeleteChat,
                               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                              icon: Icon(CupertinoIcons.trash, size: 19, color: context.c.text2),
+                              icon: TekIcon(TekIcons.trash, size: 19, color: context.c.text2),
                               onPressed: () => _delete(context, ref, chat.id),
                             ),
                           ),

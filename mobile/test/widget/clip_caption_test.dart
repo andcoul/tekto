@@ -2,7 +2,7 @@
 // itself to the bottom of its space, which hid the welcome caption under the screen's fade.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tekto/shared/widgets/bundled_clip.dart';
+import 'package:tekto/shared/widgets/clip_caption.dart';
 
 Future<void> pump(WidgetTester tester, String text) => tester.pumpWidget(MaterialApp(
       home: Stack(fit: StackFit.expand, children: [

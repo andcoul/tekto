@@ -1,4 +1,3 @@
-import 'package:tekto/features/coach/ui/coach_launcher.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,16 +5,34 @@ import 'package:go_router/go_router.dart';
 import '../../../core/di/providers.dart';
 import '../../../core/l10n/gen/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../plan/domain/plan_provider.dart';
-import '../../subscription/domain/entitlement_provider.dart';
-import '../../../shared/widgets/video_player_widget.dart';
+import '../../../shared/models/exercise_model.dart';
 import '../../../shared/models/muscle_groups.dart';
-import '../../../shared/utils/equipment_labels.dart';
-import '../../../shared/widgets/muscle_figure.dart';
+import '../../../shared/widgets/full_video.dart';
 import '../../../shared/widgets/tek.dart';
+import '../../../shared/widgets/video_player_widget.dart';
+import '../../coach/ui/coach_launcher.dart';
 import '../../form_check/ui/form_check_screen.dart';
+import '../../subscription/domain/entitlement_provider.dart';
+import '../../workout/domain/home_workouts.dart';
 import '../domain/exercise_provider.dart';
 
+enum _Tab { cues, mistakes, swaps }
+
+/// How much each muscle group works in [e], hardest first: 5 for the main one, 4 for the others it
+/// is made for, 2 for the ones that help.
+List<(String, int)> muscleEffort(ExerciseModel e) {
+  final out = <String, int>{};
+  for (final (i, m) in e.musclePrimary.indexed) {
+    if (muscleGroupOf(m) case final g?) out.putIfAbsent(g, () => i == 0 ? 5 : 4);
+  }
+  for (final m in e.muscleSecondary) {
+    if (muscleGroupOf(m) case final g?) out.putIfAbsent(g, () => 2);
+  }
+  return [for (final entry in out.entries.take(4)) (entry.key, entry.value)];
+}
+
+/// One exercise (FR-014): its clip cut on the diagonal, the muscles it works, and what to do, what to
+/// avoid and what to do instead. Always dark, like the clip.
 class ExerciseDetailScreen extends ConsumerStatefulWidget {
   const ExerciseDetailScreen({super.key, required this.exerciseSlug});
   final String exerciseSlug;
@@ -25,237 +42,295 @@ class ExerciseDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _ExerciseDetailScreenState extends ConsumerState<ExerciseDetailScreen> {
-  bool _showSideView = false;
-  bool _downloading = false;
+  bool _side = false;
+  bool _saving = false;
+  _Tab _tab = _Tab.cues;
 
   @override
-  Widget build(BuildContext context) {
-    final exercisesAsync = ref.watch(exercisesProvider);
+  Widget build(BuildContext context) => LightStatusBar(
+        child: Theme(
+          data: AppTheme.dark,
+          child: Builder(
+            builder: (context) => ref.watch(exercisesProvider).when(
+                  loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
+                  error: (e, _) => _Missing(AppLocalizations.of(context).errorGeneric),
+                  data: (all) {
+                    final e = all.where((e) => e.slug == widget.exerciseSlug).firstOrNull;
+                    return e == null ? _Missing(AppLocalizations.of(context).errorGeneric) : _page(context, e, all);
+                  },
+                ),
+          ),
+        ),
+      );
+
+  Widget _page(BuildContext context, ExerciseModel exercise, List<ExerciseModel> all) {
+    final l = AppLocalizations.of(context), lang = Localizations.localeOf(context).languageCode;
     final isPro = ref.watch(entitlementProvider).value?.isPro ?? false;
     final isOnline = ref.watch(isOnlineProvider).value ?? true;
     final download = ref.watch(exerciseDownloadProvider(widget.exerciseSlug)).value;
-    final l10n = AppLocalizations.of(context);
-    final fr = Localizations.localeOf(context).languageCode == 'fr';
+    String name(ExerciseModel e) => lang == 'fr' ? e.nameFr : e.nameEn;
 
-    return LightStatusBar(
-        child: Scaffold(
-      body: exercisesAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => _Missing(l10n.errorGeneric),
-        data: (all) {
-          final exercise = all.where((e) => e.slug == widget.exerciseSlug).firstOrNull;
-          if (exercise == null) return _Missing(l10n.errorGeneric);
+    final media = MediaQuery.of(context);
+    final extra = media.viewPadding.top > 47 ? media.viewPadding.top - 47 : 0.0, height = 396 + extra;
 
-          final videoUrl = _showSideView ? (exercise.videoSideUrl ?? exercise.videoFrontUrl) : exercise.videoFrontUrl;
-          final cues = fr ? exercise.cuesFr : exercise.cuesEn;
-          final mistakes = fr ? exercise.commonMistakesFr : exercise.commonMistakesEn;
+    Widget video({double? height, VoidCallback? onExpand}) => VideoPlayerWidget(
+          key: ValueKey('video-$_side-${height == null}'),
+          isPro: isPro,
+          isOnline: isOnline,
+          posterSlug: exercise.slug,
+          height: height,
+          whole: height != null,
+          onExpand: onExpand,
+          expandBottom: height == null ? null : height * .16 + 12,
+          topInset: height == null ? media.padding.top : media.padding.top * 0.75,
+          // The title lies over the lowest part of the short clip.
+          bottomInset: height == null ? media.padding.bottom + 12 : 46,
+          remoteUrl: _side ? (exercise.videoSideUrl ?? exercise.videoFrontUrl) : exercise.videoFrontUrl,
+          // Downloads are front-angle only; the side view always streams.
+          localPath: _side ? null : download?.localPath,
+          remoteCaptions: {
+            if (exercise.captionsEnUrl != null) 'en': exercise.captionsEnUrl!,
+            if (exercise.captionsFrUrl != null) 'fr': exercise.captionsFrUrl!,
+          },
+          localCaptions: download?.captions ?? const {},
+        );
 
-          final lang = fr ? 'fr' : 'en';
-          final main = {
-            for (final m in exercise.musclePrimary)
-              if (muscleGroupOf(m) case final g?) g
-          };
-          final also = {
-            for (final m in exercise.muscleSecondary)
-              if (muscleGroupOf(m) case final g?) g
-          }..removeAll(main);
-          final levels = {for (final g in also) g: 1, for (final g in main) g: 3};
-          String names(Set<String> groups) => groups.map((g) => muscleGroupLabel(g, lang)).join(', ');
-          final byslug = {for (final e in all) e.slug: e};
+    // The open workout that has this exercise, else the one that is next.
+    final week = ref.watch(homeWeekProvider);
+    bool has(HomeWorkout w) => w.day.exercises.any((e) => e.slot.exerciseSlug == exercise.slug);
+    final planned = week?.lead != null && week!.lead!.open && has(week.lead!)
+        ? week.lead
+        : week?.workouts.where((w) => !w.done && has(w)).firstOrNull;
 
-          Widget video({double? height, VoidCallback? onExpand}) => VideoPlayerWidget(
-                key: ValueKey('video-$_showSideView-${height == null}'),
-                isPro: isPro,
-                isOnline: isOnline,
-                posterSlug: exercise.slug,
-                height: height,
-                whole: height != null,
-                onExpand: onExpand,
-                // The short player starts between the round buttons, beside the notch.
-                topInset: height == null ? MediaQuery.paddingOf(context).top : MediaQuery.paddingOf(context).top * 0.75,
-                bottomInset: height == null ? MediaQuery.paddingOf(context).bottom + 12 : 0,
-                remoteUrl: videoUrl,
-                // Downloads are front-angle only; the side view always streams.
-                localPath: _showSideView ? null : download?.localPath,
-                remoteCaptions: {
-                  if (exercise.captionsEnUrl != null) 'en': exercise.captionsEnUrl!,
-                  if (exercise.captionsFrUrl != null) 'fr': exercise.captionsFrUrl!,
-                },
-                localCaptions: download?.captions ?? const {},
-              );
-
-          return ListView(padding: EdgeInsets.zero, children: [
-            Stack(children: [
-              // Less than half the screen, so the instructions show without scrolling.
-              video(
-                height: MediaQuery.sizeOf(context).height * 0.47,
-                onExpand: () => Navigator.of(context, rootNavigator: true).push(MaterialPageRoute<void>(
-                  fullscreenDialog: true,
-                  builder: (_) => _FullVideo(child: video()),
-                )),
+    final large = largeText(context);
+    final start = MainButton(
+      key: const ValueKey('start-set'),
+      label: planned == null ? l.homeStartWorkout : l.exerciseStartSet,
+      chevrons: true,
+      onPressed: () {
+        final path =
+            planned == null ? ref.read(startWorkoutPathProvider) : '/workout/${planned.id}?exercise=${exercise.slug}';
+        path == '/plan' ? context.push(path) : context.go(path);
+      },
+    );
+    final form = !exercise.formCheckSupported
+        ? null
+        : SlantButton(
+            key: const ValueKey('form-check'),
+            label: l.exerciseForm,
+            semanticLabel: l.libraryCheckForm,
+            icon: LookIcons.camera,
+            height: AppSizes.buttonHeight,
+            fontSize: 18,
+            cut: AppSizes.slant,
+            expand: large,
+            onPressed: () => openFormCheck(context, ref, exercise.slug),
+          );
+    return Scaffold(
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
+          child: large
+              ? Column(mainAxisSize: MainAxisSize.min, children: [
+                  start,
+                  if (form != null) ...[const SizedBox(height: 8), form],
+                ])
+              : Row(children: [
+                  Expanded(child: start),
+                  if (form != null) Transform.translate(offset: const Offset(-6, 0), child: form),
+                ]),
+        ),
+      ),
+      body: ListView(padding: EdgeInsets.zero, children: [
+        Stack(children: [
+          CutPhoto(
+            height: height,
+            share: .84,
+            stops: const [0, .28, .66, 1],
+            shade: const [.5, 0, 0, .8],
+            child: video(
+              height: height,
+              onExpand: () => openFullVideo(context, (_) => video()),
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(20, media.viewPadding.top + 1, 20, 0),
+            child: Row(children: [
+              RoundButton(
+                icon: TekIcons.back,
+                label: MaterialLocalizations.of(context).backButtonTooltip,
+                onPhoto: true,
+                onPressed: () => context.canPop() ? context.pop() : context.go('/library'),
               ),
-              SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-                  child: Row(children: [
-                    RoundButton(
-                      icon: CupertinoIcons.back,
-                      label: MaterialLocalizations.of(context).backButtonTooltip,
-                      onPhoto: true,
-                      onPressed: () => context.canPop() ? context.pop() : context.go('/library'),
-                    ),
-                    const Spacer(),
-                    // Offline downloads are a Pro entitlement (FR-015); hidden for free users.
-                    if (isPro)
-                      RoundButton(
-                        icon: download != null ? CupertinoIcons.checkmark_alt : CupertinoIcons.arrow_down_to_line,
-                        label: l10n.libraryDownloadForOffline,
-                        onPhoto: true,
-                        onPressed: download != null || _downloading || !isOnline ? null : _downloadActivePlan,
-                      ),
-                    const SizedBox(width: 8),
-                    CoachButton(screen: 'exercise_detail', exerciseSlug: exercise.slug, onPhoto: true),
-                  ]),
+              const Spacer(),
+              // Offline downloads are a Pro entitlement (FR-015); hidden for free users.
+              if (isPro && exercise.videoFrontUrl != null)
+                RoundButton(
+                  icon: download != null ? TekIcons.checkmarkAlt : TekIcons.arrowDownToLine,
+                  label: l.libraryDownloadForOffline,
+                  onPhoto: true,
+                  onPressed: download != null || _saving || !isOnline ? null : () => _save(exercise),
                 ),
-              ),
+              const SizedBox(width: 4),
+              CoachButton(screen: 'exercise_detail', exerciseSlug: exercise.slug, onPhoto: true),
             ]),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 40),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Semantics(
-                    header: true, child: Text(fr ? exercise.nameFr : exercise.nameEn, style: context.t.headlineLarge)),
-                Text(equipmentLabels(exercise.equipment, l10n), style: context.t.bodyMedium),
-                // The page's main action, so it shows without scrolling.
-                if (exercise.formCheckSupported) ...[
-                  const SizedBox(height: 16),
-                  ElevatedButton.icon(
-                    onPressed: () => openFormCheck(context, ref, exercise.slug),
-                    icon: const Icon(CupertinoIcons.camera, size: 20),
-                    label: Text(l10n.libraryCheckForm),
-                  ),
-                ],
-                if (exercise.videoSideUrl != null) ...[
-                  const SizedBox(height: 16),
-                  TekSegments<bool>(
-                    items: {false: l10n.libraryFront, true: l10n.librarySide},
-                    value: _showSideView,
-                    onChanged: (v) => setState(() => _showSideView = v),
-                  ),
-                ],
-                const SizedBox(height: 28),
-                SectionTitle(l10n.libraryHowTo),
-                const SizedBox(height: 12),
-                Panel(
-                  child: Column(children: [
-                    for (final (i, cue) in cues.indexed) _CueRow(number: i + 1, text: cue, last: i == cues.length - 1),
-                  ]),
-                ),
-                if (mistakes.isNotEmpty) ...[
-                  const SizedBox(height: 28),
-                  TekGroup(header: l10n.libraryMistakes, children: [
-                    for (final m in mistakes) TekRow(icon: CupertinoIcons.xmark, title: m),
-                  ]),
-                ],
-                const SizedBox(height: 28),
-                SectionTitle(l10n.libraryMuscles),
-                const SizedBox(height: 12),
-                Panel(
-                  child: Row(children: [
-                    ExcludeSemantics(
-                      child: Row(children: [
-                        MuscleFigure(view: FigureView.front, groupLevels: levels, height: 150),
-                        MuscleFigure(view: FigureView.back, groupLevels: levels, height: 150),
-                      ]),
+          ),
+          if (exercise.videoSideUrl != null)
+            Positioned(
+              right: 16,
+              top: 116 + extra,
+              child: Column(children: [
+                for (final side in [false, true])
+                  SizedBox(
+                    width: 84,
+                    child: TekChip(
+                      label: side ? l.librarySide : l.libraryFront,
+                      fontSize: 14,
+                      expand: true,
+                      onPhoto: true,
+                      selected: _side == side,
+                      onTap: () => setState(() => _side = side),
                     ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(names(main), style: context.t.titleMedium),
-                        if (also.isNotEmpty) ...[
-                          const SizedBox(height: 4),
-                          Text(l10n.libraryAlso(names(also).toLowerCase()), style: context.t.bodyMedium),
-                        ],
-                      ]),
-                    ),
-                  ]),
-                ),
-                if (exercise.variationEasierSlug != null || exercise.variationHarderSlug != null) ...[
-                  const SizedBox(height: 28),
-                  TekGroup(header: l10n.libraryVariations, inset: 84, children: [
-                    for (final (slug, label) in [
-                      (exercise.variationEasierSlug, l10n.libraryEasier),
-                      (exercise.variationHarderSlug, l10n.libraryHarder),
-                    ])
-                      if (byslug[slug] case final v?)
-                        TekRow(
-                          photo: v.slug,
-                          title: fr ? v.nameFr : v.nameEn,
-                          subtitle: label,
-                          onTap: () => context.push('/library/${v.slug}'),
-                        ),
-                  ]),
-                ],
+                  ),
               ]),
             ),
-          ]);
-        },
-      ),
-    ));
+          Padding(
+            padding: EdgeInsets.fromLTRB(20, height - 52, 20, 0),
+            child: FitTitle(name(exercise), size: 73, stackedSize: 62, maxLines: 3),
+          ),
+        ]),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            for (final (i, (group, value)) in muscleEffort(exercise).indexed) ...[
+              if (i > 0) const SizedBox(height: 10),
+              Row(children: [
+                SizedBox(
+                  width: media.textScaler.scale(86).clamp(86, 160),
+                  child: WholeWords(muscleGroupLabel(group, lang), style: context.t.labelLarge),
+                ),
+                const SizedBox(width: 10),
+                Expanded(child: EffortBar(value: value)),
+              ]),
+            ],
+            const SizedBox(height: 22),
+            Transform.translate(
+              offset: const Offset(-3, 0),
+              child: TekSegments<_Tab>(
+                items: {
+                  _Tab.cues: l.exerciseKeyCues,
+                  _Tab.mistakes: l.exerciseMistakes,
+                  _Tab.swaps: l.exerciseSwaps,
+                },
+                keyOf: (t) => ValueKey('tab-${t.name}'),
+                value: _tab,
+                onChanged: (t) => setState(() => _tab = t),
+              ),
+            ),
+            const SizedBox(height: 18),
+            ..._lines(context, l, lang, exercise, all),
+          ]),
+        ),
+      ]),
+    );
   }
 
-  /// Downloads every video in the active plan (the contract is per plan, so this exercise is
-  /// included when it is in the plan).
-  Future<void> _downloadActivePlan() async {
-    final plan = ref.read(activePlanProvider).value;
-    if (plan == null) return;
-    setState(() => _downloading = true);
+  /// The numbered lines of the open tab.
+  List<Widget> _lines(BuildContext context, AppLocalizations l, String lang, ExerciseModel e, List<ExerciseModel> all) {
+    final fr = lang == 'fr';
+    final lines = <(String, String?)>[
+      ...switch (_tab) {
+        _Tab.cues => [for (final c in fr ? e.cuesFr : e.cuesEn) (c, null)],
+        _Tab.mistakes => [for (final m in fr ? e.commonMistakesFr : e.commonMistakesEn) (m, null)],
+        _Tab.swaps => [
+            for (final (o, label) in _swaps(e, all, l)) (label(fr ? o.nameFr : o.nameEn), o.slug),
+          ],
+      },
+    ];
+    if (lines.isEmpty) {
+      return [Text(_tab == _Tab.swaps ? l.exerciseNoSwaps : l.exerciseNoMistakes, style: context.t.bodyMedium)];
+    }
+    return [
+      for (final (i, (text, slug)) in lines.indexed) ...[
+        if (i > 0) const SizedBox(height: 12),
+        _Line(
+          number: i + 1,
+          text: text,
+          onTap: slug == null ? null : () => context.push('/library/$slug'),
+        ),
+      ],
+    ];
+  }
+
+  /// The easier and the harder form, and up to two other moves for the same main muscle.
+  static List<(ExerciseModel, String Function(String))> _swaps(
+      ExerciseModel e, List<ExerciseModel> all, AppLocalizations l) {
+    ExerciseModel? find(String? slug) => all.where((x) => x.slug == slug).firstOrNull;
+    final easier = find(e.variationEasierSlug), harder = find(e.variationHarderSlug);
+    final same = [
+      for (final x in all)
+        if (x.slug != e.slug &&
+            x.slug != easier?.slug &&
+            x.slug != harder?.slug &&
+            x.musclePrimary.firstOrNull == e.musclePrimary.firstOrNull &&
+            !x.equipment.toSet().containsAll(e.equipment))
+          x,
+    ];
+    return [
+      if (easier != null) (easier, l.exerciseEasier),
+      for (final x in same.take(2)) (x, l.exerciseSame),
+      if (harder != null) (harder, l.exerciseHarder),
+    ];
+  }
+
+  Future<void> _save(ExerciseModel exercise) async {
+    setState(() => _saving = true);
     try {
-      await ref.read(videoDownloadServiceProvider).downloadPlanVideos(plan.id, isPro: true).drain<void>();
+      await ref.read(videoDownloadServiceProvider).downloadExercise(exercise, isPro: true);
       ref.invalidate(exerciseDownloadProvider);
-    } on Exception {
+    } on Object {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).errorGeneric)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).librarySaveFailed)));
       }
     } finally {
-      if (mounted) setState(() => _downloading = false);
+      if (mounted) setState(() => _saving = false);
     }
   }
 }
 
-class _CueRow extends StatelessWidget {
-  const _CueRow({required this.number, required this.text, required this.last});
+/// A line with a large leaning number.
+class _Line extends StatelessWidget {
+  const _Line({required this.number, required this.text, this.onTap});
   final int number;
   final String text;
-  final bool last;
+  final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => MergeSemantics(
-        child: IntrinsicHeight(
-          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Column(children: [
-              Container(
-                width: 34,
-                height: 34,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(color: context.c.soft, shape: BoxShape.circle),
-                child: MediaQuery.withNoTextScaling(
-                    child: Text('$number', style: AppText.number(17, color: context.c.tint))),
-              ),
-              // The steps hang on one line, in order.
-              if (!last)
-                Expanded(
-                    child: Container(width: 2, margin: const EdgeInsets.symmetric(vertical: 4), color: context.c.sep)),
-            ]),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Padding(
-                padding: EdgeInsets.only(top: 5, bottom: last ? 4 : 18),
-                child: Text(text, style: context.t.bodyLarge!.copyWith(height: 1.35)),
-              ),
-            ),
-          ]),
+  Widget build(BuildContext context) {
+    final row = Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      SizedBox(
+        width: 34,
+        child: ExcludeSemantics(
+          child: Text('$number',
+              textScaler: TextScaler.noScaling, style: AppText.figure(34, color: context.c.text2, height: .9)),
         ),
-      );
+      ),
+      const SizedBox(width: 8),
+      Expanded(
+        child: Padding(
+          padding: const EdgeInsets.only(top: 3),
+          child: Text(text,
+              style: context.t.bodyLarge!.copyWith(
+                  height: 1.35,
+                  decoration: onTap == null ? null : TextDecoration.underline,
+                  fontWeight: onTap == null ? null : FontWeight.w600)),
+        ),
+      ),
+    ]);
+    return onTap == null ? row : Pressable(onTap: onTap, center: false, child: row);
+  }
 }
 
 /// The exercise could not be shown: says so, and always offers the way back.
@@ -264,40 +339,8 @@ class _Missing extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Column(children: [
-        AppBar(
-          leading: context.canPop() ? null : BackButton(onPressed: () => context.go('/library')),
-        ),
-        Expanded(child: Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(text)))),
-      ]);
-}
-
-/// The clip alone on the whole screen.
-class _FullVideo extends StatelessWidget {
-  const _FullVideo({required this.child});
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => LightStatusBar(
-        child: Scaffold(
-          backgroundColor: heroDark,
-          body: Stack(fit: StackFit.expand, children: [
-            child,
-            SafeArea(
-              child: Align(
-                alignment: Alignment.topLeft,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-                  child: RoundButton(
-                    icon: CupertinoIcons.xmark,
-                    label: MaterialLocalizations.of(context).closeButtonTooltip,
-                    onPhoto: true,
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                ),
-              ),
-            ),
-          ]),
-        ),
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(leading: const TekBack(fallback: '/library')),
+        body: Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(text))),
       );
 }

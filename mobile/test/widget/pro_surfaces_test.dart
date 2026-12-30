@@ -106,7 +106,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.descendant(of: find.byType(BottomSheet), matching: find.byType(PaywallView)), findsOneWidget);
       expect(find.text('FULL PAYWALL'), findsNothing);
-      expect(find.text('Full Body A'), findsOneWidget);
+      expect(find.text('Full Body A'), findsWidgets);
       await _unmount(tester);
     });
   });

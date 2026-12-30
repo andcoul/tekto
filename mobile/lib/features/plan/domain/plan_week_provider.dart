@@ -1,10 +1,20 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tekto/core/di/providers.dart';
+import 'package:tekto/shared/models/muscle_groups.dart';
 import 'package:tekto/shared/services/local_db/database.dart';
 
 /// One plan exercise with its cached library entry (null if not cached yet).
 typedef PlanSlot = ({PlanExercise slot, Exercise? exercise});
+
+/// Muscle groups an exercise mainly trains; empty while it is not cached.
+Set<String> slotGroups(PlanSlot s) => {
+      if (s.exercise case final e?)
+        for (final m in (jsonDecode(e.musclePrimary) as List).cast<String>())
+          if (muscleGroupOf(m) case final g?) g,
+    };
 
 /// A session of the week and its exercises in order.
 typedef PlanDay = ({Session session, List<PlanSlot> exercises});

@@ -6,6 +6,7 @@ import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_mlkit_pose_detection/google_mlkit_pose_detection.dart';
 
+import 'body_points.dart';
 import 'cue_engine.dart';
 import 'form_check_pipeline.dart';
 import 'form_score_calculator.dart';
@@ -149,7 +150,9 @@ class FormCheckService {
         return;
       }
       final result = _poseAnalyzer.analyze(poses.first, pipeline.liftKey);
-      final outcome = pipeline.add(result, processing: stopwatch.elapsed);
+      final body = BodyPoints.of(poses.first, Size(image.width.toDouble(), image.height.toDouble()),
+          rotation: _camera?.sensorOrientation ?? 90, ios: Platform.isIOS);
+      final outcome = pipeline.add(result, processing: stopwatch.elapsed).withBody(body);
       if (!_outcomes.isClosed) _outcomes.add(outcome);
     } finally {
       _busy = false;

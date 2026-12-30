@@ -33,54 +33,69 @@ class FormSummaryScreen extends StatelessWidget {
         : summary.score >= 60
             ? l.formCheckHeadOk
             : l.formCheckHeadLow;
-    return DockedPage(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        title: Row(mainAxisSize: MainAxisSize.min, children: [
-          Flexible(child: Text(l.formCheckSummaryTitle)),
-          const SizedBox(width: 8),
-          const BetaBadge(),
-        ]),
-      ),
-      dock: [
-        ElevatedButton(onPressed: () => context.pop(), child: Text(l.formCheckDone)),
+    return Scaffold(
+      bottomNavigationBar: Dock(children: [
+        MainButton(label: l.formCheckDone, onPressed: () => context.pop()),
         // Re-enters through the gate, so a used free try leads to the paywall.
         TextButton(
           onPressed: () => context.pushReplacement('/form-check/$exerciseSlug'),
-          child: Text(l.formCheckAgain),
+          child: Text(l.formCheckAgain, textAlign: TextAlign.center),
         ),
-      ],
-      children: [
-        Row(children: [
-          Semantics(
-            label: '${l.formCheckScoreLabel}: ${summary.score} / 100',
-            excludeSemantics: true,
-            child: Medal(value: '${summary.score}', label: l.formCheckOutOf, size: 140),
+      ]),
+      body: ListView(padding: EdgeInsets.zero, children: [
+        HeroCard(
+          cut: 62,
+          padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 20, 20, 20),
+          child: Builder(
+            builder: (context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Wrap(spacing: 10, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                Text(l.formCheckSummaryTitle, style: context.t.labelLarge),
+                const BetaBadge(),
+              ]),
+              const SizedBox(height: 12),
+              FitTitle(head, size: 40, stackedSize: 38, maxLines: 2, height: .95),
+              const SizedBox(height: 4),
+              Semantics(
+                label: '${l.formCheckScoreLabel}: ${summary.score} / 100',
+                excludeSemantics: true,
+                child: Wrap(crossAxisAlignment: WrapCrossAlignment.end, spacing: 8, children: [
+                  Text('${summary.score}',
+                      textScaler: TextScaler.noScaling, style: AppText.figure(132, color: context.c.text)),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 14),
+                    child: Text(l.formCheckOutOf, style: context.t.titleMedium),
+                  ),
+                ]),
+              ),
+              if (summary.repCount > 0) ...[
+                const SizedBox(height: 8),
+                ExcludeSemantics(child: RepMarks(reps: summary.repCount, flagged: summary.flaggedReps.toSet())),
+              ],
+              const SizedBox(height: 10),
+              Text(l.formCheckRepsCounted(summary.repCount), style: context.t.titleSmall),
+              Text(
+                  summary.flaggedReps.isEmpty
+                      ? l.formCheckNoFlaggedReps
+                      : l.formCheckFlaggedReps(summary.flaggedReps.join(', ')),
+                  style: context.t.bodyMedium),
+            ]),
           ),
-          const SizedBox(width: 20),
-          Expanded(child: Semantics(header: true, child: Text(head, style: context.t.headlineLarge))),
-        ]),
-        CoachNote(title: l.formCheckNextSet, text: tip.isEmpty ? l.formCheckGreatForm : tip),
-        Panel(
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(l.formCheckRepsCounted(summary.repCount), style: context.t.titleMedium),
-            Text(
-                summary.flaggedReps.isEmpty
-                    ? l.formCheckNoFlaggedReps
-                    : l.formCheckFlaggedReps(summary.flaggedReps.join(', ')),
-                style: context.t.bodyMedium),
-            if (summary.repCount > 0) ...[
-              const SizedBox(height: 14),
-              ExcludeSemantics(child: RepMarks(reps: summary.repCount, flagged: summary.flaggedReps.toSet())),
+            CoachNote(title: l.formCheckNextSet, text: tip.isEmpty ? l.formCheckGreatForm : tip),
+            if (cues.isNotEmpty) ...[
+              const SizedBox(height: 24),
+              TekGroup(header: l.formCheckTechniqueNotes, children: [
+                for (final cue in cues) TekRow(icon: TekIcons.infoCircle, title: fr ? cue.textFr : cue.textEn),
+              ]),
             ],
+            const SizedBox(height: 20),
+            Text(l.formCheckBetaNote, style: context.t.bodySmall),
           ]),
         ),
-        if (cues.isNotEmpty)
-          TekGroup(header: l.formCheckTechniqueNotes, children: [
-            for (final cue in cues) TekRow(icon: CupertinoIcons.info_circle, title: fr ? cue.textFr : cue.textEn),
-          ]),
-        Text(l.formCheckBetaNote, style: context.t.bodySmall),
-      ],
+      ]),
     );
   }
 }

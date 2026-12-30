@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:drift/native.dart';
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -77,7 +76,7 @@ class CoachHarness {
 
   Future<void> ask(WidgetTester tester, String question) async {
     await tester.enterText(find.byType(TextField), question);
-    await tester.tap(find.byIcon(CupertinoIcons.arrow_up));
+    await tester.tap(find.byKey(const ValueKey('coach-send')));
     await tester.pump();
     await tester.pump();
   }

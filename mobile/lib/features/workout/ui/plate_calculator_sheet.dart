@@ -5,6 +5,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../shared/utils/weight_units.dart';
 import '../../../shared/widgets/tek.dart';
 import '../domain/plate_calculator.dart';
+import 'loaded_bar.dart';
 
 /// Bottom sheet showing the plates per side for a barbell weight (FR-042, T122). Works offline;
 /// weights are in the user's unit. Starts from the current set's weight and can be edited.
@@ -55,7 +56,7 @@ class _PlateCalculatorSheetState extends State<PlateCalculatorSheet> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           RoundButton(
-              icon: CupertinoIcons.minus,
+              icon: TekIcons.minus,
               size: 56,
               iconSize: 22,
               label: l.workoutLessWeight(_format(step), unit),
@@ -73,7 +74,7 @@ class _PlateCalculatorSheetState extends State<PlateCalculatorSheet> {
                         child: TextField(
                           controller: _controller,
                           textAlign: TextAlign.center,
-                          style: AppText.hero(64, color: c.text),
+                          style: AppText.figure(76, color: c.text),
                           keyboardType: const TextInputType.numberWithOptions(decimal: true),
                           decoration: const InputDecoration(
                               filled: false,
@@ -91,14 +92,14 @@ class _PlateCalculatorSheetState extends State<PlateCalculatorSheet> {
                 ]),
           ),
           RoundButton(
-              icon: CupertinoIcons.plus,
+              icon: TekIcons.plus,
               size: 56,
               iconSize: 22,
               label: l.workoutMoreWeight(_format(step), unit),
               onPressed: () => nudge(step)),
         ]),
         const SizedBox(height: 8),
-        BarbellDrawing(weight: load.loadable, unit: unit, height: 90),
+        LoadedBar(load: load, unit: unit),
         const SizedBox(height: 12),
         TekGroup(children: [
           if (counts.isEmpty) TekRow(title: l.platesEmptyBar),

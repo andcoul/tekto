@@ -33,18 +33,18 @@ void main() {
       ),
     ));
     await tester.pumpAndSettle();
-    Brightness mode() => Theme.of(tester.element(find.text('Appearance'))).brightness;
-    expect(mode(), Brightness.light, reason: 'follows the phone first');
-
-    await tester.tap(find.text('Dark'));
+    await tester.ensureVisible(find.text('Light'));
     await tester.pumpAndSettle();
-    expect(mode(), Brightness.dark);
-    expect(await loadAppearance(storage), ThemeMode.dark, reason: 'the next launch opens dark');
+    Brightness mode() => Theme.of(tester.element(find.text('Appearance'))).brightness;
+    expect(mode(), Brightness.dark, reason: 'the look of the app, on a light phone too');
+
+    await tester.tap(find.text('Light'));
+    await tester.pumpAndSettle();
+    expect(mode(), Brightness.light);
+    expect(await loadAppearance(storage), ThemeMode.light, reason: 'the next launch opens light');
 
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
     addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
-    await tester.tap(find.text('Light'));
-    await tester.pumpAndSettle();
     expect(mode(), Brightness.light, reason: 'the choice wins over the phone');
 
     await tester.tap(find.text('System'));
@@ -52,10 +52,10 @@ void main() {
     expect(mode(), Brightness.dark);
   });
 
-  test('an unreadable or unknown value follows the phone', () async {
+  test('an unreadable or unknown value opens dark', () async {
     FlutterSecureStorage.setMockInitialValues({'appearance': 'sepia'});
-    expect(await loadAppearance(storage), ThemeMode.system);
-    expect(await loadAppearance(const _Broken()), ThemeMode.system);
+    expect(await loadAppearance(storage), ThemeMode.dark);
+    expect(await loadAppearance(const _Broken()), ThemeMode.dark);
   });
 }
 

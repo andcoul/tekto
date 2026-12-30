@@ -6,7 +6,6 @@ import 'dart:convert';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -34,6 +33,7 @@ import 'package:tekto/features/social/ui/friends_screen.dart';
 import 'package:tekto/features/subscription/domain/entitlement_provider.dart';
 import 'package:tekto/features/subscription/domain/pro_offers.dart';
 import 'package:tekto/features/subscription/ui/paywall_screen.dart';
+import 'package:tekto/features/subscription/ui/pro_offer_options.dart';
 import 'package:tekto/features/subscription/ui/subscription_settings_screen.dart';
 import 'package:tekto/features/workout/ui/home_screen.dart';
 import 'package:tekto/features/workout/ui/live_workout_screen.dart';
@@ -43,6 +43,7 @@ import 'package:tekto/shared/models/plan_model.dart';
 import 'package:tekto/shared/services/api/supabase_client.dart';
 import 'package:tekto/shared/services/local_db/database.dart';
 import 'package:tekto/shared/services/sync/sync_queue.dart';
+import 'package:tekto/shared/widgets/tek.dart';
 import 'package:tekto/shared/widgets/tekto_tab_bar.dart';
 
 import '../helpers/fake_photo_store.dart';
@@ -123,6 +124,7 @@ void main() {
     });
     final router = GoRouter(initialLocation: '/s', routes: [
       GoRoute(path: '/s', builder: (_, __) => screen),
+      GoRoute(path: '/workout/:id', builder: (_, s) => Scaffold(body: Text('WORKOUT ${s.pathParameters['id']}'))),
       for (final p in ['/home', '/progress', '/library', '/profile', '/paywall', '/plan/why'])
         GoRoute(path: p, builder: (_, __) => Scaffold(body: Text('AT $p'))),
     ]);
@@ -204,26 +206,34 @@ void main() {
       expect(find.text('64'), findsOneWidget);
       expect(find.text('Goblet Squat, 5 reps'), findsOneWidget);
       expect(find.text('Push your knees out.'), findsOneWidget);
-      expect(find.byType(PaywallValueVideo), findsNothing);
       await unmount(tester);
     });
 
-    testWidgets('without a check, or for another feature, the value clip shows instead', (tester) async {
+    testWidgets('without a check only what Pro includes shows', (tester) async {
       await pump(tester, const PaywallScreen(feature: PaywallFeature.formCheck));
-      expect(find.byType(PaywallValueVideo), findsOneWidget);
+      expect(find.byKey(const ValueKey('own-form-result')), findsNothing);
+      expect(find.byType(ProTable), findsOneWidget);
       await unmount(tester);
     });
   });
 
-  testWidgets('tab bar: Home, Progress, Library, Profile — Progress replaced Feed (FR-048)', (tester) async {
+  /// Nothing trained yet, so the workout of the day is waiting.
+  Future<void> untrained(AppDatabase db) => db.delete(db.workoutLogs).go();
+
+  testWidgets('tab bar: Home, Gallery, Progress, Coach, and the workout in the middle (FR-048)', (tester) async {
     await pump(tester, const TabShell(location: '/home', child: SizedBox.expand()));
-    for (final label in ['Home', 'Progress', 'Library', 'Profile']) {
+    for (final label in ['Home', 'Gallery', 'Progress', 'Coach']) {
       expect(find.text(label), findsOneWidget, reason: label);
     }
-    expect(find.text('Feed'), findsNothing);
     await tester.tap(find.text('Progress'));
     await settle(tester);
     expect(find.text('AT /progress'), findsOneWidget);
+    await unmount(tester);
+
+    await pump(tester, const TabShell(location: '/home', child: SizedBox.expand()), now: kWednesday, extra: untrained);
+    await tester.tap(find.byTooltip('Start workout'));
+    await settle(tester);
+    expect(find.text('WORKOUT $kSessionId'), findsOneWidget, reason: 'straight into the workout of the day');
     await unmount(tester);
   });
 
@@ -237,11 +247,11 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('the coach opened by a link is a full page that works, with a way out', (tester) async {
-    await pump(tester, const CoachScreen(page: true));
+  testWidgets('the coach tab is a full page that works', (tester) async {
+    await pump(tester, const TabShell(location: '/coach', child: CoachScreen(page: true)));
     expect(tester.takeException(), isNull);
     expect(find.byType(TextField), findsOneWidget);
-    await tester.tap(find.byTooltip('Close'));
+    await tester.tap(find.text('Home'));
     await settle(tester);
     expect(find.text('AT /home'), findsOneWidget);
     await unmount(tester);
@@ -249,7 +259,7 @@ void main() {
 
   testWidgets('an exercise that is not in the library says so and leads back', (tester) async {
     await pump(tester, const ExerciseDetailScreen(exerciseSlug: 'gone'));
-    await tester.tap(find.byType(BackButton));
+    await tester.tap(find.byTooltip('Back'));
     await settle(tester);
     expect(find.text('AT /library'), findsOneWidget);
     await unmount(tester);
@@ -257,7 +267,34 @@ void main() {
 
   testWidgets('the form check opens from the top of the exercise page, without scrolling', (tester) async {
     await pump(tester, const ExerciseDetailScreen(exerciseSlug: 'goblet-squat'), library: const [_squat]);
-    expect(find.text('Check my form').hitTestable(), findsOneWidget);
+    expect(find.bySemanticsLabel('Check my form').hitTestable(), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('exercise page: cues, mistakes and swaps in tabs, and the set starts from here', (tester) async {
+    const legPress = ExerciseModel(
+      slug: 'leg-press', nameEn: 'Leg Press', nameFr: 'Presse', equipment: ['machine'], //
+      musclePrimary: ['quadriceps'], muscleSecondary: [], cuesEn: [], cuesFr: [], commonMistakesEn: [],
+      commonMistakesFr: [], formCheckSupported: false, //
+    );
+    await pump(tester, const ExerciseDetailScreen(exerciseSlug: 'goblet-squat'),
+        library: const [_squat, legPress], now: kWednesday, extra: untrained);
+    expect(find.text('Brace your core'), findsOneWidget);
+    Future<void> open(String tab) async {
+      await tester.ensureVisible(find.byKey(ValueKey('tab-$tab')));
+      await tester.pump();
+      await tester.tap(find.byKey(ValueKey('tab-$tab')));
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+
+    await open('mistakes');
+    expect(find.text('Heels lift off the floor'), findsOneWidget);
+    expect(find.text('Brace your core'), findsNothing);
+    await open('swaps');
+    expect(find.text('Same muscles: Leg Press'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('start-set')));
+    await settle(tester);
+    expect(find.text('WORKOUT $kSessionId'), findsOneWidget);
     await unmount(tester);
   });
 
@@ -281,7 +318,7 @@ void main() {
 
   testWidgets('the customize sheet fits: French, text × 2', (tester) async {
     await pump(tester, const SessionPreviewScreen(sessionId: kSessionId), locale: const Locale('fr'), text: 2);
-    final button = find.byIcon(CupertinoIcons.slider_horizontal_3).first;
+    final button = find.byIcon(TekIcons.sliderHorizontal3).first;
     await Scrollable.ensureVisible(tester.element(button), alignment: 0.5);
     await tester.pumpAndSettle();
     await tester.tap(button);

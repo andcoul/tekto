@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/l10n/gen/app_localizations.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/plan_phases.dart';
 import '../../../shared/widgets/tek.dart';
 import '../../plan/domain/plan_provider.dart';
@@ -11,6 +10,7 @@ import '../../plan/domain/plan_week_provider.dart';
 import '../../plan/ui/plan_targets_card.dart';
 import '../../workout/domain/workout_providers.dart';
 import '../domain/onboarding_controller.dart';
+import '../../../shared/utils/names.dart';
 
 /// The plan reveal (FR-057, T221): where the plan leads, its phases and the first week, before
 /// any Pro offer.
@@ -32,20 +32,16 @@ class PlanReadyScreen extends ConsumerWidget {
 
     return PhotoPage(
       photoHeight: 330,
-      dock: [ElevatedButton(onPressed: () => context.go('/onboarding/trial'), child: Text(l.continueButton))],
+      dock: [MainButton(label: l.continueButton, chevrons: true, onPressed: () => context.go('/onboarding/trial'))],
       children: [
         PhotoCard(
-          image: 'assets/images/hero-session.jpg',
+          image: LookPhoto.asset('squat'),
           height: 400,
           photoHeight: 330,
-          radius: BorderRadius.zero,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            FitTitle(l.planReadyTitle, size: 92, stackedSize: 80, maxLines: 2),
+            const SizedBox(height: 10),
             Text(l.planReadyMeta(plan?.weeksTotal ?? 8, days, answers.sessionLengthMin)),
-            const SizedBox(height: 6),
-            Builder(
-              builder: (context) =>
-                  Semantics(header: true, child: Text(l.planReadyTitle, style: context.t.displayLarge)),
-            ),
           ]),
         ),
         Padding(
@@ -78,7 +74,7 @@ class PlanReadyScreen extends ConsumerWidget {
                 for (final d in week)
                   TekRow(
                     photo: d.exercises.firstOrNull?.slot.exerciseSlug,
-                    title: lang == 'fr' ? d.session.nameFr : d.session.nameEn,
+                    title: splitSessionName(lang == 'fr' ? d.session.nameFr : d.session.nameEn).$1,
                     subtitle: l.planDayAbout(
                         weekdayName(d.session.dayOfWeek, lang), d.session.estimatedMin ?? answers.sessionLengthMin),
                     strong: true,
@@ -86,7 +82,7 @@ class PlanReadyScreen extends ConsumerWidget {
               ]),
               const SizedBox(height: 24),
               TekGroup(children: [
-                TekRow(icon: CupertinoIcons.doc_text, title: l.planWhyLink, onTap: () => context.push('/plan/why')),
+                TekRow(icon: TekIcons.docText, title: l.planWhyLink, onTap: () => context.push('/plan/why')),
               ]),
             ],
           ]),

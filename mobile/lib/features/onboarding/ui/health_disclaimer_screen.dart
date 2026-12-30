@@ -19,20 +19,17 @@ class HealthDisclaimerScreen extends ConsumerWidget {
       canPop: false,
       child: DockedPage(
         dock: [
-          ElevatedButton(
+          MainButton(
+            label: l10n.healthDisclaimerAcknowledge,
             onPressed: () {
               ref.read(onboardingControllerProvider.notifier).acceptDisclaimer();
               context.go('/onboarding/consent');
             },
-            child: Text(l10n.healthDisclaimerAcknowledge),
           ),
         ],
-        padding: const EdgeInsets.fromLTRB(20, 48, 20, 24),
-        gap: 16,
+        title: l10n.healthDisclaimerTitle,
         children: [
-          Align(alignment: Alignment.centerLeft, child: Icon(CupertinoIcons.heart, size: 44, color: context.c.text)),
-          Semantics(header: true, child: Text(l10n.healthDisclaimerTitle, style: context.t.headlineLarge)),
-          Text(l10n.healthDisclaimerBody, style: context.t.bodyLarge),
+          Text(l10n.healthDisclaimerBody, style: context.t.bodyLarge!.copyWith(fontSize: 17)),
         ],
       ),
     );

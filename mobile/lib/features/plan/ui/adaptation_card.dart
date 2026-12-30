@@ -42,7 +42,7 @@ class AdaptationCard extends ConsumerWidget {
             ]),
           ),
           IconButton(
-            icon: const Icon(CupertinoIcons.xmark, size: 18),
+            icon: const TekIcon(TekIcons.xmark, size: 18),
             tooltip: l.adaptationDismiss,
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             onPressed: markSeen,

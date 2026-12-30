@@ -156,23 +156,20 @@ class ProfileScreen extends ConsumerWidget {
     };
     final show = data.badges.reversed.take(3).toList();
 
-    return Scaffold(
+    return LookPage(
+      leading: const TekBack(),
+      title: data.name.isEmpty ? l.profileNoName : data.name,
+      action: RoundButton(icon: TekIcons.gear, label: l.settingsTitle, onPressed: () => context.push('/settings')),
       body: SafeArea(
-        child: ListView(padding: EdgeInsets.fromLTRB(20, 8, 20, MediaQuery.paddingOf(context).bottom + 24), children: [
-          Align(
-            alignment: Alignment.centerRight,
-            child: RoundButton(
-                icon: CupertinoIcons.gear, label: l.settingsTitle, onPressed: () => context.push('/settings')),
-          ),
+        top: false,
+        child: ListView(padding: EdgeInsets.fromLTRB(20, 14, 20, MediaQuery.paddingOf(context).bottom + 24), children: [
           Row(children: [
             EditableAvatar(userId: ref.watch(currentUserIdProvider) ?? '', name: data.name),
             const SizedBox(width: 16),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Semantics(
-                    header: true,
-                    child: Text(data.name.isEmpty ? l.profileNoName : data.name, style: context.t.headlineMedium)),
-                Text(tier, style: context.t.bodyMedium),
+                Text(tier, style: context.t.titleMedium),
+                Text(l.profileWeekLine(data.thisWeek, data.perWeek), style: context.t.bodyMedium),
               ]),
             ),
           ]),
@@ -189,11 +186,8 @@ class ProfileScreen extends ConsumerWidget {
           const SizedBox(height: 24),
           SectionTitle(
             l.milestonesTitle,
-            trailing: TextButton(
-              key: const ValueKey('open-milestones'),
-              onPressed: () => context.push('/milestones'),
-              child: Text(l.profileBadgesCount(data.badges.length, kBadges.length)),
-            ),
+            trailing: TextLink(l.profileBadgesCount(data.badges.length, kBadges.length),
+                key: const ValueKey('open-milestones'), onTap: () => context.push('/milestones')),
           ),
           const SizedBox(height: 8),
           if (show.isEmpty)
@@ -208,19 +202,19 @@ class ProfileScreen extends ConsumerWidget {
           TekGroup(children: [
             TekRow(
               key: const ValueKey('hub-friends'),
-              icon: CupertinoIcons.person_2,
+              icon: TekIcons.person2,
               title: l.friendsTitle,
               value: friends > 0 ? '$friends' : null,
               onTap: () => context.push('/friends'),
             ),
             TekRow(
-              icon: CupertinoIcons.calendar,
+              icon: TekIcons.calendar,
               title: l.planTitle,
               value: plan == null ? null : l.planWeekOf(plan.currentWeek, plan.weeksTotal),
               onTap: () => context.push('/plan'),
             ),
             TekRow(
-              icon: CupertinoIcons.person_crop_circle,
+              icon: TekIcons.personCropCircle,
               title: l.progressBodyWeight,
               value: data.weightKg == null ? null : '${formatWeight(kgToUnit(data.weightKg!, unit))} $unit',
               onTap: () async {
@@ -255,7 +249,7 @@ class ProfileScreen extends ConsumerWidget {
           TekGroup(children: [
             TekRow(
               key: const ValueKey('hub-support'),
-              icon: CupertinoIcons.question_circle,
+              icon: TekIcons.questionCircle,
               title: l.supportTitle,
               onTap: () => context.push('/support'),
             ),
@@ -275,8 +269,8 @@ class _Number extends StatelessWidget {
   Widget build(BuildContext context) => Expanded(
         child: MergeSemantics(
           child: Column(children: [
-            Text('$n', style: AppText.number(30, color: context.c.text)),
-            Text(label, textAlign: TextAlign.center, style: context.t.bodyMedium),
+            Text('$n', style: AppText.figure(48, color: context.c.text)),
+            WholeWords(label, textAlign: TextAlign.center, style: context.t.bodyMedium),
           ]),
         ),
       );
@@ -315,9 +309,8 @@ class _Heatmap extends StatelessWidget {
                       child: Padding(
                         padding: const EdgeInsets.all(1.2),
                         child: DecoratedBox(
-                          decoration: BoxDecoration(
-                              color: _color(c, DateTime(first.year, first.month, first.day + w * 7 + d)),
-                              borderRadius: BorderRadius.circular(3)),
+                          decoration:
+                              BoxDecoration(color: _color(c, DateTime(first.year, first.month, first.day + w * 7 + d))),
                         ),
                       ),
                     ),
@@ -349,10 +342,11 @@ class MilestonesScreen extends ConsumerWidget {
     final open = kBadges.where((b) => !data.badges.contains(b)).toList()
       ..sort((a, b) => badgeProgress(b, data.stats).compareTo(badgeProgress(a, data.stats)));
     final large = MediaQuery.textScalerOf(context).scale(16) > 22;
-    return Scaffold(
-      appBar: AppBar(leading: const TekBack(fallback: '/profile'), title: Text(l.milestonesTitle)),
-      body: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 32), children: [
-        Semantics(header: true, child: Text(l.milestonesHead(data.badges.length), style: context.t.headlineLarge)),
+    return LookPage(
+      leading: const TekBack(fallback: '/profile'),
+      title: l.milestonesTitle,
+      body: ListView(padding: const EdgeInsets.fromLTRB(20, 14, 20, 32), children: [
+        Text(l.milestonesHead(data.badges.length), style: context.t.titleLarge),
         if (open.isNotEmpty) ...[
           const SizedBox(height: 6),
           Text(l.milestonesNext(badgeLabel(l, open.first)), style: context.t.bodyMedium),

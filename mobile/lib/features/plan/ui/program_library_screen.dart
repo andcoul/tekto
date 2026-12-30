@@ -12,7 +12,9 @@ import '../../../shared/widgets/tek.dart';
 import '../../recovery/data/local_training_history.dart';
 import '../../subscription/domain/entitlement_provider.dart';
 import '../data/program_repository.dart';
+import '../../workout/domain/home_workouts.dart' show equipmentPhoto;
 import '../domain/plan_provider.dart';
+import '../../../shared/utils/names.dart';
 
 /// Filters shown above the list.
 enum ProgramFilter { all, three, four, fivePlus, strength, home }
@@ -60,12 +62,24 @@ class _ProgramLibraryScreenState extends ConsumerState<ProgramLibraryScreen> {
 
     final perWeek = ref.watch(planDaysProvider).value;
 
-    return Scaffold(
-      appBar: AppBar(leading: const TekBack(fallback: '/plan')),
+    return LookPage(
+      leading: const TekBack(fallback: '/plan'),
+      title: l.programLibraryHeadline,
+      below: Padding(
+        padding: const EdgeInsets.only(top: 14),
+        child: FilterRow(gap: 2, children: [
+          for (final f in ProgramFilter.values)
+            TekChip(
+              key: ValueKey('program-filter-${f.name}'),
+              label: labels[f]!,
+              selected: _filter == f,
+              onTap: () => setState(() => _filter = f),
+            ),
+        ]),
+      ),
       body: programs.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, __) =>
-            EmptyState(icon: CupertinoIcons.wifi_slash, title: l.programLibraryTitle, text: l.programLoadError),
+        error: (_, __) => EmptyState(icon: TekIcons.wifiSlash, title: l.programLibraryTitle, text: l.programLoadError),
         data: (list) {
           final shown = list.where((p) => programMatches(p, _filter)).toList();
           final best = shown.where((p) => p.daysPerWeek == perWeek).firstOrNull;
@@ -74,26 +88,8 @@ class _ProgramLibraryScreenState extends ConsumerState<ProgramLibraryScreen> {
               ..remove(best)
               ..insert(0, best);
           }
-          return ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 32), children: [
-            Semantics(header: true, child: Text(l.programLibraryHeadline, style: context.t.headlineLarge)),
-            if (current != null) ...[const SizedBox(height: 16), _CurrentPlan(plan: current)],
-            const SizedBox(height: 16),
-            SizedBox(
-              height: 48,
-              child: ListView(scrollDirection: Axis.horizontal, clipBehavior: Clip.none, children: [
-                for (final f in ProgramFilter.values)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: TekChip(
-                      key: ValueKey('program-filter-${f.name}'),
-                      label: labels[f]!,
-                      selected: _filter == f,
-                      onTap: () => setState(() => _filter = f),
-                    ),
-                  ),
-              ]),
-            ),
-            const SizedBox(height: 16),
+          return ListView(padding: const EdgeInsets.fromLTRB(20, 16, 20, 32), children: [
+            if (current != null) ...[_CurrentPlan(plan: current), const SizedBox(height: 16)],
             if (shown.isEmpty) Text(l.programNone, style: context.t.bodyMedium),
             if (shown.isNotEmpty) _FeaturedProgram(program: shown.first, fits: shown.first == best, lang: lang),
             if (shown.length > 1) ...[
@@ -111,6 +107,21 @@ class _ProgramLibraryScreenState extends ConsumerState<ProgramLibraryScreen> {
     );
   }
 }
+
+/// The equipment picture of a ready-made plan.
+String programPhoto(Program p) => switch (p.slug) {
+      'beginner-full-body-3x' => LookPhoto.asset('kettlebells'),
+      'bro-split-5x' => LookPhoto.asset('dumbbell-rack'),
+      'glutes-legs-focus-4x' => LookPhoto.asset('squat'),
+      'home-dumbbell-3x' => LookPhoto.asset('dumbbells'),
+      'intermediate-ppl-4x' => LookPhoto.asset('rings'),
+      'pairs-split-6x' => LookPhoto.asset('plates'),
+      'power-size-upper-lower-4x' => LookPhoto.asset('bar-end'),
+      'push-pull-legs-6x' => LookPhoto.asset('ropes'),
+      'strength-5x5-3x' => LookPhoto.asset('bar-floor'),
+      'upper-lower-4x' => LookPhoto.asset('medicine-balls'),
+      _ => equipmentPhoto(p.image),
+    };
 
 /// How many days the user trains, to mark the plan that fits.
 final planDaysProvider = FutureProvider.autoDispose<int?>((ref) async {
@@ -137,11 +148,7 @@ class _CurrentPlan extends StatelessWidget {
               SizedBox.square(
                 dimension: 44,
                 child: CircularProgressIndicator(
-                    value: plan.currentWeek / plan.weeksTotal,
-                    strokeWidth: 5,
-                    strokeCap: StrokeCap.round,
-                    color: c.tint,
-                    backgroundColor: c.fill),
+                    value: plan.currentWeek / plan.weeksTotal, strokeWidth: 5, color: c.tint, backgroundColor: c.fill),
               ),
               MediaQuery.withNoTextScaling(
                   child: Text('${plan.currentWeek}', style: AppText.number(16, color: c.text))),
@@ -155,7 +162,7 @@ class _CurrentPlan extends StatelessWidget {
             Text(l.planWeekOf(plan.currentWeek, plan.weeksTotal), style: context.t.bodyMedium),
           ]),
         ),
-        Icon(CupertinoIcons.chevron_right, size: 16, color: c.text2),
+        TekIcon(TekIcons.chevronRight, size: 16, color: c.text2),
       ]),
     );
   }
@@ -177,17 +184,17 @@ class _FeaturedProgram extends StatelessWidget {
         key: ValueKey('program-${p.slug}'),
         onTap: () => context.push('/plan/programs/${p.slug}'),
         child: PhotoCard(
-          fill: true,
-          image: ExercisePhoto.asset(p.image),
-          height: MediaQuery.sizeOf(context).width * 1.12,
+          card: true,
+          image: programPhoto(p),
+          height: MediaQuery.sizeOf(context).width * 1.05,
           top: Wrap(spacing: 8, runSpacing: 8, children: [
-            if (fits) PhotoTag(l.programFits, icon: CupertinoIcons.star_fill, strong: true),
+            if (fits) PhotoTag(l.programFits, icon: TekIcons.starFill, strong: true),
             PhotoTag(programLevelLabel(l, p.level)),
           ]),
           child: Builder(
             builder: (context) =>
                 Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              Text(p.name(lang), style: context.t.displayMedium),
+              FitTitle(p.name(lang), size: 64, stackedSize: 56, maxLines: 2),
               const SizedBox(height: 6),
               Text(p.summary(lang)),
               const SizedBox(height: 14),
@@ -215,13 +222,13 @@ class _ProgramStrip extends StatelessWidget {
       button: true,
       child: PhotoStrip(
         key: ValueKey('program-${p.slug}'),
-        image: ExercisePhoto.asset(p.image),
+        image: programPhoto(p),
         height: 128,
         onTap: () => context.push('/plan/programs/${p.slug}'),
         child: Builder(
           builder: (context) =>
               Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            Text(p.name(lang), style: context.t.titleLarge),
+            Text(p.name(lang), style: context.t.headlineSmall),
             const SizedBox(height: 4),
             Text(l.programMeta(p.daysPerWeek, programLevelLabel(l, p.level).toLowerCase())),
             const SizedBox(height: 12),
@@ -246,8 +253,8 @@ class _DayDots extends StatelessWidget {
               width: 18,
               height: 5,
               margin: const EdgeInsets.only(right: 4),
-              decoration: BoxDecoration(
-                  color: days.contains(d) ? context.c.tint : context.c.track, borderRadius: BorderRadius.circular(3)),
+              decoration: ShapeDecoration(
+                  color: days.contains(d) ? context.c.tint : context.c.track, shape: const SlantBorder(cut: 2)),
             ),
         ]),
       );
@@ -281,28 +288,28 @@ class _ProgramDetailScreenState extends ConsumerState<ProgramDetailScreen> {
         missing.isEmpty ? l.programFitNote : l.programAdaptNote(missing.map((e) => equipmentLabel(l, e)).join(', '));
 
     return PhotoPage(
-      photoHeight: 460,
+      photoHeight: 340,
       dock: [
-        ElevatedButton(
+        MainButton(
           key: const ValueKey('program-start'),
-          onPressed: _starting ? null : () => isPro ? _start(program) : context.push('/paywall?feature=general'),
-          child: _starting
-              ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-              : Text(isPro ? l.programStart : l.programUnlock),
+          label: isPro ? l.programStart : l.programUnlock,
+          busy: _starting,
+          chevrons: true,
+          onPressed: () => isPro ? _start(program) : context.push('/paywall?feature=general'),
         ),
       ],
       bar: const Align(alignment: Alignment.topLeft, child: TekBack(fallback: '/plan', onPhoto: true)),
       children: [
         PhotoCard(
-          image: ExercisePhoto.asset(program.image),
-          height: 520,
-          fill: true,
+          image: programPhoto(program),
+          height: 400,
+          photoHeight: 340,
+          overlap: 96,
           clear: MediaQuery.paddingOf(context).top,
-          radius: BorderRadius.zero,
           child: Builder(
             builder: (context) =>
                 Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              Semantics(header: true, child: Text(program.name(lang), style: context.t.displayMedium)),
+              FitTitle(program.name(lang), size: 80, stackedSize: 66, maxLines: 2),
               const SizedBox(height: 8),
               Text(program.rationale(lang)),
               const SizedBox(height: 12),
@@ -322,8 +329,9 @@ class _ProgramDetailScreenState extends ConsumerState<ProgramDetailScreen> {
               for (final (i, d) in program.days.indexed)
                 DayStop(
                   label: '${l.planDayNumber(i + 1)}, ${weekdayName(d.dayOfWeek, lang)}',
-                  title: d.name(lang),
-                  text: l.programExerciseCount(d.exerciseCount),
+                  title: splitSessionName(d.name(lang)).$1,
+                  text:
+                      [splitSessionName(d.name(lang)).$2, l.programExerciseCount(d.exerciseCount)].nonNulls.join('\n'),
                   image: d.image ?? program.image,
                 ),
             ]),

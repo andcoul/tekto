@@ -102,8 +102,8 @@ void main() {
   });
 
   testWidgets('remove goes back to the initials, here and on the server', (tester) async {
-    final jpeg = await tester.runAsync(() async => squareJpeg(
-        await decodeImageFromList(_tall()), const ui.Rect.fromLTWH(0, 0, 300, 300)));
+    final jpeg = await tester
+        .runAsync(() async => squareJpeg(await decodeImageFromList(_tall()), const ui.Rect.fromLTWH(0, 0, 300, 300)));
     store.photos['me'] = file.files['me'] = jpeg!;
     await pump(tester);
     expect(find.text('SS'), findsNothing);

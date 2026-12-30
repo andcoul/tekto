@@ -13,21 +13,14 @@ import '../../plan/ui/exercise_swap_sheet.dart';
 import '../domain/live_session.dart';
 import '../domain/workout_providers.dart';
 import 'exercise_edit_sheet.dart';
-import 'home_screen.dart' show heroPhotoFor;
+import '../domain/home_workouts.dart' show equipmentPhoto;
+import '../../../shared/utils/names.dart';
 
 /// "3 × 8–10 · 60 kg" for a planned exercise.
 String plannedWork(LiveExercise e, String unit) {
   final kg = e.startWeightKg ?? 0;
   final reps = e.repsMin == e.repsMax ? '${e.repsMin}' : '${e.repsMin}–${e.repsMax}';
   return ['${e.sets} × $reps', if (kg > 0) '${formatWeight(kgToUnit(kg, unit))} $unit'].join(' · ');
-}
-
-/// "Push — Chest / Shoulders" → ("Push", "Chest, shoulders"): a short title, and what it trains below.
-(String, String?) splitSessionName(String name) {
-  final parts = name.split(RegExp(r'\s+[—–]\s+'));
-  if (parts.length != 2) return (name, null);
-  final focus = parts[1].split(RegExp(r'\s*/\s*')).join(', ').toLowerCase();
-  return (parts[0], focus[0].toUpperCase() + focus.substring(1));
 }
 
 /// Opens the swap sheet for a plan exercise; on success refreshes the cached plan and reloads
@@ -144,26 +137,22 @@ class SessionPreviewScreen extends ConsumerWidget {
 
     final (title, focus) = splitSessionName(session.name(lang));
     return PhotoPage(
-      photoHeight: 420,
+      photoHeight: 330,
       dock: [
-        ElevatedButton.icon(
-          onPressed: () => context.go('/workout/$sessionId'),
-          icon: const Icon(CupertinoIcons.play_fill, size: 18),
-          label: Text(l.homeStartWorkout),
-        ),
+        MainButton(label: l.homeStartWorkout, chevrons: true, onPressed: () => context.go('/workout/$sessionId')),
       ],
       bar: const Align(alignment: Alignment.topLeft, child: TekBack(onPhoto: true)),
       children: [
         PhotoCard(
-          image: heroPhotoFor(session.exercises.firstOrNull?.slug),
-          height: 470,
-          fill: true,
+          image: equipmentPhoto(session.exercises.firstOrNull?.slug),
+          height: 380,
+          photoHeight: 330,
+          overlap: 96,
           clear: MediaQuery.paddingOf(context).top,
-          radius: BorderRadius.zero,
           child: Builder(
             builder: (context) =>
                 Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              Semantics(header: true, child: Text(title, style: context.t.displayMedium)),
+              FitTitle(title, size: 92, stackedSize: 76, maxLines: 2),
               const SizedBox(height: 8),
               if (focus != null) Text(focus),
               Text(session.estimatedMin == null ? day : l.homeNextDay(day, session.estimatedMin!),
@@ -189,7 +178,7 @@ class SessionPreviewScreen extends ConsumerWidget {
                 onTap: () => context.push('/library/${e.slug}'),
                 chevron: false,
                 trailing: IconButton(
-                  icon: Icon(CupertinoIcons.slider_horizontal_3, size: 22, color: context.c.tint),
+                  icon: TekIcon(TekIcons.sliderHorizontal3, size: 22, color: context.c.text),
                   tooltip: l.sessionEdit(e.name(lang)),
                   constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                   onPressed: () => editExercise(context, ref, session, e),
@@ -197,9 +186,8 @@ class SessionPreviewScreen extends ConsumerWidget {
               ),
             TekRow(
               key: const ValueKey('session-add'),
-              leading: const IconBadge(CupertinoIcons.plus),
+              leading: const IconBadge(TekIcons.plus),
               title: l.sessionAdd,
-              color: context.c.tint,
               strong: true,
               chevron: false,
               onTap: () => _addExercise(context, ref, session),

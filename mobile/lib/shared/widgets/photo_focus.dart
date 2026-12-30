@@ -7,43 +7,132 @@ import 'package:flutter/widgets.dart';
 /// start at the very top. Wide crops begin just above this point, so a head is never cut off and
 /// no empty wall fills the frame.
 const _top = <String, double>{
-  'hero-live': .16, 'hero-session': .08, 'hero-story-1': .10, 'hero-story-2': .09, 'hero-signin': .10, 'hero-bench': .20, 'hero-row': .10, //
-  'ab-wheel-rollout': .39, 'arnold-press': .11, 'back-extension': .12, 'band-face-pull': .15,
-  'band-lateral-walk': .08, 'band-pull-apart': .01, 'band-row': .26, 'band-triceps-pushdown': .20,
-  'barbell-row': .01, 'barbell-skull-crusher': .21, 'barbell-squat': .17, 'bench-dip': .23, 'bench-press': .16,
-  'bodyweight-lunge': .17, 'bodyweight-squat': .12, 'bulgarian-split-squat': .16, 'cable-crunch': .61,
-  'cable-fly': .11, 'cable-kickback': .16, 'cable-lateral-raise': .11, 'cable-pull-through': .07, 'calf-raise': .01,
-  'chest-dip': .13, 'close-grip-bench-press': .13, 'concentration-curl': .01, 'crunch': .42, 'curtsy-lunge': .16,
-  'deadlift': .09, 'decline-bench-press': .22, 'deficit-deadlift': .13, 'dumbbell-bench-press': .17,
-  'dumbbell-floor-press': .30, 'dumbbell-fly': .16, 'dumbbell-lunge': .14, 'dumbbell-pullover': .21,
-  'dumbbell-rdl': .20, 'dumbbell-row': .16, 'dumbbell-shoulder-press': .38, 'dumbbell-split-squat': .12,
-  'dumbbell-step-up': .07, 'face-pull': .11, 'front-raise': .15, 'front-squat': .15, 'glute-bridge': .36,
-  'goblet-squat': .26, 'hack-squat': .24, 'hip-thrust': .24, 'incline-bench-press': .15,
-  'incline-dumbbell-curl': .22, 'incline-dumbbell-press': .12, 'incline-push-up': .25, 'inverted-row': .30,
-  'kettlebell-swing': .01, 'lat-pulldown': .20, 'lateral-raise': .15, 'leg-extension': .04, 'leg-press': .20,
-  'lying-leg-curl': .25, 'machine-chest-press': .11, 'pallof-press': .09, 'pause-squat': .16, 'pec-deck': .19,
-  'pendlay-row': .20, 'plank': .38, 'preacher-curl': .05, 'pull-up': .10, 'push-press': .07, 'push-up': .26,
-  'rack-pull': .08, 'rear-delt-fly': .20, 'reverse-crunch': .31, 'reverse-curl': .08, 'reverse-pec-deck': .15,
-  'romanian-deadlift': .10, 'rope-pushdown': .01, 'russian-twist': .09, 'seated-cable-row': .15,
-  'seated-leg-curl': .17, 'side-plank': .24, 'single-leg-hip-thrust': .12, 'single-leg-rdl': .28, 'sit-up': .29,
-  'skull-crusher': .21, 'smith-close-grip-bench-press': .07, 'smith-incline-press': .03, 'smith-lunge': .17,
-  'smith-machine-bench-press': .09, 'smith-machine-squat': .10, 'smith-romanian-deadlift': .07,
-  'smith-shoulder-press': .28, 'spider-curl': .12, 'straight-arm-pulldown': .17, 'sumo-deadlift': .19,
-  'suspension-biceps-curl': .20, 'trap-bar-deadlift': .13, 'upright-row': .05, 'z-press': .30,
+  'ab-wheel-rollout': .39,
+  'arnold-press': .11,
+  'back-extension': .12,
+  'band-face-pull': .15,
+  'band-lateral-walk': .08,
+  'band-pull-apart': .01,
+  'band-row': .26,
+  'band-triceps-pushdown': .20,
+  'barbell-row': .01,
+  'barbell-skull-crusher': .21,
+  'barbell-squat': .17,
+  'bench-dip': .23,
+  'bench-press': .16,
+  'bodyweight-lunge': .17,
+  'bodyweight-squat': .12,
+  'bulgarian-split-squat': .16,
+  'cable-crunch': .61,
+  'cable-fly': .11,
+  'cable-kickback': .16,
+  'cable-lateral-raise': .11,
+  'cable-pull-through': .07,
+  'calf-raise': .01,
+  'chest-dip': .13,
+  'close-grip-bench-press': .13,
+  'concentration-curl': .01,
+  'crunch': .42,
+  'curtsy-lunge': .16,
+  'deadlift': .09,
+  'decline-bench-press': .22,
+  'deficit-deadlift': .13,
+  'dumbbell-bench-press': .17,
+  'dumbbell-floor-press': .30,
+  'dumbbell-fly': .16,
+  'dumbbell-lunge': .14,
+  'dumbbell-pullover': .21,
+  'dumbbell-rdl': .20,
+  'dumbbell-row': .16,
+  'dumbbell-shoulder-press': .38,
+  'dumbbell-split-squat': .12,
+  'dumbbell-step-up': .07,
+  'face-pull': .11,
+  'front-raise': .15,
+  'front-squat': .15,
+  'glute-bridge': .36,
+  'goblet-squat': .26,
+  'hack-squat': .24,
+  'hip-thrust': .24,
+  'incline-bench-press': .15,
+  'incline-dumbbell-curl': .22,
+  'incline-dumbbell-press': .12,
+  'incline-push-up': .25,
+  'inverted-row': .30,
+  'kettlebell-swing': .01,
+  'lat-pulldown': .20,
+  'lateral-raise': .15,
+  'leg-extension': .04,
+  'leg-press': .20,
+  'lying-leg-curl': .25,
+  'machine-chest-press': .11,
+  'pallof-press': .09,
+  'pause-squat': .16,
+  'pec-deck': .19,
+  'pendlay-row': .20,
+  'plank': .38,
+  'preacher-curl': .05,
+  'pull-up': .10,
+  'push-press': .07,
+  'push-up': .26,
+  'rack-pull': .08,
+  'rear-delt-fly': .20,
+  'reverse-crunch': .31,
+  'reverse-curl': .08,
+  'reverse-pec-deck': .15,
+  'romanian-deadlift': .10,
+  'rope-pushdown': .01,
+  'russian-twist': .09,
+  'seated-cable-row': .15,
+  'seated-leg-curl': .17,
+  'side-plank': .24,
+  'single-leg-hip-thrust': .12,
+  'single-leg-rdl': .28,
+  'sit-up': .29,
+  'skull-crusher': .21,
+  'smith-close-grip-bench-press': .07,
+  'smith-incline-press': .03,
+  'smith-lunge': .17,
+  'smith-machine-bench-press': .09,
+  'smith-machine-squat': .10,
+  'smith-romanian-deadlift': .07,
+  'smith-shoulder-press': .28,
+  'spider-curl': .12,
+  'straight-arm-pulldown': .17,
+  'sumo-deadlift': .19,
+  'suspension-biceps-curl': .20,
+  'trap-bar-deadlift': .13,
+  'upright-row': .05,
+  'z-press': .30,
 };
 
 /// Alignment that starts a cover crop of [asset] just above the person. [clear] is space covered
 /// by the status bar.
 Alignment photoFocus(String asset, double width, double height, {double clear = 0}) {
   final name = asset.split('/').last.split('.').first;
-  final full = width * (name.startsWith('hero-') ? 16 / 9 : 4 / 3); // photo height once it fills the width
+  final full = width * 4 / 3; // photo height once it fills the width
   final spare = full - height;
   if (!spare.isFinite || spare <= 0) return Alignment.center;
   final offset = ((_top[name] ?? 0) * full - clear - 14).clamp(0.0, spare);
   return Alignment(0, 2 * offset / spare - 1);
 }
 
-/// Bundled photo filling its box from just above the person.
+/// Turns the photos and clips of people into the cool grey of the design: this hue, with the light
+/// and dark of the picture.
+const coolGrey = ColorFilter.mode(_grey, BlendMode.color);
+const _grey = Color(0xFF767B80);
+
+/// [child] (a clip) in the design's cool grey.
+class CoolGrey extends StatelessWidget {
+  const CoolGrey({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ColorFiltered(colorFilter: coolGrey, child: child);
+}
+
+/// Bundled photo filling its box from just above the person. Pictures of the design itself
+/// (assets/images/look) already have their colours and are centred.
 class FocusPhoto extends StatelessWidget {
   const FocusPhoto(this.asset, {super.key, this.width, this.height, this.clear = 0, required this.fallback});
   final String asset;
@@ -51,14 +140,18 @@ class FocusPhoto extends StatelessWidget {
   final double clear;
   final Widget Function(BuildContext) fallback;
 
+  bool get _own => !asset.contains('/look/');
+
   Widget _image(BuildContext context, double w, double h) => Image.asset(
         asset,
+        color: _own ? _grey : null,
+        colorBlendMode: _own ? BlendMode.color : null,
         // Decoded at the size it is shown, so a shelf of photos stays light on memory.
-        cacheWidth: _decodeWidth(w, h, MediaQuery.devicePixelRatioOf(context)),
+        cacheWidth: _own ? _decodeWidth(w, h, MediaQuery.devicePixelRatioOf(context)) : null,
         width: width,
         height: height,
         fit: BoxFit.cover,
-        alignment: photoFocus(asset, w, h, clear: clear),
+        alignment: _own ? photoFocus(asset, w, h, clear: clear) : Alignment.center,
         excludeFromSemantics: true,
         errorBuilder: (context, _, __) => fallback(context),
       );
@@ -69,7 +162,7 @@ class FocusPhoto extends StatelessWidget {
       : LayoutBuilder(builder: (context, box) => _image(context, box.maxWidth, box.maxHeight));
 
   int? _decodeWidth(double w, double h, double ratio) {
-    final width = math.max(w, h * (asset.contains('/hero-') ? 9 / 16 : 3 / 4)) * ratio;
+    final width = math.max(w, h * 3 / 4) * ratio;
     return width.isFinite && width > 0 ? width.ceil() : null;
   }
 }

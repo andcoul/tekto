@@ -78,30 +78,25 @@ class CoachReply extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.c, t = context.t;
+    final t = context.t;
     return Padding(
-      padding: const EdgeInsets.only(top: 12, bottom: 4),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         for (final (i, b) in parseReply(content).indexed)
           Padding(
-            padding: EdgeInsets.only(top: i == 0 ? 0 : 12),
+            padding: EdgeInsets.only(top: i == 0 ? 0 : 14),
             child: switch (b) {
               ReplyText(:final text) => Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: Text.rich(_rich(text), style: t.bodyLarge!.copyWith(height: 1.45)),
+                  padding: const EdgeInsets.only(right: 24),
+                  child: Text.rich(_rich(text), style: t.bodyLarge!.copyWith(height: 1.42)),
                 ),
-              ReplyNext(:final text) => Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration:
-                      BoxDecoration(color: c.soft, borderRadius: BorderRadius.circular(AppSizes.borderRadiusLg)),
-                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Padding(
-                        padding: const EdgeInsets.only(top: 2),
-                        child: Icon(CupertinoIcons.arrow_right_circle_fill, size: 22, color: c.tint)),
-                    const SizedBox(width: 12),
-                    Expanded(child: Text.rich(_rich(text), style: t.titleMedium)),
-                  ]),
-                ),
+              ReplyNext(:final text) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Padding(padding: EdgeInsets.only(top: 1), child: LookGlyph(LookIcons.rise, size: 18)),
+                  const SizedBox(width: 12),
+                  Expanded(
+                      child: Text.rich(_rich(text),
+                          style: t.bodyLarge!.copyWith(height: 1.35, fontWeight: FontWeight.w700))),
+                ]),
               ReplySection() => _Section(b),
             },
           ),
@@ -110,6 +105,7 @@ class CoachReply extends StatelessWidget {
   }
 }
 
+/// A plan or a list from the coach: its name as a heading, then one line per item.
 class _Section extends StatelessWidget {
   const _Section(this.s);
   final ReplySection s;
@@ -117,45 +113,57 @@ class _Section extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.c, t = context.t;
-    return Panel(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+    return Container(
+      color: c.group,
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 9),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (s.title != null)
           Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Semantics(header: true, child: Text(s.title!, style: t.titleMedium!.copyWith(color: c.tint))),
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Semantics(
+              header: true,
+              label: s.title,
+              excludeSemantics: true,
+              child: Text(s.title!, style: AppText.title(28, color: c.text, width: 75, height: 1)),
+            ),
           ),
         for (final (i, item) in s.items.indexed)
-          item.value.isEmpty
-              ? Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    SizedBox(
-                      width: 22,
-                      child: item.number != null
-                          ? Text(item.number!, style: t.titleMedium!.copyWith(color: c.tint))
-                          : Padding(
-                              padding: const EdgeInsets.only(top: 9),
-                              child: Align(
-                                alignment: Alignment.topLeft,
-                                child: Container(
-                                    width: 6,
-                                    height: 6,
-                                    decoration: BoxDecoration(color: c.tint, shape: BoxShape.circle)),
-                              ),
-                            ),
-                    ),
-                    Expanded(child: Text.rich(_rich(item.name), style: t.bodyLarge)),
-                  ]),
-                )
-              : LineRow(
-                  first: i == 0,
-                  title: item.name.replaceAll('**', ''),
-                  subtitle: item.detail.isEmpty ? null : item.detail,
-                  trailing: Text(item.value,
-                      textAlign: TextAlign.end,
-                      style: t.titleMedium!.copyWith(fontFeatures: const [FontFeature.tabularFigures()])),
+          Container(
+            decoration:
+                BoxDecoration(border: i == 0 && s.title == null ? null : Border(top: BorderSide(color: c.fill))),
+            padding: const EdgeInsets.symmetric(vertical: 9),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              if (item.number != null)
+                SizedBox(
+                  width: 26,
+                  child: Text(item.number!, style: AppText.figure(20, color: c.text2, height: 1.1)),
                 ),
+              Expanded(
+                flex: 3,
+                child: item.value.isEmpty
+                    ? Text.rich(_rich(item.name), style: t.bodyLarge!.copyWith(fontSize: 15, height: 1.4))
+                    : Text(item.name.replaceAll('**', ''),
+                        style: t.labelLarge!.copyWith(fontSize: 15, height: 1.4, fontWeight: FontWeight.w700)),
+              ),
+              if (item.value.isNotEmpty) ...[
+                const SizedBox(width: 12),
+                Flexible(
+                  flex: 2,
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                    Text(item.value,
+                        textAlign: TextAlign.end,
+                        style: t.labelLarge!.copyWith(
+                            fontSize: 15,
+                            height: 1.4,
+                            fontWeight: item.detail.isEmpty ? FontWeight.w400 : FontWeight.w700,
+                            color: item.detail.isEmpty ? c.text2 : c.text,
+                            fontFeatures: const [FontFeature.tabularFigures()])),
+                    if (item.detail.isNotEmpty) Text(item.detail, textAlign: TextAlign.end, style: t.bodyMedium),
+                  ]),
+                ),
+              ],
+            ]),
+          ),
       ]),
     );
   }

@@ -118,20 +118,16 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           return LightStatusBar(
               child: Scaffold(
             body: Stack(fit: StackFit.expand, children: [
-              Image.asset('assets/images/hero-signin.jpg',
-                  fit: BoxFit.cover,
-                  alignment: const Alignment(0, -0.6),
-                  errorBuilder: (_, __, ___) => const SizedBox()),
-              const DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    stops: [0.25, 0.72],
-                    colors: [Color(0x000D0B0A), Color(0xF20D0B0A)],
-                  ),
-                ),
+              // The lower part of the picture, so the lifter stands above the title.
+              const Align(
+                alignment: Alignment.topCenter,
+                child: FractionallySizedBox(
+                    heightFactor: .74, child: LookPhoto('squat-tall', alignment: Alignment(0, .45))),
               ),
+              // With very large text the words reach the bright part of the picture.
+              Shade(
+                  stops: const [0, .16, .4, .72, 1],
+                  shade: largeText(context) ? const [.8, .8, .8, 1, 1] : const [.5, 0, 0, 1, 1]),
               SafeArea(
                 child: LayoutBuilder(
                   builder: (context, box) => SingleChildScrollView(
@@ -143,9 +139,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                         mainAxisAlignment: MainAxisAlignment.end,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Semantics(header: true, child: Text(l.authTitle, style: context.t.displayMedium)),
-                          const SizedBox(height: 10),
-                          Text(l.authBody, style: context.t.bodyLarge),
+                          FitTitle(l.authTitle, size: 92, stackedSize: 80, maxLines: 2),
+                          const SizedBox(height: 14),
+                          Text(l.authBody, style: context.t.bodyLarge!.copyWith(fontSize: 17)),
                           const SizedBox(height: 20),
                           if (_error != null) ...[_errorText(context), const SizedBox(height: 12)],
                           if (kAppleSignIn) ...[
@@ -153,23 +149,25 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                               onPressed: _loading ? null : _signInApple,
                               style: ElevatedButton.styleFrom(
                                   backgroundColor: Colors.white, foregroundColor: Colors.black),
-                              icon: const Icon(Icons.apple, size: 22),
-                              label: Text(l.authApple),
+                              icon: const TekIcon(Icons.apple, size: 22),
+                              label: Text(l.authApple, textAlign: TextAlign.center),
                             ),
                             const SizedBox(height: 10)
                           ],
                           if (kGoogleSignIn) ...[
-                            OutlinedButton(onPressed: _loading ? null : _signInGoogle, child: Text(l.authGoogle)),
+                            OutlinedButton(
+                                onPressed: _loading ? null : _signInGoogle,
+                                child: Text(l.authGoogle, textAlign: TextAlign.center)),
                             const SizedBox(height: 4),
                           ],
                           if (kAppleSignIn || kGoogleSignIn)
                             TextButton(
                               onPressed: _loading ? null : () => setState(() => _showEmail = true),
-                              child: Text(l.authEmail),
+                              child: Text(l.authEmail, textAlign: TextAlign.center),
                             )
                           else
-                            ElevatedButton(
-                                onPressed: () => setState(() => _showEmail = true), child: Text(l.authEmail)),
+                            MainButton(
+                                label: l.authEmail, chevrons: true, onPressed: () => setState(() => _showEmail = true)),
                         ],
                       ),
                     ),
@@ -180,9 +178,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 child: Align(
                   alignment: Alignment.topLeft,
                   child: Padding(
-                    padding: const EdgeInsets.all(8),
+                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
                     child: RoundButton(
-                      icon: CupertinoIcons.back,
+                      icon: TekIcons.back,
                       label: MaterialLocalizations.of(context).backButtonTooltip,
                       onPhoto: true,
                       onPressed: () => context.go('/onboarding/welcome'),
@@ -201,23 +199,23 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     final short = _creatingAccount && typed > 0 && typed < _minPassword;
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(CupertinoIcons.back),
-          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-          onPressed: () => setState(() {
-            _showEmail = false;
-            _error = null;
-          }),
+        leadingWidth: 72,
+        leading: Center(
+          child: SlantIconButton(
+            icon: LookIcons.back,
+            label: MaterialLocalizations.of(context).backButtonTooltip,
+            onPressed: () => setState(() {
+              _showEmail = false;
+              _error = null;
+            }),
+          ),
         ),
       ),
       body: SafeArea(
         top: false,
         child: AutofillGroup(
           child: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 24), children: [
-            Semantics(
-              header: true,
-              child: Text(_creatingAccount ? l.authCreateTitle : l.authSignInTitle, style: context.t.headlineLarge),
-            ),
+            FitTitle(_creatingAccount ? l.authCreateTitle : l.authSignInTitle, size: 72, stackedSize: 64, maxLines: 2),
             const SizedBox(height: 24),
             Text(l.authEmailLabel, style: context.t.labelLarge),
             const SizedBox(height: 6),

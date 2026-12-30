@@ -43,9 +43,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final entitlement = ref.watch(entitlementProvider).value;
     final language = settings?.language ?? Localizations.localeOf(context).languageCode;
 
-    return Scaffold(
-      appBar: AppBar(leading: const TekBack(), title: Text(l.settingsTitle)),
-      body: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 32), children: [
+    return LookPage(
+      leading: const TekBack(),
+      title: l.settingsTitle,
+      body: ListView(padding: const EdgeInsets.fromLTRB(20, 18, 20, 32), children: [
         _MembershipCard(
           name: settings?.displayName ?? l.settingsGuest,
           isPro: entitlement?.isPro ?? false,
@@ -54,11 +55,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         const SizedBox(height: 24),
         TekGroup(inset: 62, children: [
           TekRow(
-              leading: const IconBadge(CupertinoIcons.slider_horizontal_3),
+              leading: const IconBadge(TekIcons.sliderHorizontal3),
               title: l.settingsEditProfile,
               onTap: () => context.push('/settings/profile')),
           TekRow(
-            leading: const IconBadge(CupertinoIcons.arrow_2_circlepath),
+            leading: const IconBadge(TekIcons.arrow2Circlepath),
             title: l.settingsRegeneratePlan,
             chevron: false,
             onTap: _busy || service == null ? null : _regenerate,
@@ -67,14 +68,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         const SizedBox(height: 24),
         TekGroup(inset: 62, header: l.settingsPreferences, children: [
           _ChoiceRow(
-            icon: CupertinoIcons.globe,
+            icon: TekIcons.globe,
             title: l.settingsLanguage,
             items: const {'en': 'English', 'fr': 'Français'},
             value: language,
             onChanged: (v) => _change((s) => s.setLanguage(v)),
           ),
           _ChoiceRow(
-            icon: CupertinoIcons.moon,
+            icon: TekIcons.moon,
             title: l.settingsAppearance,
             width: double.infinity, // three names need the whole line
             items: {
@@ -86,7 +87,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             onChanged: (v) => _setAppearance(ThemeMode.values.byName(v)),
           ),
           _ChoiceRow(
-            icon: CupertinoIcons.gauge,
+            icon: TekIcons.gauge,
             width: 116,
             title: l.settingsUnits,
             items: const {'kg': 'kg', 'lb': 'lb'},
@@ -94,7 +95,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             onChanged: (v) => _change((s) => s.setUnit(v)),
           ),
           _SwitchRow(
-            icon: CupertinoIcons.heart,
+            icon: TekIcons.heart,
             title: Theme.of(context).platform == TargetPlatform.iOS ? l.settingsHealthApple : l.settingsHealthAndroid,
             value: settings?.healthSyncEnabled ?? false,
             onChanged: service == null ? null : _setHealth,
@@ -105,14 +106,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         TekGroup(inset: 62, header: l.settingsFriends, footer: l.settingsShareWorkoutsBody, children: [
           _SwitchRow(
             key: const ValueKey('settings-share-workouts'),
-            icon: CupertinoIcons.person_2,
+            icon: TekIcons.person2,
             title: l.settingsShareWorkouts,
             value: settings?.shareWorkouts ?? false,
             onChanged: service == null ? null : (v) => _change((s) => s.setShareWorkouts(v)),
           ),
           TekRow(
             key: const ValueKey('settings-display-name'),
-            leading: const IconBadge(CupertinoIcons.person),
+            leading: const IconBadge(TekIcons.person),
             title: l.settingsDisplayName,
             value: settings?.displayName ?? l.settingsDisplayNameUnset,
             onTap: service == null ? null : () => _editName(settings?.displayName),
@@ -121,7 +122,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         const SizedBox(height: 24),
         TekGroup(inset: 62, header: l.settingsPrivacy, children: [
           TekRow(
-            leading: const IconBadge(CupertinoIcons.square_arrow_up),
+            leading: const IconBadge(TekIcons.squareArrowUp),
             title: l.settingsExportData,
             subtitle: l.settingsExportDataConfirm,
             chevron: false,
@@ -130,7 +131,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           if (_export case final link?)
             TekRow(
               key: const Key('export-link'),
-              leading: const IconBadge(CupertinoIcons.checkmark_alt),
+              leading: const IconBadge(TekIcons.checkmarkAlt),
               title: l.settingsExportReady,
               trailing: SmallButton(
                 label: l.settingsExportOpen,
@@ -139,12 +140,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
             ),
           TekRow(
-            leading: const IconBadge(CupertinoIcons.lock),
+            leading: const IconBadge(TekIcons.lock),
             title: l.settingsPrivacyPolicy,
             onTap: () => launchUrl(Uri.parse(kPrivacyPolicyUrl), mode: LaunchMode.externalApplication),
           ),
           TekRow(
-            leading: const IconBadge(CupertinoIcons.heart_circle),
+            leading: const IconBadge(TekIcons.heartCircle),
             title: l.settingsHealthNote,
             onTap: () => showModalBottomSheet<void>(
               context: context,
@@ -160,13 +161,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         TekGroup(inset: 62, children: [
           TekRow(
             key: const ValueKey('log-out'),
-            leading: const IconBadge(CupertinoIcons.square_arrow_right),
+            leading: const IconBadge(TekIcons.squareArrowRight),
             title: l.settingsLogOut,
             chevron: false,
             onTap: _busy || service == null ? null : _logOut,
           ),
           TekRow(
-            leading: IconBadge(CupertinoIcons.trash, color: context.c.bad),
+            leading: IconBadge(TekIcons.trash, color: context.c.bad),
             title: l.settingsDeleteAccount,
             color: context.c.bad,
             onTap: _busy || service == null ? null : () => context.push('/settings/delete'),
@@ -348,7 +349,8 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context), c = context.c;
     return DockedPage(
-      appBar: AppBar(title: Text(l.settingsDeleteAccount)),
+      leading: const TekBack(fallback: '/settings'),
+      title: l.settingsDeleteAccount,
       dock: [
         ElevatedButton(
           key: const ValueKey('delete-account'),
@@ -359,7 +361,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
         TextButton(onPressed: () => context.pop(), child: Text(l.deleteKeep)),
       ],
       children: [
-        Semantics(header: true, child: Text(l.deleteHead, style: context.t.headlineMedium)),
+        Text(l.deleteHead, style: context.t.titleLarge),
         Text(l.deleteIntro, style: context.t.bodyLarge),
         TekGroup(children: [
           TekRow(title: l.deleteWorkouts),
@@ -386,21 +388,23 @@ class _MembershipCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     return PhotoStrip(
-      image: 'assets/images/hero-curl.jpg',
+      image: LookPhoto.asset('dumbbell-rack'),
       height: 156,
       onTap: onTap,
       child: Builder(
         builder: (context) =>
             Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          Text(name, style: context.t.headlineSmall),
+          WholeWords(name, style: context.t.headlineMedium),
           const SizedBox(height: 10),
           PhotoTag('Tekto ${isPro ? l.subscriptionProBadge : l.subscriptionFreeBadge}',
-              icon: isPro ? CupertinoIcons.star_fill : null, strong: isPro),
+              icon: isPro ? TekIcons.starFill : null, strong: isPro),
           const SizedBox(height: 12),
           Row(mainAxisSize: MainAxisSize.min, children: [
-            Flexible(child: Text(l.settingsSubscription, style: context.t.labelLarge!.copyWith(color: context.c.tint))),
+            Flexible(
+                child:
+                    WholeWords(l.settingsSubscription, style: context.t.labelLarge!.copyWith(color: context.c.tint))),
             const SizedBox(width: 4),
-            Icon(CupertinoIcons.chevron_forward, size: 13, color: context.c.tint),
+            TekIcon(TekIcons.chevronForward, size: 13, color: context.c.tint),
           ]),
         ]),
       ),

@@ -24,7 +24,7 @@ class InitialsAvatar extends StatelessWidget {
         width: size,
         height: size,
         alignment: Alignment.center,
-        decoration: BoxDecoration(color: context.c.slab, shape: BoxShape.circle),
+        decoration: ShapeDecoration(color: context.c.slab, shape: SlantBorder(cut: size * .16)),
         child: Text(initials,
             textScaler: TextScaler.noScaling, style: context.t.titleMedium!.copyWith(fontSize: size * 0.36, height: 1)),
       ),
@@ -43,7 +43,8 @@ class PersonAvatar extends ConsumerWidget {
     final initials = InitialsAvatar(name: name, size: size);
     final photo = ref.watch(profilePhotoProvider(userId)).value;
     if (photo == null) return initials;
-    return ClipOval(
+    return SlantClip(
+      cut: size * .16,
       child: Image.memory(photo,
           width: size,
           height: size,

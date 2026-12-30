@@ -115,7 +115,7 @@ void main() {
   testWidgets('each exercise has a swap action that opens the rule-based swap sheet (no AI)', (tester) async {
     await tester.runAsync(() => seedWorkoutFixture(db));
     await pump(tester, initial: '/workout/$kSessionId/preview');
-    expect(find.byIcon(CupertinoIcons.slider_horizontal_3), findsNWidgets(2));
+    expect(find.byIcon(TekIcons.sliderHorizontal3), findsNWidgets(2));
     await tester.tap(find.byTooltip('Customize Goblet Squat'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Swap exercise'));

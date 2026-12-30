@@ -12,7 +12,7 @@ import 'package:go_router/go_router.dart';
 import 'package:tekto/core/theme/app_theme.dart';
 import 'package:tekto/features/settings/domain/settings_service.dart';
 import 'package:tekto/features/workout/data/workout_session_repository.dart';
-import 'package:tekto/features/workout/ui/session_preview_screen.dart';
+import 'package:tekto/shared/utils/names.dart';
 import 'package:tekto/shared/services/api/supabase_client.dart';
 import 'package:tekto/shared/services/local_db/database.dart';
 import 'package:tekto/shared/services/sync/profile_sync_service.dart';

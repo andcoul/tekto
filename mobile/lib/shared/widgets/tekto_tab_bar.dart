@@ -1,38 +1,35 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/l10n/gen/app_localizations.dart';
 import '../../core/theme/app_theme.dart';
-import '../../features/coach/ui/coach_launcher.dart';
-import 'tek.dart';
+import '../../features/workout/domain/home_workouts.dart';
+import 'look.dart';
 
-/// The four top-level tabs, in display order (FR-048); the coach is the round button beside them.
+/// The four pages of the tab bar, in display order (FR-048); the button between them starts the
+/// workout that is waiting.
 enum TektoTab {
-  home('/home', 'home', CupertinoIcons.house, CupertinoIcons.house_fill),
-  progress('/progress', 'progress', CupertinoIcons.chart_bar, CupertinoIcons.chart_bar_fill),
-  library('/library', 'library', CupertinoIcons.square_grid_2x2, CupertinoIcons.square_grid_2x2_fill),
-  profile('/profile', 'profile', CupertinoIcons.person, CupertinoIcons.person_fill);
+  home('/home', LookIcons.home, LookIcons.homeOn),
+  gallery('/library', LookIcons.gallery, LookIcons.galleryOn),
+  progress('/progress', LookIcons.progress, LookIcons.progressOn),
+  coach('/coach', LookIcons.coach, LookIcons.coachOn);
 
-  const TektoTab(this.path, this.coachScreen, this.icon, this.activeIcon);
+  const TektoTab(this.path, this.icon, this.activeIcon);
   final String path;
-
-  /// Screen name sent to the coach as `context.screen` (see CoachButton).
-  final String coachScreen;
-  final IconData icon;
-  final IconData activeIcon;
+  final LookIcon icon, activeIcon;
 
   String label(AppLocalizations l) => switch (this) {
         TektoTab.home => l.navHome,
+        TektoTab.gallery => l.navGallery,
         TektoTab.progress => l.navProgress,
-        TektoTab.library => l.navLibrary,
-        TektoTab.profile => l.navProfile,
+        TektoTab.coach => l.homeCoach,
       };
 
-  /// The tab whose root screen is [location], or null on any deeper screen
-  /// (an exercise detail, for example), where the bar is hidden.
+  /// The tab [location] belongs to, or null on a screen without the bar. The list of all exercises
+  /// is the second view of the gallery.
   static TektoTab? forLocation(String location) {
+    if (location == '/library/all') return gallery;
     for (final t in values) {
       if (location == t.path) return t;
     }
@@ -40,41 +37,44 @@ enum TektoTab {
   }
 }
 
-/// Wraps the main screens: the screen fills the page and the floating tab bar
-/// sits over its bottom edge (design: frosted pill, neutral round coach button).
-/// Screens that use SafeArea keep their last row clear of the bar, because the
-/// bar's height is added to the bottom padding they see.
+/// Wraps the main screens: the screen fills the page and the tab bar covers its bottom edge. Screens
+/// that use the bottom padding keep their last row clear of the bar, because its height is part of
+/// the padding they see.
 class TabShell extends StatelessWidget {
   const TabShell({super.key, required this.location, required this.child});
 
   final String location;
   final Widget child;
 
-  static const double barHeight = 62;
-  static const double barGap = 12;
+  static const double _content = 60;
+
+  /// Height of the bar with the phone's bottom edge.
+  static double barHeight(BuildContext context) => _content + (MediaQuery.viewPaddingOf(context).bottom > 0 ? 22 : 8);
 
   @override
   Widget build(BuildContext context) {
     final active = TektoTab.forLocation(location);
     if (active == null) return child;
-    final media = MediaQuery.of(context);
-    final bottomInset = media.padding.bottom;
-    final reserved = barHeight + barGap + (bottomInset > 0 ? 0 : barGap);
+    final media = MediaQuery.of(context), height = barHeight(context);
+    // The keyboard covers the bar.
+    final typing = media.viewInsets.bottom > 0;
     return Stack(
       children: [
         MediaQuery(
-          data: media.copyWith(padding: media.padding.copyWith(bottom: bottomInset + reserved)),
+          data: typing ? media : media.copyWith(padding: media.padding.copyWith(bottom: height)),
           child: child,
         ),
-        Positioned(
-          left: AppSpacing.base,
-          right: AppSpacing.base,
-          bottom: (bottomInset > 0 ? bottomInset : barGap),
-          // Home is a dark photo in light mode too.
-          child: active == TektoTab.home
-              ? Theme(data: AppTheme.hero, child: TektoTabBar(active: active))
-              : TektoTabBar(active: active),
-        ),
+        if (!typing)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: height,
+            // Home lies on a dark photo in light mode too.
+            child: active == TektoTab.home
+                ? Theme(data: AppTheme.dark, child: TektoTabBar(active: active))
+                : TektoTabBar(active: active),
+          ),
       ],
     );
   }
@@ -88,57 +88,38 @@ class TektoTabBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return SizedBox(
-      height: TabShell.barHeight,
-      child: Row(
-        children: [
+    Widget tab(TektoTab t) => Expanded(
+          child: _TabButton(tab: t, label: t.label(l), selected: t == active, onTap: () => context.go(t.path)),
+        );
+    return Material(
+      color: context.c.bar,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          tab(TektoTab.home),
+          tab(TektoTab.gallery),
           Expanded(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(TabShell.barHeight / 2),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: context.c.bar,
-                    borderRadius: BorderRadius.circular(TabShell.barHeight / 2),
-                    border: Border.all(color: context.c.sep),
-                  ),
-                  child: Material(
-                    type: MaterialType.transparency, // ink needs a Material; the shell has none above the bar
-                    child: Row(children: [
-                      for (final t in TektoTab.values)
-                        Expanded(
-                          child: _TabButton(
-                            tab: t,
-                            label: t.label(l),
-                            selected: t == active,
-                            onTap: () => context.go(t.path),
-                          ),
-                        ),
-                    ]),
-                  ),
-                ),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
+              child: Consumer(
+                builder: (context, ref, _) {
+                  final path = ref.watch(startWorkoutPathProvider);
+                  return SlantIconButton(
+                    key: const ValueKey('tab-start'),
+                    icon: LookIcons.barbell,
+                    label: l.homeStartWorkout,
+                    width: 64,
+                    cut: AppSizes.slantMd,
+                    // A workout is a screen of its own; the plan opens above the tabs.
+                    onPressed: () => path == '/plan' ? context.push(path) : context.go(path),
+                  );
+                },
               ),
             ),
           ),
-          const SizedBox(width: AppSpacing.md),
-          Semantics(
-            button: true,
-            label: l.homeCoach,
-            child: Material(
-              color: context.c.slab,
-              shape: CircleBorder(side: BorderSide(color: context.c.sep)),
-              child: InkWell(
-                customBorder: const CircleBorder(),
-                onTap: () => openCoach(context, screen: active.coachScreen),
-                child: SizedBox.square(
-                  dimension: TabShell.barHeight,
-                  child: Icon(CupertinoIcons.chat_bubble_fill, color: context.c.text, size: 24),
-                ),
-              ),
-            ),
-          ),
-        ],
+          tab(TektoTab.progress),
+          tab(TektoTab.coach),
+        ]),
       ),
     );
   }
@@ -154,7 +135,7 @@ class _TabButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? context.c.text : context.c.text2;
+    final c = context.c, color = selected ? c.text : c.text2;
     return Semantics(
       selected: selected,
       button: true,
@@ -162,28 +143,27 @@ class _TabButton extends StatelessWidget {
       excludeSemantics: true,
       child: InkResponse(
         onTap: selected ? null : onTap,
-        radius: 32,
-        child: Container(
-          height: TabShell.barHeight - 10,
-          margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-          decoration: BoxDecoration(
-              color: selected ? context.c.fill : null, borderRadius: BorderRadius.circular(TabShell.barHeight / 2)),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(selected ? tab.activeIcon : tab.icon, color: selected ? context.c.tint : color, size: 21),
-              const SizedBox(height: 2),
-              MediaQuery.withClampedTextScaling(
-                  maxScaleFactor: 1.3,
-                  child: Text(
-                    label,
+        radius: 36,
+        child: SizedBox(
+          height: TabShell._content,
+          child: Column(children: [
+            // The bar's own accent: a yellow edge over the open page.
+            Container(width: 28, height: 4, color: selected ? c.action : null),
+            const SizedBox(height: 10),
+            LookGlyph(selected ? tab.activeIcon : tab.icon, color: color),
+            const SizedBox(height: 4),
+            MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.3,
+              // A long name gets a little smaller instead of being cut.
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(label,
                     maxLines: 1,
-                    overflow: TextOverflow.fade,
-                    softWrap: false,
-                    style: context.t.labelSmall!.copyWith(fontSize: 11, color: color),
-                  )),
-            ],
-          ),
+                    style: context.t.labelSmall!
+                        .copyWith(color: color, height: 1.2, fontWeight: selected ? FontWeight.w700 : FontWeight.w600)),
+              ),
+            ),
+          ]),
         ),
       ),
     );

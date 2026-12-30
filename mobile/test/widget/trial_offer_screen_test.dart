@@ -74,7 +74,7 @@ Future<void> pump(WidgetTester tester, List<ProOffer>? offers,
 }
 
 Future<void> tapStartTrial(WidgetTester tester) async {
-  final button = find.widgetWithText(ElevatedButton, 'Start 14-day free trial');
+  final button = find.widgetWithText(ElevatedButton, 'Try 14 days free');
   await tester.ensureVisible(button);
   await tester.pumpAndSettle();
   await tester.tap(button);
@@ -222,7 +222,7 @@ void main() {
   testWidgets('no offers in this storefront: purchase hidden, region message, restore kept', (tester) async {
     await pump(tester, null);
     expect(find.text('Tekto Pro is not yet available in your region.'), findsOneWidget);
-    expect(find.text('Start 14-day free trial'), findsNothing);
+    expect(find.text('Try 14 days free'), findsNothing);
     expect(find.text('Not now'), findsOneWidget);
   });
 }

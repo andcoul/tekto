@@ -6,7 +6,7 @@ import 'package:video_player/video_player.dart';
 
 import '../../core/l10n/gen/app_localizations.dart';
 import '../../core/theme/app_theme.dart';
-import 'bundled_clip.dart';
+import 'clip_caption.dart';
 import 'photo_focus.dart';
 import 'tek.dart';
 
@@ -75,6 +75,7 @@ class VideoPlayerWidget extends StatefulWidget {
     this.bottomInset = 0,
     this.whole = false,
     this.onExpand,
+    this.expandBottom,
   });
 
   final bool isPro;
@@ -102,6 +103,9 @@ class VideoPlayerWidget extends StatefulWidget {
 
   /// Opens the clip full screen; adds the button for it.
   final VoidCallback? onExpand;
+
+  /// Puts that button on the right, this far from the lower edge.
+  final double? expandBottom;
 
   @override
   State<VideoPlayerWidget> createState() => VideoPlayerWidgetState();
@@ -226,13 +230,13 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
         height: widget.height,
         width: double.infinity,
         child: DecoratedBox(
-          // The gym's dark blue, so a narrow clip has no visible edge.
+          // The gym's own dark, so a narrow clip has no visible edge.
           decoration: const BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               stops: [0.8, 1],
-              colors: [Color(0xFF060C13), heroDark],
+              colors: [Color(0xFF0C1013), heroDark],
             ),
           ),
           child: Stack(fit: StackFit.expand, children: [
@@ -250,7 +254,7 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
                     top: widget.topInset,
                     // The caption gets its own strip, so it does not cover the movement.
                     bottom: widget.bottomInset + (_hasCaptions && captions ? 58 : 0),
-                    child: VideoPlayer(v),
+                    child: CoolGrey(child: VideoPlayer(v)),
                   ),
                 ),
               )
@@ -264,7 +268,7 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
               ),
             if (playing && !v.value.isPlaying)
               const IgnorePointer(
-                child: Center(child: Icon(CupertinoIcons.play_circle_fill, size: 56, color: Colors.white)),
+                child: Center(child: TekIcon(TekIcons.playCircleFill, size: 56, color: Colors.white)),
               ),
             Positioned(
               // Clear of the captions button.
@@ -286,10 +290,11 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
             ),
             if (widget.onExpand != null && notice == null)
               Positioned(
-                bottom: widget.bottomInset + 6,
-                left: 8,
+                bottom: widget.expandBottom ?? widget.bottomInset + 6,
+                left: widget.expandBottom == null ? 8 : null,
+                right: widget.expandBottom == null ? null : 16,
                 child: RoundButton(
-                  icon: CupertinoIcons.arrow_up_left_arrow_down_right,
+                  icon: TekIcons.arrowUpLeftArrowDownRight,
                   label: l.workoutVideoFull,
                   onPhoto: true,
                   onPressed: () {
@@ -303,7 +308,7 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
                 bottom: widget.bottomInset + 6,
                 right: 8,
                 child: RoundButton(
-                  icon: _captions ? CupertinoIcons.captions_bubble_fill : CupertinoIcons.captions_bubble,
+                  icon: _captions ? TekIcons.captionsBubbleFill : TekIcons.captionsBubble,
                   label: _captions ? l.videoCaptionsOff : l.videoCaptionsOn,
                   onPhoto: true,
                   onPressed: () => setState(() => _captions = !_captions),

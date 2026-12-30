@@ -45,15 +45,16 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
     return DockedPage(
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        leading: IconButton(icon: const Icon(CupertinoIcons.xmark), tooltip: l.closeLabel, onPressed: leave),
+        leading: Center(child: RoundButton(icon: TekIcons.xmark, iconSize: 17, label: l.closeLabel, onPressed: leave)),
+        leadingWidth: 72,
       ),
       padding: const EdgeInsets.fromLTRB(20, 40, 20, 24),
       dock: [
-        ElevatedButton(onPressed: _busy ? null : _accept, child: Text(l.friendsAccept)),
+        MainButton(label: l.friendsAccept, onPressed: _busy ? null : _accept),
         TextButton(onPressed: leave, child: Text(l.friendsNotNow)),
       ],
       children: [
-        Icon(CupertinoIcons.person_2_fill, size: 64, color: context.c.text2),
+        TekIcon(TekIcons.person2Fill, size: 64, color: context.c.text2),
         Semantics(
             header: true,
             child: Text(l.friendsInviteTitle, style: context.t.headlineLarge, textAlign: TextAlign.center)),

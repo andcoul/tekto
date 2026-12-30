@@ -7,7 +7,10 @@ import 'package:tekto/shared/widgets/tek.dart';
 /// Opens the AI coach as a slide-up sheet over the current screen (FR-016, T110), with the
 /// screen's context so answers can refer to what the user is looking at. The screen stays
 /// underneath; closing the sheet returns to it unchanged (a workout keeps running).
-Future<void> openCoach(BuildContext context, {required String screen, String? exerciseSlug, String? sessionId}) {
+///
+/// [ask] is a question already typed into the box, for the user to send.
+Future<void> openCoach(BuildContext context,
+    {required String screen, String? exerciseSlug, String? sessionId, String? ask}) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -17,7 +20,7 @@ Future<void> openCoach(BuildContext context, {required String screen, String? ex
       // Keeps the input above the keyboard. Read from the sheet itself: the screen below may not
       // see the keyboard, or hear about it.
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(sheet).bottom),
-      child: CoachScreen(screenContext: screen, exerciseSlug: exerciseSlug, sessionId: sessionId),
+      child: CoachScreen(screenContext: screen, exerciseSlug: exerciseSlug, sessionId: sessionId, ask: ask),
     ),
   );
 }
@@ -41,13 +44,8 @@ class CoachButton extends StatelessWidget {
     void open() => openCoach(context, screen: screen, exerciseSlug: exerciseSlug, sessionId: sessionId);
     final label = AppLocalizations.of(context).homeCoach;
     if (onPhoto) {
-      return RoundButton(icon: CupertinoIcons.chat_bubble, iconSize: 20, label: label, onPhoto: true, onPressed: open);
+      return RoundButton(icon: TekIcons.chatBubble, iconSize: 20, label: label, onPhoto: true, onPressed: open);
     }
-    return IconButton(
-      icon: const Icon(CupertinoIcons.chat_bubble, size: 22),
-      tooltip: label,
-      constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-      onPressed: open,
-    );
+    return SlantIconButton(icon: LookIcons.coach, label: label, onPressed: open);
   }
 }

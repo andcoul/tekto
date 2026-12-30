@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tekto/features/library/data/video_download_service.dart';
+import 'package:tekto/shared/models/exercise_model.dart';
 import 'package:tekto/shared/services/local_db/database.dart';
 
 void main() {
@@ -56,5 +57,34 @@ void main() {
     final events = await service(failing: {'fr.vtt'}).downloadPlanVideos('plan', isPro: true).toList();
     expect(events.any((e) => e.exerciseSlug == 'push-up' && e.status == DownloadStatus.done), isTrue);
     expect((await service().getDownload('push-up'))!.captions.keys, ['en']);
+  });
+
+  group('one exercise of the library', () {
+    const pushUp = ExerciseModel(
+      slug: 'push-up', nameEn: 'Push-up', nameFr: 'Pompe', equipment: ['bodyweight'], //
+      musclePrimary: ['chest'], muscleSecondary: [], cuesEn: [], cuesFr: [], commonMistakesEn: [],
+      commonMistakesFr: [], formCheckSupported: false,
+      videoFrontUrl: 'https://dl/push-up.mp4', captionsEnUrl: 'https://c/en.vtt', //
+    );
+
+    test('is saved with its captions, and removing it deletes the files too', () async {
+      await service().downloadExercise(pushUp, isPro: true);
+      final saved = (await service().getDownload('push-up'))!;
+      expect(File(saved.localPath).existsSync(), isTrue);
+      expect(saved.captions.keys, ['en']);
+      expect(await service().watchDownloads().first, {'push-up'});
+
+      await service().removeDownload('push-up');
+      expect(await service().getDownload('push-up'), isNull);
+      expect(dir.listSync(), isEmpty);
+      await service().removeDownload('push-up'); // nothing left: no error
+    });
+
+    test('is Pro only, and a failed download is not recorded', () async {
+      await expectLater(service().downloadExercise(pushUp, isPro: false), throwsA(isA<ProRequiredException>()));
+      await expectLater(
+          service(failing: {'push-up'}).downloadExercise(pushUp, isPro: true), throwsA(isA<HttpException>()));
+      expect(await service().getDownload('push-up'), isNull);
+    });
   });
 }

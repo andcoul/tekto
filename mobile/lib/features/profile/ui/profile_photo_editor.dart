@@ -98,9 +98,10 @@ class EditableAvatar extends ConsumerWidget {
             child: Container(
               width: 30,
               height: 30,
-              decoration: BoxDecoration(
-                  color: c.tint, shape: BoxShape.circle, border: Border.all(color: c.bg, width: 3)),
-              child: Icon(CupertinoIcons.camera_fill, size: 13, color: c.on),
+              alignment: Alignment.center,
+              decoration:
+                  ShapeDecoration(color: c.tint, shape: SlantBorder(cut: 6, side: BorderSide(color: c.bg, width: 3))),
+              child: TekIcon(TekIcons.cameraFill, size: 13, color: c.on),
             ),
           ),
         ]),
@@ -124,20 +125,20 @@ class _ChoiceSheet extends StatelessWidget {
       child: TekGroup(children: [
         TekRow(
             key: const ValueKey('photo-camera'),
-            icon: CupertinoIcons.camera,
+            icon: TekIcons.camera,
             title: l.photoTake,
             chevron: false,
             onTap: () => Navigator.pop(context, _Choice.camera)),
         TekRow(
             key: const ValueKey('photo-library'),
-            icon: CupertinoIcons.photo_on_rectangle,
+            icon: TekIcons.photoOnRectangle,
             title: l.photoChoose,
             chevron: false,
             onTap: () => Navigator.pop(context, _Choice.library)),
         if (canRemove)
           TekRow(
               key: const ValueKey('photo-remove'),
-              icon: CupertinoIcons.trash,
+              icon: TekIcons.trash,
               title: l.photoRemove,
               color: context.c.bad,
               chevron: false,
@@ -219,7 +220,7 @@ class _PhotoCropScreenState extends State<PhotoCropScreen> {
                         child: Builder(builder: (context) => Text(l.photoFrame, style: context.t.headlineSmall))),
                   ),
                   RoundButton(
-                      icon: CupertinoIcons.xmark,
+                      icon: TekIcons.xmark,
                       iconSize: 17,
                       label: l.closeLabel,
                       onPhoto: true,
@@ -294,7 +295,7 @@ class _CirclePainter extends CustomPainter {
             ..fillType = PathFillType.evenOdd
             ..addRect(Offset.zero & size)
             ..addOval(r),
-          Paint()..color = const Color(0xB30D0B0A))
+          Paint()..color = const Color(0xB3101418))
       ..drawOval(
           r,
           Paint()

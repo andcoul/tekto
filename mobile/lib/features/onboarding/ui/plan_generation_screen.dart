@@ -80,11 +80,10 @@ class _PlanGenerationScreenState extends ConsumerState<PlanGenerationScreen> {
     return Scaffold(
       body: SafeArea(
         child: _timedOut
-            ? EmptyState(
-                icon: CupertinoIcons.wifi_slash, title: l.planGenSlow, text: l.planGenAnswersKept, action: retry)
+            ? EmptyState(icon: TekIcons.wifiSlash, title: l.planGenSlow, text: l.planGenAnswersKept, action: retry)
             : state.error != null
                 ? EmptyState(
-                    icon: CupertinoIcons.wifi_slash, title: l.planGenFailed, text: l.planGenAnswersKept, action: retry)
+                    icon: TekIcons.wifiSlash, title: l.planGenFailed, text: l.planGenAnswersKept, action: retry)
                 : _Building(state: state),
       ),
     );
@@ -107,21 +106,21 @@ class _Building extends StatelessWidget {
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
-        child: Column(children: [
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const BarbellDrawing(weight: 140, height: 96),
           const SizedBox(height: 28),
           Semantics(
             header: true,
             liveRegion: true,
-            child: Text(l.generatingPlanTitle, style: context.t.headlineMedium, textAlign: TextAlign.center),
+            child: FitTitle(l.generatingPlanTitle, size: 72, stackedSize: 64, maxLines: 3),
           ),
           const SizedBox(height: 6),
-          Text(l.generatingPlanSubtitle, style: context.t.bodyMedium, textAlign: TextAlign.center),
+          Text(l.generatingPlanSubtitle, style: context.t.bodyLarge),
           const SizedBox(height: 20),
-          const LinearProgressIndicator(minHeight: 6, borderRadius: BorderRadius.all(Radius.circular(3))),
+          const LinearProgressIndicator(minHeight: 8),
           const SizedBox(height: 20),
           TekGroup(children: [
-            for (final s in steps) TekRow(title: s, leading: Icon(CupertinoIcons.circle_fill, size: 8, color: c.text2)),
+            for (final s in steps) TekRow(title: s, leading: TekIcon(TekIcons.circleFill, size: 8, color: c.text2)),
           ]),
         ]),
       ),

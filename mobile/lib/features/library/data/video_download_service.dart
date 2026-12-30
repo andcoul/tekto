@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:drift/drift.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../../shared/models/exercise_model.dart';
 import '../../../shared/services/api/supabase_client.dart';
 import '../../../shared/services/local_db/database.dart';
 
@@ -76,28 +77,7 @@ class VideoDownloadService {
           exerciseSlug: slug, completed: completed, total: downloads.length, status: DownloadStatus.downloading);
 
       try {
-        final videoPath = '${dir.path}/$slug.mp4';
-        await _download(videoUrl, videoPath, (_, __) {});
-
-        final captionPaths = <String, String>{};
-        for (final MapEntry(key: lang, value: url) in captions.entries) {
-          final path = '${dir.path}/${slug}_$lang.vtt';
-          try {
-            await _download(url, path, (_, __) {});
-            captionPaths[lang] = path;
-          } on Exception {
-            // A missing caption track never blocks the video download.
-          }
-        }
-
-        await _db.into(_db.exerciseVideoDownloads).insertOnConflictUpdate(
-              ExerciseVideoDownloadsCompanion.insert(
-                exerciseSlug: slug,
-                localPath: videoPath,
-                captionsLocalPaths: Value(jsonEncode(captionPaths)),
-                fileSizeBytes: Value(File(videoPath).lengthSync()),
-              ),
-            );
+        await _store(dir, slug, videoUrl, captions);
         completed++;
         yield DownloadProgress(
             exerciseSlug: slug, completed: completed, total: downloads.length, status: DownloadStatus.done);
@@ -107,6 +87,59 @@ class VideoDownloadService {
       }
     }
   }
+
+  Future<void> _store(Directory dir, String slug, String videoUrl, Map<String, String> captions) async {
+    final videoPath = '${dir.path}/$slug.mp4';
+    await _download(videoUrl, videoPath, (_, __) {});
+
+    final captionPaths = <String, String>{};
+    for (final MapEntry(key: lang, value: url) in captions.entries) {
+      final path = '${dir.path}/${slug}_$lang.vtt';
+      try {
+        await _download(url, path, (_, __) {});
+        captionPaths[lang] = path;
+      } on Exception {
+        // A missing caption track never blocks the video download.
+      }
+    }
+
+    await _db.into(_db.exerciseVideoDownloads).insertOnConflictUpdate(
+          ExerciseVideoDownloadsCompanion.insert(
+            exerciseSlug: slug,
+            localPath: videoPath,
+            captionsLocalPaths: Value(jsonEncode(captionPaths)),
+            fileSizeBytes: Value(File(videoPath).lengthSync()),
+          ),
+        );
+  }
+
+  /// Saves the video of one exercise of the library.
+  Future<void> downloadExercise(ExerciseModel exercise, {required bool isPro}) async {
+    if (!isPro) throw const ProRequiredException();
+    final url = exercise.videoFrontUrl;
+    if (url == null) throw StateError('No video for ${exercise.slug}');
+    final dir = await _storageDir();
+    if (!dir.existsSync()) dir.createSync(recursive: true);
+    await _store(dir, exercise.slug, url, {
+      if (exercise.captionsEnUrl case final en?) 'en': en,
+      if (exercise.captionsFrUrl case final fr?) 'fr': fr,
+    });
+  }
+
+  /// Deletes the offline copy of one exercise.
+  Future<void> removeDownload(String exerciseSlug) async {
+    final saved = await getDownload(exerciseSlug);
+    if (saved == null) return;
+    await (_db.delete(_db.exerciseVideoDownloads)..where((d) => d.exerciseSlug.equals(exerciseSlug))).go();
+    for (final path in [saved.localPath, ...saved.captions.values]) {
+      final file = File(path);
+      if (file.existsSync()) file.deleteSync();
+    }
+  }
+
+  /// The exercises whose video is on this device.
+  Stream<Set<String>> watchDownloads() =>
+      _db.select(_db.exerciseVideoDownloads).watch().map((rows) => {for (final r in rows) r.exerciseSlug});
 
   /// The downloaded video and caption paths for [exerciseSlug], or null if not downloaded.
   Future<DownloadedVideo?> getDownload(String exerciseSlug) async {
